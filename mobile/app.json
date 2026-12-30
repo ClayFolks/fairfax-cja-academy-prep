@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "FCCJA Academy Prep",
+    "slug": "va-academy-prep",
+    "version": "3.0.0",
+    "description": "3rd Edition — Fairfax County Criminal Justice Academy Prep — free offline study units, schedule tracker, exams, flashcards, practical checklists, handbook, and Commander controls.",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#0f172a",
+    "primaryColor": "#0f172a",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0f172a"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vaacademyprep.companion",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.vaacademyprep.companion",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f172a"
+      }
+    },
+    "extra": {
+      "edition": "3rd Edition"
+    }
+  }
+}

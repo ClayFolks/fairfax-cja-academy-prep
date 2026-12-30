@@ -1,0 +1,148 @@
+{
+  "format": "fccja-academy-practical-checklists",
+  "version": 1,
+  "note": "Practice checklists for academy skills blocks. Instructors adapt them to the current DCJS performance outcomes and academy lesson plans.",
+  "checklists": [
+    {
+      "id": "pc-firearms",
+      "title": "Firearms Qualification",
+      "category": "Firearms",
+      "unitId": "firearms",
+      "summary": "Range safety, weapon handling, and qualification course readiness.",
+      "items": [
+        "Eye and ear protection worn; range safety rules acknowledged",
+        "Safe weapon handling: muzzle direction, trigger finger, and unloading/clearing procedure",
+        "Draw from holster and re-holster safely",
+        "Sight alignment, sight picture, trigger control, and breathing demonstrated",
+        "Reloads (emergency and tactical) completed safely",
+        "Malfunction clearance (tap-rack and double feed) demonstrated",
+        "Low-light / flashlight technique demonstrated where required",
+        "Qualification course fired and score recorded against the academy standard",
+        "Weapon cleaned, inspected, and secured after firing"
+      ]
+    },
+    {
+      "id": "pc-evoc",
+      "title": "Emergency Vehicle Operations (EVOC)",
+      "category": "Driving",
+      "unitId": "traffic-essentials",
+      "summary": "Vehicle inspection, control, emergency response driving, and pursuit policy.",
+      "items": [
+        "Pre-operation vehicle inspection completed",
+        "Seat belt, mirror, and seating position adjusted",
+        "Forward and reverse serpentine / offset lane completed within limits",
+        "Backing and parking maneuvers completed without contact",
+        "Controlled braking and evasive steering demonstrated",
+        "Emergency response driving: intersections cleared, emergency equipment used",
+        "Pursuit decision-making consistent with agency policy and § 46.2-920",
+        "Post-operation vehicle inspection and damage report completed"
+      ]
+    },
+    {
+      "id": "pc-dt",
+      "title": "Defensive Tactics",
+      "category": "Defensive tactics",
+      "unitId": "use-of-force",
+      "summary": "Subject control, weapon retention, and use-of-force decision making.",
+      "items": [
+        "Warm-up completed and protective equipment worn",
+        "Interview stance, reactionary gap, and verbal commands demonstrated",
+        "Escort position and handcuffing (standing and prone) completed safely",
+        "Searching a subject incident to arrest completed",
+        "Weapon retention and disarming techniques demonstrated",
+        "Ground defense / get-up techniques demonstrated",
+        "OC / impact weapon carry and deployment principles explained",
+        "Force option selected is reasonable under the circumstances and articulated",
+        "Post-incident care and reporting obligations identified"
+      ]
+    },
+    {
+      "id": "pc-patrol",
+      "title": "Patrol Scenarios",
+      "category": "Patrol",
+      "unitId": "terry-stops",
+      "summary": "Field contacts, stops, building searches, and domestic response scenarios.",
+      "items": [
+        "Approach and contact: identify yourself and state the reason for the stop",
+        "Reasonable suspicion / probable cause articulated before action",
+        "Radio traffic: location, description, and status updates",
+        "Terry frisk limited to weapons and justified by articulable facts",
+        "Domestic response: separate parties, identify primary aggressor, EPO/protective order steps",
+        "Building search: team movement, communication, and clearing",
+        "Evidence located, preserved, and documented",
+        "Scenario debrief: legal basis, safety, and professionalism reviewed"
+      ]
+    },
+    {
+      "id": "pc-jail",
+      "title": "Jail & Custody Scenarios",
+      "category": "Jail",
+      "unitId": "records-privacy",
+      "summary": "Booking, searches, supervision rounds, and inmate rights in the jail setting.",
+      "items": [
+        "Commitment paperwork verified before accepting custody",
+        "Booking search and property inventory completed and documented",
+        "Medical and mental-health screening questions completed",
+        "Classification and housing decision documented",
+        "Security rounds completed on schedule and logged",
+        "Contraband located and chain of custody maintained",
+        "Inmate rights, grievances, and PREA reporting obligations identified",
+        "Court transport: restraints, search, and headcount completed",
+        "Release / transfer paperwork verified"
+      ]
+    },
+    {
+      "id": "pc-report",
+      "title": "Legal & Report Writing",
+      "category": "Report writing",
+      "unitId": "report-writing",
+      "summary": "Clear, accurate, and complete incident reports and legal documents.",
+      "items": [
+        "Report answers who, what, when, where, why, and how",
+        "Written in first person, past tense, and chronological order",
+        "Facts separated from opinions; observations described concretely",
+        "Elements of each offense addressed with supporting facts",
+        "Statements quoted accurately and attributed",
+        "Names, dates, locations, and code sections checked for accuracy",
+        "Spelling, grammar, and approved abbreviations reviewed",
+        "Warrant / summons / criminal complaint details consistent with the report"
+      ]
+    },
+    {
+      "id": "pc-pt",
+      "title": "PT & Fitness Assessments",
+      "category": "Physical training",
+      "unitId": "",
+      "summary": "Physical training participation and fitness assessment events.",
+      "items": [
+        "Medical clearance on file before assessment",
+        "Warm-up and stretching completed",
+        "Push-ups completed to standard and counted",
+        "Sit-ups / core assessment completed to standard",
+        "1.5-mile run or approved aerobic event completed and timed",
+        "Defensive tactics obstacle / agility course completed",
+        "Cool-down completed and any injury reported",
+        "Results recorded and compared with the academy standard"
+      ]
+    },
+    {
+      "id": "pc-traffic-foot",
+      "title": "Traffic Direction & Foot Pursuit",
+      "category": "Patrol skills",
+      "unitId": "traffic-essentials",
+      "summary": "Directing traffic safely at intersections and crash scenes, and conducting a foot pursuit with sound tactics, communication, and officer safety.",
+      "items": [
+        "High-visibility vest / reflective gear worn and whistle, flashlight, or traffic wand ready",
+        "Traffic direction position chosen for visibility and escape route; emergency lights and cones used as needed",
+        "Clear, consistent hand signals and whistle signals demonstrated (stop, go, turns)",
+        "Pedestrians, emergency vehicles, and turning traffic managed safely",
+        "Intersection or crash scene cleared and normal traffic flow restored",
+        "Foot pursuit decision made consistent with agency policy, offense severity, and risk to the public",
+        "Radio traffic given at the start: location, direction of travel, suspect description, and reason for pursuit",
+        "Safe pursuit tactics: corners sliced, cover and distance maintained, weapon retained",
+        "Coordination with backup and termination of the pursuit when appropriate",
+        "Suspect taken into custody safely, searched, and handcuffed; incident documented"
+      ]
+    }
+  ]
+}

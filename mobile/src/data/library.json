@@ -1,0 +1,393 @@
+[
+ {
+  "id": "primary",
+  "title": "Primary official sources",
+  "entries": [
+   {
+    "title": "Code of Virginia (LIS)",
+    "detail": "The official, current text of every Virginia statute.",
+    "href": "https://law.lis.virginia.gov/"
+   },
+   {
+    "title": "Constitution of Virginia, Article I (Bill of Rights)",
+    "detail": "Section 8 covers rights in criminal prosecutions; Section 10 covers general warrants.",
+    "href": "https://law.lis.virginia.gov/constitution/article1/section8/"
+   },
+   {
+    "title": "DCJS law-enforcement performance outcomes",
+    "detail": "The public compulsory minimum training standards, by category.",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers"
+   },
+   {
+    "title": "DCJS legal issues outcomes",
+    "detail": "Legal performance outcomes: civil and criminal matters, warrants, crimes, liability.",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers/legal-issues"
+   },
+   {
+    "title": "DCJS professionalism outcomes",
+    "detail": "Ethics, biased-based policing, and the duty to intervene.",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers/professionalism"
+   },
+   {
+    "title": "DCJS communication outcomes",
+    "detail": "De-escalation, report writing, and courtroom testimony.",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers/communication"
+   },
+   {
+    "title": "DCJS patrol outcomes",
+    "detail": "Patrol calls, domestic response, and mental-health crisis custody.",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers/patrol"
+   },
+   {
+    "title": "DCJS physical training outcomes",
+    "detail": "Physical training category (marked optional).",
+    "href": "https://www.dcjs.virginia.gov/law-enforcement/manual/standards-performance-outcomes/law-enforcement-officers/physical-training"
+   },
+   {
+    "title": "Virginia’s Judicial System",
+    "detail": "Court structure, and links to the courts.",
+    "href": "https://www.vacourts.gov/"
+   },
+   {
+    "title": "Rules of the Supreme Court of Virginia (PDF)",
+    "detail": "Includes the Rules of Evidence, such as hearsay (2:802) and authentication (2:901).",
+    "href": "https://www.vacourts.gov/courts/scv/rulesofcourt.pdf"
+   }
+  ]
+ },
+ {
+  "id": "constitution",
+  "title": "U.S. Constitution",
+  "entries": [
+   {
+    "title": "Fourth Amendment",
+    "detail": "Unreasonable searches and seizures; warrants.",
+    "href": "https://www.law.cornell.edu/constitution/fourth_amendment"
+   },
+   {
+    "title": "Fifth Amendment",
+    "detail": "Self-incrimination and due process.",
+    "href": "https://www.law.cornell.edu/constitution/fifth_amendment"
+   },
+   {
+    "title": "Sixth Amendment",
+    "detail": "Counsel, confrontation, speedy and public trial.",
+    "href": "https://www.law.cornell.edu/constitution/sixth_amendment"
+   },
+   {
+    "title": "Fourteenth Amendment",
+    "detail": "Due process and equal protection; applies federal protections to the states.",
+    "href": "https://www.law.cornell.edu/constitution/fourteenth_amendment"
+   }
+  ]
+ },
+ {
+  "id": "cases",
+  "title": "U.S. Supreme Court landmark cases",
+  "entries": [
+   {
+    "title": "Terry v. Ohio, 392 U.S. 1 (1968)",
+    "detail": "Investigative stops and frisks on reasonable suspicion.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/392/1"
+   },
+   {
+    "title": "Katz v. United States, 389 U.S. 347 (1967)",
+    "detail": "The Fourth Amendment protects people, not places.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/389/347"
+   },
+   {
+    "title": "Mapp v. Ohio, 367 U.S. 643 (1961)",
+    "detail": "Exclusionary rule applied to the states.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/367/643"
+   },
+   {
+    "title": "Chimel v. California, 395 U.S. 752 (1969)",
+    "detail": "Search incident to arrest: person and immediate control.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/395/752"
+   },
+   {
+    "title": "United States v. Robinson, 414 U.S. 218 (1973)",
+    "detail": "Full search of the person after a lawful custodial arrest.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/414/218"
+   },
+   {
+    "title": "Carroll v. United States, 267 U.S. 132 (1925)",
+    "detail": "Vehicle exception based on probable cause.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/267/132"
+   },
+   {
+    "title": "Arizona v. Gant, 556 U.S. 332 (2009)",
+    "detail": "Vehicle searches incident to arrest.",
+    "href": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep556/usrep556332/usrep556332.pdf"
+   },
+   {
+    "title": "Pennsylvania v. Mimms, 434 U.S. 106 (1977)",
+    "detail": "Ordering the driver out of a lawfully stopped car.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/434/106"
+   },
+   {
+    "title": "Rodriguez v. United States, 575 U.S. 348 (2015)",
+    "detail": "A stop may not be prolonged beyond its mission without reasonable suspicion.",
+    "href": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep575/usrep575348/usrep575348.pdf"
+   },
+   {
+    "title": "Minnesota v. Dickerson, 508 U.S. 366 (1993)",
+    "detail": "Plain feel during a lawful frisk.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/508/366"
+   },
+   {
+    "title": "Horton v. California, 496 U.S. 128 (1990)",
+    "detail": "Plain view.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/496/128"
+   },
+   {
+    "title": "Georgia v. Randolph, 547 U.S. 103 (2006)",
+    "detail": "Consent searches when one occupant objects.",
+    "href": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep547/usrep547103/usrep547103.pdf"
+   },
+   {
+    "title": "Miranda v. Arizona, 384 U.S. 436 (1966)",
+    "detail": "Warnings before custodial interrogation.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/384/436"
+   },
+   {
+    "title": "Berkemer v. McCarty, 468 U.S. 420 (1984)",
+    "detail": "Miranda and ordinary traffic stops.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/468/420"
+   },
+   {
+    "title": "Edwards v. Arizona, 451 U.S. 477 (1981)",
+    "detail": "Questioning after a request for counsel.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/451/477"
+   },
+   {
+    "title": "Arizona v. Roberson, 486 U.S. 675 (1988)",
+    "detail": "Edwards applies to questioning about other offenses.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/486/675"
+   },
+   {
+    "title": "Maryland v. Shatzer, 559 U.S. 98 (2010)",
+    "detail": "Break in custody and the Edwards rule.",
+    "href": "https://www.courtlistener.com/opinion/1734/maryland-v-shatzer/"
+   },
+   {
+    "title": "Berghuis v. Thompkins, 560 U.S. 370 (2010)",
+    "detail": "Invocation must be unambiguous; implied waiver.",
+    "href": "https://tile.loc.gov/storage-services/service/ll/usrep/usrep560/usrep560370/usrep560370.pdf"
+   },
+   {
+    "title": "J.D.B. v. North Carolina, 564 U.S. 261 (2011)",
+    "detail": "A juvenile’s age and the custody analysis.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/564/261"
+   },
+   {
+    "title": "Graham v. Connor, 490 U.S. 386 (1989)",
+    "detail": "Objective reasonableness for use of force.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/490/386"
+   },
+   {
+    "title": "Tennessee v. Garner, 471 U.S. 1 (1985)",
+    "detail": "Deadly force against a fleeing suspect.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/471/1"
+   },
+   {
+    "title": "Brady v. Maryland, 373 U.S. 83 (1963)",
+    "detail": "Disclosure of material favorable evidence.",
+    "href": "https://www.law.cornell.edu/supremecourt/text/373/83"
+   }
+  ]
+ },
+ {
+  "id": "procedure",
+  "title": "Virginia procedure sections",
+  "entries": [
+   {
+    "title": "Va. Code § 19.2-71",
+    "detail": "Who may issue warrants.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-71/"
+   },
+   {
+    "title": "Va. Code § 19.2-72",
+    "detail": "Arrest warrants.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-72/"
+   },
+   {
+    "title": "Va. Code § 19.2-74",
+    "detail": "Summons instead of arrest in certain cases.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-74/"
+   },
+   {
+    "title": "Va. Code § 19.2-81",
+    "detail": "Arrest without a warrant.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-81/"
+   },
+   {
+    "title": "Va. Code § 19.2-81.3",
+    "detail": "Domestic assault and protective-order arrests.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-81.3/"
+   },
+   {
+    "title": "Va. Code § 19.2-82",
+    "detail": "Procedure after a warrantless arrest.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-82/"
+   },
+   {
+    "title": "Va. Code § 19.2-52",
+    "detail": "When a search warrant may issue.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-52/"
+   },
+   {
+    "title": "Va. Code § 19.2-56",
+    "detail": "Search warrants.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-56/"
+   },
+   {
+    "title": "Va. Code § 19.2-59",
+    "detail": "Searches without a warrant.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-59/"
+   },
+   {
+    "title": "Va. Code § 19.2-60",
+    "detail": "Motion to suppress.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-60/"
+   },
+   {
+    "title": "Va. Code § 19.2-8",
+    "detail": "Limitation of prosecutions.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-8/"
+   },
+   {
+    "title": "Va. Code § 19.2-11.2",
+    "detail": "Victim and witness contact information.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-11.2/"
+   },
+   {
+    "title": "Va. Code § 16.1-253.4",
+    "detail": "Family-abuse emergency protective orders.",
+    "href": "https://law.lis.virginia.gov/vacode/title16.1/section16.1-253.4/"
+   },
+   {
+    "title": "Va. Code § 19.2-152.8",
+    "detail": "Emergency protective orders.",
+    "href": "https://law.lis.virginia.gov/vacode/title19.2/section19.2-152.8/"
+   },
+   {
+    "title": "Va. Code § 37.2-808",
+    "detail": "Emergency custody orders.",
+    "href": "https://law.lis.virginia.gov/vacode/title37.2/section37.2-808/"
+   },
+   {
+    "title": "Va. Code § 37.2-809",
+    "detail": "Temporary detention orders.",
+    "href": "https://law.lis.virginia.gov/vacode/title37.2/section37.2-809/"
+   }
+  ]
+ },
+ {
+  "id": "crimes",
+  "title": "Virginia crime sections",
+  "entries": [
+   {
+    "title": "Va. Code § 18.2-31",
+    "detail": "Aggravated murder.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-31/"
+   },
+   {
+    "title": "Va. Code § 18.2-32",
+    "detail": "First- and second-degree murder.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-32/"
+   },
+   {
+    "title": "Va. Code § 18.2-51",
+    "detail": "Malicious wounding.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-51/"
+   },
+   {
+    "title": "Va. Code § 18.2-57",
+    "detail": "Assault and battery.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-57/"
+   },
+   {
+    "title": "Va. Code § 18.2-57.2",
+    "detail": "Assault and battery against a family or household member.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-57.2/"
+   },
+   {
+    "title": "Va. Code § 18.2-58",
+    "detail": "Robbery.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-58/"
+   },
+   {
+    "title": "Va. Code § 18.2-58.1",
+    "detail": "Carjacking.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-58.1/"
+   },
+   {
+    "title": "Va. Code § 18.2-89",
+    "detail": "Burglary at night.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-89/"
+   },
+   {
+    "title": "Va. Code § 18.2-95",
+    "detail": "Grand larceny.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-95/"
+   },
+   {
+    "title": "Va. Code § 18.2-96",
+    "detail": "Petit larceny.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-96/"
+   },
+   {
+    "title": "Va. Code § 18.2-266",
+    "detail": "Driving while intoxicated.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-266/"
+   },
+   {
+    "title": "Va. Code § 18.2-308.2",
+    "detail": "Possession of firearms by convicted felons.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-308.2/"
+   },
+   {
+    "title": "Va. Code § 18.2-460",
+    "detail": "Obstruction of justice.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-460/"
+   },
+   {
+    "title": "Va. Code § 18.2-434",
+    "detail": "Perjury.",
+    "href": "https://law.lis.virginia.gov/vacode/title18.2/section18.2-434/"
+   },
+   {
+    "title": "Va. Code § 16.1-228",
+    "detail": "Definitions, including family or household member.",
+    "href": "https://law.lis.virginia.gov/vacode/title16.1/section16.1-228/"
+   }
+  ]
+ },
+ {
+  "id": "traffic",
+  "title": "Traffic sections (Title 46.2)",
+  "entries": [
+   {
+    "title": "Va. Code § 46.2-104",
+    "detail": "License and registration on request.",
+    "href": "https://law.lis.virginia.gov/vacode/title46.2/section46.2-104/"
+   },
+   {
+    "title": "Va. Code § 46.2-300",
+    "detail": "Driving without a license.",
+    "href": "https://law.lis.virginia.gov/vacode/title46.2/section46.2-300/"
+   },
+   {
+    "title": "Va. Code § 46.2-852",
+    "detail": "Reckless driving, general rule.",
+    "href": "https://law.lis.virginia.gov/vacode/title46.2/section46.2-852/"
+   },
+   {
+    "title": "Va. Code § 46.2-862",
+    "detail": "Reckless driving by speed.",
+    "href": "https://law.lis.virginia.gov/vacode/title46.2/section46.2-862/"
+   }
+  ]
+ }
+]
