@@ -718,6 +718,254 @@
     if (stored.indexOf("sha256:") === 0) return stored === hashPin(pin);
     return stored === String(pin);
   }
+
+  /* ---------------- Shared editable Control Tactics rules ---------------- */
+  var CT_DEFAULT_RULES = [
+  {
+    "id": "ct-mat-1",
+    "section": "mat",
+    "title": "Sterile mat / zero-live-weapons triple-check",
+    "body": "Before anyone steps on the mat, complete three checks: (1) instructor check of every recruit, (2) partner check confirmed aloud, and (3) self check plus instructor mat and bag sweep. Firearms, magazines, knives, OC, batons, TASERs, keys, and pens are removed and secured. Anyone who leaves the mat room is checked again before returning.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-mat-2",
+    "section": "mat",
+    "title": "Tap-out & verbal STOP rule",
+    "body": "Two taps on a partner or the mat, or a clear verbal \"STOP\", ends the drill immediately. Partners release at once and check on each other.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-mat-3",
+    "section": "mat",
+    "title": "Mandatory protective gear",
+    "body": "Wear the protective gear required by the instructor for the drill (for example mouthguard, groin protection, headgear, gloves, or training-weapon holsters). Gear is inspected before use.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-mat-4",
+    "section": "mat",
+    "title": "Progressive resistance & partner safety",
+    "body": "Resistance increases gradually as directed by the instructor. Control speed and power, protect your partner's head, neck, and joints, and match intensity to the drill.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-mat-5",
+    "section": "mat",
+    "title": "Medical stop / injury reporting",
+    "body": "Stop training immediately for injury, breathing difficulty, loss of consciousness, or medical distress. Notify the instructor, render aid, call for medical help when needed, and document the event on the Training Injury / Incident Documentation Checklist.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-1",
+    "section": "legal",
+    "title": "Graham v. Connor (1989)",
+    "body": "Use of force is judged by objective reasonableness from the perspective of a reasonable officer on the scene, considering the severity of the crime, whether the person poses an immediate threat, and whether the person is actively resisting or attempting to flee.",
+    "citation": "Graham v. Connor (1989)",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-2",
+    "section": "legal",
+    "title": "Tennessee v. Garner (1985)",
+    "body": "Deadly force to stop a fleeing suspect is not justified unless the officer has probable cause to believe the suspect poses a significant threat of death or serious physical injury to the officer or others.",
+    "citation": "Tennessee v. Garner (1985)",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-3",
+    "section": "legal",
+    "title": "Va. Code § 19.2-83.5 — deadly force & de-escalation",
+    "body": "Sets standards for the use of deadly force by law-enforcement officers, including de-escalation and other measures when feasible, warnings when feasible, and limits on deadly force. Verify the current text on law.lis.virginia.gov.",
+    "citation": "Va. Code § 19.2-83.5",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-4",
+    "section": "legal",
+    "title": "Va. Code § 19.2-83.4 — neck restraint ban",
+    "body": "Prohibits the use of neck restraints (chokeholds and carotid restraints) by law-enforcement officers except when deadly force is justified. Verify the current text.",
+    "citation": "Va. Code § 19.2-83.4",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-5",
+    "section": "legal",
+    "title": "Positional asphyxia / recovery position & duty to render aid",
+    "body": "Avoid prolonged prone restraint. As soon as it is safe, move the person off the stomach, sit them upright or place them in the recovery position, monitor breathing, request medical help for any distress, and render aid.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-6",
+    "section": "legal",
+    "title": "Duty to intervene",
+    "body": "Officers and recruits must intervene when they observe another officer using excessive or unauthorized force, when it is safe to do so, and report it as required by policy.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-legal-7",
+    "section": "legal",
+    "title": "Force articulation",
+    "body": "Document the facts known at the time: the person's actions, warnings and commands given, de-escalation attempted, the force used and why, injuries, and aid rendered.",
+    "citation": "",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-directives-1",
+    "section": "directives",
+    "title": "Verbal warning when feasible",
+    "body": "When feasible, the officer shall issue a clear verbal warning and give lawful commands before using force.",
+    "citation": "Officer directive",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-directives-2",
+    "section": "directives",
+    "title": "De-escalation when feasible",
+    "body": "When feasible, the officer shall use de-escalation, distance, and time to resolve the situation before using force.",
+    "citation": "Va. Code § 19.2-83.5",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-directives-3",
+    "section": "directives",
+    "title": "Discontinue force and render aid",
+    "body": "The officer shall discontinue force once the person is controlled and no longer poses a threat, check the person's condition, and request medical aid when needed.",
+    "citation": "Officer safety & duty to render aid",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-practical-1",
+    "section": "practical",
+    "title": "Pre-scenario safety check",
+    "body": "Confirm the mat is sterile, approved training equipment is being used, and all participants know the tap-out and verbal STOP signals.",
+    "citation": "Practical evaluation",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-practical-2",
+    "section": "practical",
+    "title": "Professional presence and verbal commands",
+    "body": "Maintain a safe position, issue clear and lawful commands, and attempt de-escalation when feasible.",
+    "citation": "Practical evaluation",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-practical-3",
+    "section": "practical",
+    "title": "Handcuffing and double-lock",
+    "body": "Apply handcuffs using the academy-approved technique, check fit and double-lock, and maintain control of the person.",
+    "citation": "Practical evaluation",
+    "custom": false,
+    "edited": false
+  },
+  {
+    "id": "ct-practical-4",
+    "section": "practical",
+    "title": "Control, recovery position, and debrief",
+    "body": "Stop when the instructor calls the end, move the person into a safe recovery position when appropriate, and report any injury to the instructor.",
+    "citation": "Practical evaluation",
+    "custom": false,
+    "edited": false
+  }
+];
+  var CT_RULE_SECTIONS = [
+    { id: "mat", title: "Mat Room & Safety Rules" },
+    { id: "legal", title: "Virginia Legal & Use-of-Force Rules" },
+    { id: "directives", title: "Use-of-Force & Officer Directives" },
+    { id: "practical", title: "Practical Evaluation Checklists" }
+  ];
+  function ctCopy(v) { return JSON.parse(JSON.stringify(v)); }
+  function ctValidSection(s) { return CT_RULE_SECTIONS.some(function (x) { return x.id === s; }); }
+  function ctCleanRules(list) {
+    var seen = {};
+    return (Array.isArray(list) ? list : []).filter(function (r) { return r && typeof r === "object" && typeof r.title === "string"; }).map(function (r, i) {
+      var id = String(r.id || "ctr-imported-" + (i + 1));
+      while (Object.prototype.hasOwnProperty.call(seen, "__" + id)) id += "-1";
+      seen["__" + id] = true;
+      return {
+        id: id,
+        section: ctValidSection(r.section) ? r.section : "directives",
+        title: String(r.title),
+        body: String(r.body == null ? "" : r.body),
+        citation: String(r.citation == null ? "" : r.citation),
+        custom: !!r.custom,
+        edited: !!r.edited
+      };
+    });
+  }
+  function ctRules(c) {
+    c = c && typeof c === "object" ? c : {};
+    var list;
+    if (Array.isArray(c.ruleItems)) list = ctCleanRules(c.ruleItems);
+    else list = ctCopy(CT_DEFAULT_RULES);
+    // Migrate custom rules created by earlier versions without changing their content.
+    if (Array.isArray(c.customRules) && c.customRules.length) {
+      list = list.concat(c.customRules.filter(Boolean).map(function (r) {
+        return { id: r.id, section: r.section, title: r.title || "Instructor rule", body: r.body || "", citation: r.citation || "", custom: true, edited: false };
+      }));
+    }
+    return ctCleanRules(list);
+  }
+  function ctSnapshot(c) {
+    c = c && typeof c === "object" ? c : {};
+    var out = ctCopy(c);
+    out.ruleItems = ctRules(c);
+    out.customRules = [];
+    if (!Array.isArray(out.customDocs)) out.customDocs = [];
+    if (!out.formEdits || typeof out.formEdits !== "object") out.formEdits = {};
+    if (!out.formDetails || typeof out.formDetails !== "object") out.formDetails = {};
+    return out;
+  }
+  function ctCommitRules(c, list) {
+    c.ruleItems = ctCleanRules(list);
+    c.customRules = [];
+  }
+  function ctFormItems(c, id, defaultLines) {
+    c = c || {};
+    if (c.formDetails && Array.isArray(c.formDetails[id])) return ctCopy(c.formDetails[id]);
+    var lines = c.formEdits && Array.isArray(c.formEdits[id]) ? c.formEdits[id] : defaultLines;
+    return (lines || []).map(function (l) { return { title: String(l), body: "", citation: "" }; });
+  }
+  function ctFormLine(item) {
+    return item.title + (item.body ? " — " + item.body : "") + (item.citation ? " (" + item.citation + ")" : "");
+  }
+  function ctSetFormItems(c, id, list) {
+    if (!c.formDetails || typeof c.formDetails !== "object") c.formDetails = {};
+    if (!c.formEdits || typeof c.formEdits !== "object") c.formEdits = {};
+    c.formDetails[id] = list.map(function (x) { return { title: String(x.title || ""), body: String(x.body || ""), citation: String(x.citation || "") }; });
+    c.formEdits[id] = c.formDetails[id].map(ctFormLine);
+  }
+  function ctReset(c) {
+    ctCommitRules(c, ctCopy(CT_DEFAULT_RULES));
+    c.formEdits = {};
+    c.formDetails = {};
+  }
+
   function buildBundle(academy, scheduleObj, opts, now) {
     opts = opts || {};
     var issued = todayISO(now);
@@ -742,7 +990,10 @@
       customSchedule: scheduleObj ? JSON.parse(JSON.stringify(scheduleObj)) : null,
       customAssessments: JSON.parse(JSON.stringify(academy.assessments || []))
     };
-    if (payload.commanderData) delete payload.commanderData.__norm;
+    if (!payload.commanderData) payload.commanderData = {};
+    payload.commanderData.controlTactics = ctSnapshot(payload.commanderData.controlTactics);
+    payload.controlTacticsRules = ctCopy(payload.commanderData.controlTactics);
+    delete payload.commanderData.__norm;
     payload.checksum = "sha256:" + sha256(canonical(payload));
     return payload;
   }
@@ -793,6 +1044,10 @@
     if (Array.isArray(bundle.customClosures)) academy.customClosures = JSON.parse(JSON.stringify(bundle.customClosures));
     if (bundle.retakeRules) academy.retakeRules = JSON.parse(JSON.stringify(bundle.retakeRules));
     if (bundle.commanderData && typeof bundle.commanderData === "object") academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
+    if (bundle.controlTacticsRules && typeof bundle.controlTacticsRules === "object" && Array.isArray(bundle.controlTacticsRules.ruleItems)) {
+      if (!academy.v4 || typeof academy.v4 !== "object") academy.v4 = {};
+      academy.v4.controlTactics = ctSnapshot(bundle.controlTacticsRules);
+    }
     academy.update.history = (academy.update.history || []).concat([{ bundleVersion: bundle.bundleVersion, appliedAt: todayISO(now), policyRevision: bundle.policyRevision }]).slice(-24);
     academy.update.lastUpdateAt = todayISO(now);
     academy.update.bundleVersion = bundle.bundleVersion;
@@ -1157,6 +1412,7 @@
     DAYS: DAYS, LOCK_LABEL: LOCK_LABEL, BUNDLE_FORMAT: BUNDLE_FORMAT, UPDATE_INTERVAL_DAYS: UPDATE_INTERVAL_DAYS,
     iso: iso, parseISO: parseISO, addDays: addDays, diffDays: diffDays, dayName: dayName, isWeekend: isWeekend, mondayOf: mondayOf, todayISO: todayISO, fmtDate: fmtDate,
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
+    CT_RULE_SECTIONS: CT_RULE_SECTIONS, ctRules: ctRules, ctCommitRules: ctCommitRules, ctFormItems: ctFormItems, ctFormLine: ctFormLine, ctSetFormItems: ctSetFormItems, ctReset: ctReset, ctValidSection: ctValidSection,
     defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
     itemDate: itemDate, calendarDateLabel: calendarDateLabel, scheduleWeekRange: scheduleWeekRange, scheduleDayDate: scheduleDayDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,

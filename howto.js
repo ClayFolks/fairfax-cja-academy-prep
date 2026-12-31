@@ -66,6 +66,9 @@
           "Printable instructor forms, including the Practical Competency &amp; 1st/2nd/3rd Attempt Remediation Sheet. Open a form and use <b>Print / Save PDF</b>.",
           'The <b>Control Tactics Handbook PDF</b>: <a href="handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf" target="_blank" rel="noopener">open or download the handbook</a>.'
         ]) +
+        '<h3>Editing Control Tactics in Commander Mode</h3>' +
+        '<p>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in <b>Commander Mode</b>. Tap <b>Admin</b> at the top right, open <a href="#/control-tactics">Control Tactics</a>, and use <b>Edit</b>, <b>Move Up</b>, <b>Move Down</b>, or <b>Delete</b> on an item. Use <b>+ Add Rule / Directive</b> to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. The same controls are available for practical evaluation checklists and individual instructor form items.</p>' +
+        '<p>Changes save automatically on the device. <b>Reset to Default Rules</b> at the top of Control Tactics asks for confirmation before restoring the original rules and checklists. To share changes with every recruit, export a <b>Monthly Offline Update Bundle</b> from the monthly updates area; recruits see the updated rules after importing it. Tap <b>Exit Admin</b> at the top right to return to Recruit view.</p>' +
         '<h3>Instructor Coverage (Tele-Course &amp; Class Video)</h3>' +
         '<p>Open <a href="#/tele-course">Tele-Course &amp; Class Video Coverage</a> directly from <b>Academy Pages → Tele-Course</b> at the top of the app. Coverage attached to a class also appears on that class block in <a href="#/schedule">Schedule</a>.</p>') +
 
@@ -88,9 +91,10 @@
 
       section("howto-commanders", "For Commanders", "Commander Mode",
         steps([
-          "Tap <b>Commander</b> in the top header. The first time, set your own Commander PIN on this device; afterwards enter that PIN.",
-          "To leave, tap the one-tap <b>Exit Commander</b> button in the header (or use Exit inside the Commander Console) to return to Recruit view.",
+          "Tap <b>Admin</b> at the top right. The first time, set your own Commander PIN on this device; afterwards enter that PIN.",
+          "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or use Exit inside the Commander Console) to return to Recruit view.",
           'Open the <a href="#/commander">Commander Console</a> to schedule written exams and practicals, set pass thresholds, and record 1st, 2nd, and 3rd attempt retakes.',
+          "<b>Control Tactics:</b> add, edit, reorder, delete, or reset rules, officer directives, and checklists. All changes are included in the Monthly Offline Update Bundle.",
           "<b>Curriculum &amp; Schedule Order:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>, or edit, add, duplicate, and delete entries in the Commander Custom Schedule.",
           "<b>Offer Both to Recruits</b> lets recruits switch between the Commander Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
           "<b>Locks:</b> lock or unlock modules for recruits. Everything is unlocked by default.",

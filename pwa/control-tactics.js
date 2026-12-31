@@ -16,22 +16,6 @@
     ["handcuffing-recovery.svg", "Handcuffing Gap / Double-Lock & Recovery Position Guide"],
     ["strike-zones-map.svg", "Control Tactics Target Zones & Medical Caution Map"]
   ];
-  var MAT_RULES = [
-    ["Sterile mat / zero-live-weapons triple-check", "Before anyone steps on the mat, complete three checks: (1) instructor check of every recruit, (2) partner check confirmed aloud, and (3) self check plus instructor mat and bag sweep. Firearms, magazines, knives, OC, batons, TASERs, keys, and pens are removed and secured. Anyone who leaves the mat room is checked again before returning."],
-    ["Tap-out & verbal STOP rule", "Two taps on a partner or the mat, or a clear verbal \"STOP\", ends the drill immediately. Partners release at once and check on each other."],
-    ["Mandatory protective gear", "Wear the protective gear required by the instructor for the drill (for example mouthguard, groin protection, headgear, gloves, or training-weapon holsters). Gear is inspected before use."],
-    ["Progressive resistance & partner safety", "Resistance increases gradually as directed by the instructor. Control speed and power, protect your partner's head, neck, and joints, and match intensity to the drill."],
-    ["Medical stop / injury reporting", "Stop training immediately for injury, breathing difficulty, loss of consciousness, or medical distress. Notify the instructor, render aid, call for medical help when needed, and document the event on the Training Injury / Incident Documentation Checklist."]
-  ];
-  var LEGAL_RULES = [
-    ["Graham v. Connor (1989)", "Use of force is judged by objective reasonableness from the perspective of a reasonable officer on the scene, considering the severity of the crime, whether the person poses an immediate threat, and whether the person is actively resisting or attempting to flee."],
-    ["Tennessee v. Garner (1985)", "Deadly force to stop a fleeing suspect is not justified unless the officer has probable cause to believe the suspect poses a significant threat of death or serious physical injury to the officer or others."],
-    ["Va. Code § 19.2-83.5 — deadly force & de-escalation", "Sets standards for the use of deadly force by law-enforcement officers, including de-escalation and other measures when feasible, warnings when feasible, and limits on deadly force. Verify the current text on law.lis.virginia.gov."],
-    ["Va. Code § 19.2-83.4 — neck restraint ban", "Prohibits the use of neck restraints (chokeholds and carotid restraints) by law-enforcement officers except when deadly force is justified. Verify the current text."],
-    ["Positional asphyxia / recovery position & duty to render aid", "Avoid prolonged prone restraint. As soon as it is safe, move the person off the stomach, sit them upright or place them in the recovery position, monitor breathing, request medical help for any distress, and render aid."],
-    ["Duty to intervene", "Officers and recruits must intervene when they observe another officer using excessive or unauthorized force, when it is safe to do so, and report it as required by policy."],
-    ["Force articulation", "Document the facts known at the time: the person's actions, warnings and commands given, de-escalation attempted, the force used and why, injuries, and aid rendered."]
-  ];
   var FORMS = [
     ["ct-sterile-log", "Sterile Mat & Weapons Safety Check Log", ["Date", "Class / session", "Instructor", "Instructor check complete (initials)", "Partner checks complete (initials)", "Self check & mat sweep complete (initials)", "Weapons secured location", "Late arrivals / re-entries re-checked", "Notes"]],
     ["ct-briefing", "Pre-Training Safety Briefing & Recruit Acknowledgement", ["Date", "Briefing topics covered: triple weapons check, tap-out / STOP, protective gear, progressive resistance, injury reporting", "Recruit name", "Recruit signature", "Instructor signature", "Notes"]],
@@ -60,19 +44,60 @@
   function toast(m) { H.toast(m); }
   function safeUrl(u) { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
 
-  function rulesHtml(title, rules, section) {
-    var custom = ct().customRules.filter(function (r) { return r.section === section; });
-    return '<div class="section-card"><div class="section-head"><h2>' + title + "</h2>" + (commander() ? '<button class="btn small" data-action="ct-rule-add" data-id="' + section + '">+ Add custom rule</button>' : "") + "</div>" +
-      rules.map(function (r) { return '<div class="ct-rule"><h3>' + esc(r[0]) + "</h3><p>" + esc(r[1]) + "</p></div>"; }).join("") +
-      custom.map(function (r) { return '<div class="ct-rule custom"><h3>' + esc(r.title) + ' <span class="chip gold">Instructor rule</span></h3><p>' + esc(r.body) + "</p>" +
-        (commander() ? '<div class="btn-row"><button class="btn small secondary" data-action="ct-rule-edit" data-id="' + esc(r.id) + '">Edit</button><button class="btn small danger" data-action="ct-rule-del" data-id="' + esc(r.id) + '">Delete</button></div>' : "") + "</div>"; }).join("") +
-      "</div>";
+  function rerenderCT() {
+    var y = window.scrollY;
+    H.route();
+    window.scrollTo(0, y);
+  }
+  function commitCT(change, message) {
+    if (!commander()) { toast("Commander Mode required."); return false; }
+    var before = JSON.parse(JSON.stringify(ct()));
+    var next = JSON.parse(JSON.stringify(before));
+    change(next);
+    V().controlTactics = next;
+    if (H.save() === false) { V().controlTactics = before; return false; }
+    H.closeModal();
+    rerenderCT();
+    if (message) toast(message);
+    return true;
+  }
+  function itemControls(id, section, index, count, label) {
+    if (!commander()) return "";
+    var attrs = ' data-id="' + esc(id) + '" data-section="' + esc(section) + '" data-index="' + index + '"';
+    function b(action, text, cls, disabled, aria) {
+      return '<button type="button" class="btn small ' + cls + '" data-action="' + action + '"' + attrs +
+        (disabled ? " disabled" : "") + ' aria-label="' + esc(aria + ": " + label) + '">' + text + "</button>";
+    }
+    return '<div class="btn-row ct-item-controls">' + b("ct-item-edit", "Edit", "secondary", false, "Edit") +
+      b("ct-item-up", "↑ Move Up", "secondary", index === 0, "Move Up") +
+      b("ct-item-down", "↓ Move Down", "secondary", index === count - 1, "Move Down") +
+      b("ct-item-del", "Delete", "danger", false, "Delete") + "</div>";
+  }
+  function rulesHtml(title, section) {
+    var rules = C.ctRules(ct()).filter(function (r) { return r.section === section; });
+    var addLabel = section === "practical" ? "+ Add Checklist Item" : "+ Add Rule / Directive";
+    return '<div class="section-card ct-rules-section" id="ct-section-' + section + '"><div class="section-head"><h2>' + esc(title) + "</h2>" +
+      (commander() ? '<button type="button" class="btn small" data-action="ct-rule-add" data-id="' + section + '">' + addLabel + "</button>" : "") + "</div>" +
+      (rules.length ? rules.map(function (r, i) {
+        return '<div class="ct-rule' + (r.custom || r.edited ? " custom" : "") + '" data-rule-id="' + esc(r.id) + '"><h3>' + esc(r.title) +
+          (r.custom || r.edited ? ' <span class="chip gold">' + (r.custom ? "Instructor rule" : "Updated") + "</span>" : "") + "</h3>" +
+          (r.citation ? '<div class="ct-citation">' + esc(r.citation) + "</div>" : "") +
+          "<p>" + esc(r.body) + "</p>" + itemControls(r.id, section, i, rules.length, r.title) + "</div>";
+      }).join("") : '<p class="muted small">No rules in this section.</p>') + "</div>";
+  }
+  function commanderBar() {
+    if (!commander()) return "";
+    return '<div class="card ct-commander-bar" id="ctCommanderBar"><div class="section-head"><div><h2>Commander Mode · Edit Control Tactics</h2></div>' +
+      '<button type="button" class="btn small danger" data-action="ct-rules-reset">Reset to Default Rules</button></div>' +
+      '<p class="muted small">Add, edit, reorder, or delete rules, officer directives, and checklists. Changes are saved on this device and included in the Monthly Offline Update Bundle.</p>' +
+      '<div class="btn-row"><button type="button" class="btn small gold" data-action="ct-rule-add" data-id="directives">+ Add Officer Directive</button>' +
+      '<button type="button" class="btn small secondary" data-action="ct-rule-add" data-id="mat">+ Add Rule / Directive</button></div></div>';
   }
   function formBody(id) {
     var f = FORMS.filter(function (x) { return x[0] === id; })[0];
     if (!f) return null;
-    var edit = ct().formEdits[id];
-    return { id: id, title: f[1], lines: Array.isArray(edit) ? edit : f[2] };
+    var items = C.ctFormItems(ct(), id, f[2]);
+    return { id: id, title: f[1], items: items, lines: items.map(C.ctFormLine) };
   }
   function formSheetHtml(f) {
     return '<div class="ct-form-sheet" id="ctSheet"><div class="print-head"><img src="icons/icon-192.png" alt=""><div><div class="sub">Fairfax County Criminal Justice Academy · Control Tactics</div><h1>' + esc(f.title) + "</h1></div></div>" +
@@ -93,24 +118,26 @@
       main.innerHTML = H.pageHead("Control Tactics · Instructor Form", f.title, "Print or save this form as PDF.",
         '<button class="btn gold" data-action="ct-print">Print / Save PDF</button><button class="btn secondary" data-action="ct-export" data-id="' + esc(f.id) + '">Export form (text)</button><a class="btn secondary" href="#/control-tactics">Back to Control Tactics</a>') +
         (commander() && formBody(formId) ? '<div class="btn-row print-controls" style="margin-bottom:12px"><button class="btn small secondary" data-action="ct-form-edit" data-id="' + esc(f.id) + '">Edit form fields (Commander)</button>' + (ct().formEdits[formId] ? '<button class="btn small secondary" data-action="ct-form-reset" data-id="' + esc(f.id) + '">Restore original fields</button>' : "") + "</div>" : "") +
+        (commander() && formBody(formId) ? '<div class="section-card ct-form-editor"><div class="section-head"><h2>Edit Checklist Items</h2><button type="button" class="btn small" data-action="ct-rule-add" data-id="' + esc("form:" + formId) + '">+ Add Checklist Item</button></div>' +
+          f.items.map(function (it, i) { return '<div class="ct-rule"><h3>' + esc(it.title) + "</h3>" + (it.citation ? '<div class="ct-citation">' + esc(it.citation) + "</div>" : "") + (it.body ? "<p>" + esc(it.body) + "</p>" : "") + itemControls(String(i), "form:" + formId, i, f.items.length, it.title) + "</div>"; }).join("") + "</div>" : "") +
         '<div class="card">' + formSheetHtml(f) + "</div>";
       return;
     }
-    var html = H.pageHead("Control Tactics Instructors", "Control Tactics", "Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and printable instructor forms." + (commander() ? " Commander Mode: add custom rules or documents and edit forms." : "")) +
+    var html = H.pageHead("Control Tactics Instructors", "Control Tactics", "Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and printable instructor forms." + (commander() ? " Commander Mode: add, edit, reorder, delete, or reset rules, officer directives, and checklists." : "")) +
+      commanderBar() +
       '<div class="card ct-handbook" id="ctHandbookCard"><div class="ct-handbook-row"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Handbook</div><h2 style="margin:4px 0">Control Tactics Handbook</h2><p class="muted small" style="margin:0">Fairfax County Criminal Justice Academy — Control Tactics Handbook: sterile mat safety rules, Virginia use-of-force standards, handcuffing, weapon retention, ground defense, and printable instructor forms.</p></div>' +
       '<div class="btn-row"><a class="btn gold" id="ctHandbookOpen" href="' + HANDBOOK + '" target="_blank" rel="noopener">Open PDF</a><a class="btn secondary" id="ctHandbookDownload" href="' + HANDBOOK + '" download="Fairfax_CJA_Control_Tactics_Handbook.pdf">Download PDF</a></div></div>' +
       '<div class="ct-handbook-viewer"><iframe src="' + HANDBOOK + '#view=FitH" title="Control Tactics Handbook PDF" loading="lazy"></iframe></div></div>' +
       '<div class="section-card"><div class="section-head"><h2>Training Reference Diagrams</h2></div><div class="ct-gallery">' +
       DIAGRAMS.map(function (d) { return '<button type="button" class="ct-thumb" data-action="ct-img" data-id="' + d[0] + '" aria-label="View larger: ' + esc(d[1]) + '"><img src="' + IMG + d[0] + '" alt="' + esc(d[1]) + '" loading="lazy"><span>' + esc(d[1]) + "</span></button>"; }).join("") +
       "</div></div>" +
-      rulesHtml("Mat Room &amp; Safety Rules", MAT_RULES, "mat") +
-      rulesHtml("Virginia Legal &amp; Use-of-Force Rules", LEGAL_RULES, "legal") +
+      C.CT_RULE_SECTIONS.map(function (s) { return rulesHtml(s.title, s.id); }).join("") +
       '<div class="section-card"><div class="section-head"><h2>Instructor Documents &amp; Forms</h2>' + (commander() ? '<button class="btn small" data-action="ct-doc-add">+ Add document link / notes</button>' : "") + "</div>" +
       '<div class="sheet-grid">' + FORMS.map(function (f) { return '<a class="sheet-tile" href="#/control-tactics/' + f[0] + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Printable form</div><h3>' + esc(f[1]) + '</h3><p>Open, print, or export.</p></a>'; }).join("") + "</div>" +
       (ct().customDocs.length ? '<h3 style="margin-top:14px">Instructor documents &amp; links</h3>' + ct().customDocs.map(function (d) {
         var u = safeUrl(d.url);
         return '<div class="teams-item"><div class="grow"><b>' + esc(d.title) + "</b>" + (d.body ? '<div class="muted small" style="white-space:pre-wrap">' + esc(d.body) + "</div>" : "") + (u ? '<div><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a></div>" : "") + "</div>" +
-          '<div class="btn-row"><a class="btn small secondary" href="#/control-tactics/' + esc(d.id) + '">Open / Print</a>' + (commander() ? '<button class="btn small secondary" data-action="ct-doc-edit" data-id="' + esc(d.id) + '">Edit</button><button class="btn small danger" data-action="ct-doc-del" data-id="' + esc(d.id) + '">Delete</button>' : "") + "</div></div>";
+          '<div class="btn-row"><a class="btn small secondary" href="#/control-tactics/' + esc(d.id) + '">Open / Print</a>' + (commander() ? '<button class="btn small secondary" data-action="ct-doc-edit" data-id="' + esc(d.id) + '">Edit</button><button class="btn small secondary" data-action="ct-doc-up" data-id="' + esc(d.id) + '" aria-label="Move Up: ' + esc(d.title) + '">↑ Move Up</button><button class="btn small secondary" data-action="ct-doc-down" data-id="' + esc(d.id) + '" aria-label="Move Down: ' + esc(d.title) + '">↓ Move Down</button><button class="btn small danger" data-action="ct-doc-del" data-id="' + esc(d.id) + '">Delete</button>' : "") + "</div></div>";
       }).join("") : "") + "</div>";
     main.innerHTML = html;
   }
@@ -367,13 +394,53 @@
     } else return false;
     var x;
     if (action === "ct-rule-add") { ruleForm(null, id); return true; }
-    if (action === "ct-rule-edit") { x = ct().customRules.filter(function (r) { return r.id === id; })[0]; if (x) ruleForm(x, x.section); return true; }
-    if (action === "ct-rule-del") { if (confirm("Delete this custom rule?")) { ct().customRules = ct().customRules.filter(function (r) { return r.id !== id; }); save(); H.route(); } return true; }
+    if (action === "ct-item-edit" || action === "ct-item-up" || action === "ct-item-down" || action === "ct-item-del") {
+      var sec = t.getAttribute("data-section") || "";
+      var isForm = sec.indexOf("form:") === 0;
+      var fid = isForm ? sec.slice(5) : "";
+      var listing = isForm ? (formBody(fid) ? formBody(fid).items : []) : C.ctRules(ct()).filter(function (r) { return r.section === sec; });
+      var idx = isForm ? Number(t.getAttribute("data-index")) : listing.map(function (r) { return r.id; }).indexOf(id);
+      if (!listing[idx]) return true;
+      if (action === "ct-item-edit") { ruleForm(listing[idx], sec, idx); return true; }
+      if (action === "ct-item-del" && !confirm("Delete \"" + listing[idx].title + "\"?")) return true;
+      var target = action === "ct-item-up" ? idx - 1 : action === "ct-item-down" ? idx + 1 : -1;
+      if (action !== "ct-item-del" && (target < 0 || target >= listing.length)) return true;
+      commitCT(function (c) {
+        var all = isForm ? listing.slice() : C.ctRules(c);
+        if (action === "ct-item-del") {
+          if (isForm) all.splice(idx, 1);
+          else all = all.filter(function (r) { return r.id !== id; });
+        } else if (isForm) {
+          var tmp = all[idx]; all[idx] = all[target]; all[target] = tmp;
+        } else {
+          var ai = -1, bi = -1;
+          all.forEach(function (r, i) { if (r.id === id) ai = i; if (r.id === listing[target].id) bi = i; });
+          if (ai >= 0 && bi >= 0) { var swap = all[ai]; all[ai] = all[bi]; all[bi] = swap; }
+        }
+        if (isForm) C.ctSetFormItems(c, fid, all); else C.ctCommitRules(c, all);
+      }, action === "ct-item-del" ? "Item deleted." : "Order saved.");
+      return true;
+    }
+    if (action === "ct-rules-reset") {
+      if (confirm("Reset all Control Tactics rules, officer directives, and checklist items to the original defaults? Custom rules and edits will be removed. Instructor documents and links will be kept.")) {
+        commitCT(function (c) { C.ctReset(c); }, "Control Tactics restored to default rules.");
+      }
+      return true;
+    }
+    if (action === "ct-doc-up" || action === "ct-doc-down") {
+      var di = -1;
+      ct().customDocs.forEach(function (d, i) { if (d.id === id) di = i; });
+      var dj = di + (action === "ct-doc-up" ? -1 : 1);
+      if (di >= 0 && dj >= 0 && dj < ct().customDocs.length) commitCT(function (c) {
+        var tmp = c.customDocs[di]; c.customDocs[di] = c.customDocs[dj]; c.customDocs[dj] = tmp;
+      }, "Order saved.");
+      return true;
+    }
     if (action === "ct-doc-add") { docForm(null); return true; }
     if (action === "ct-doc-edit") { x = ct().customDocs.filter(function (d) { return d.id === id; })[0]; if (x) docForm(x); return true; }
     if (action === "ct-doc-del") { if (confirm("Delete this document?")) { ct().customDocs = ct().customDocs.filter(function (d) { return d.id !== id; }); save(); H.route(); } return true; }
     if (action === "ct-form-edit") { f = formBody(id); if (f) H.openModal('<h2>Edit form fields</h2><form id="ctFormEdit" data-id="' + esc(id) + '"><label class="field full">One field per line<textarea name="lines" rows="10">' + esc(f.lines.join("\n")) + '</textarea></label><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>'); return true; }
-    if (action === "ct-form-reset") { delete ct().formEdits[id]; save(); H.route(); return true; }
+    if (action === "ct-form-reset") { delete ct().formEdits[id]; if (ct().formDetails) delete ct().formDetails[id]; save(); H.route(); return true; }
     if (action === "cov-set") { loadManifest().then(function () { coverageForm(coverageFor(id), id); }); return true; }
     if (action === "cov-new") { loadManifest().then(function () { coverageForm(null, ""); }); return true; }
     if (action === "cov-new-tele" || action === "cov-new-video") {
@@ -386,8 +453,19 @@
     return false;
   }
   var f;
-  function ruleForm(r, section) {
-    H.openModal("<h2>" + (r ? "Edit" : "Add") + ' custom rule</h2><form id="ctRuleForm" data-id="' + (r ? esc(r.id) : "") + '" data-section="' + esc(section) + '"><label class="field full">Title<input type="text" name="title" required maxlength="160" value="' + esc(r ? r.title : "") + '"></label><label class="field full">Rule<textarea name="body" rows="5" maxlength="2000">' + esc(r ? r.body : "") + '</textarea></label><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>');
+  function ruleForm(r, section, index) {
+    section = section || "mat";
+    var isForm = section.indexOf("form:") === 0;
+    var selected = isForm ? section : (r ? r.section : section);
+    var sections = C.CT_RULE_SECTIONS;
+    var placeholder = selected === "directives" ? "When feasible, the officer shall..." : "Describe the rule, directive, or checklist requirement.";
+    H.openModal("<h2>" + (r ? "Edit" : "Add") + (isForm ? " checklist item" : " rule / directive") + '</h2><form id="ctRuleForm" class="ct-rule-form" data-id="' + (r ? esc(isForm ? String(index) : r.id) : "") + '" data-section="' + esc(section) + '" data-edit="' + (r ? "1" : "0") + '">' +
+      '<label class="field full">Title / heading<input type="text" name="title" required maxlength="300" value="' + esc(r ? r.title : "") + '"></label>' +
+      (isForm ? "" : '<label class="field full">Section<select name="section">' + sections.map(function (s) { return '<option value="' + s.id + '"' + (s.id === selected ? " selected" : "") + ">" + esc(s.title) + "</option>"; }).join("") + "</select></label>") +
+      '<label class="field full">' + (isForm ? "Details (optional)" : "Rule / directive text") + '<textarea name="body" rows="5" maxlength="4000"' + (isForm ? "" : " required") + ' placeholder="' + placeholder + '">' + esc(r ? r.body : "") + "</textarea></label>" +
+      '<label class="field full">Statute / citation or category tag (optional)<input type="text" name="citation" maxlength="200" placeholder="e.g., Va. Code § 19.2-83.5 or Officer directive" value="' + esc(r ? r.citation || "" : "") + '"></label>' +
+      '<p class="small" id="ctRuleError" role="alert"></p>' +
+      '<div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>');
   }
   function docForm(d) {
     H.openModal("<h2>" + (d ? "Edit" : "Add") + ' instructor document</h2><form id="ctDocForm" data-id="' + (d ? esc(d.id) : "") + '"><label class="field full">Title<input type="text" name="title" required maxlength="160" value="' + esc(d ? d.title : "") + '"></label><label class="field full">Link (optional)<input type="url" name="url" value="' + esc(d ? d.url || "" : "") + '"></label><label class="field full">Notes / form lines (one per line)<textarea name="body" rows="6" maxlength="4000">' + esc(d ? d.body || "" : "") + '</textarea></label><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>');
@@ -400,15 +478,52 @@
     var id = fm.getAttribute("data-id");
     if (fm.id === "ctRuleForm") {
       var title = String(fd.get("title") || "").trim();
-      if (!title) { toast("Enter a title."); return true; }
-      if (id) ct().customRules = ct().customRules.map(function (r) { return r.id === id ? { id: id, section: r.section, title: title, body: String(fd.get("body") || "") } : r; });
-      else ct().customRules.push({ id: H.uid("ctr"), section: fm.getAttribute("data-section") || "mat", title: title, body: String(fd.get("body") || "") });
+      var body = String(fd.get("body") || "").trim();
+      var citation = String(fd.get("citation") || "").trim();
+      var originalSection = fm.getAttribute("data-section") || "mat";
+      var formItem = originalSection.indexOf("form:") === 0;
+      var editing = fm.getAttribute("data-edit") === "1";
+      var destination = formItem ? originalSection : String(fd.get("section") || originalSection);
+      var error = !title ? "Enter a title." : (!formItem && !body ? "Enter the rule or directive text." : "");
+      if (!formItem && !C.ctValidSection(destination)) error = "Choose a valid section.";
+      if (error) {
+        var er = fm.querySelector("#ctRuleError");
+        if (er) er.textContent = error;
+        toast(error);
+        return true;
+      }
+      var currentForm = formItem ? formBody(originalSection.slice(5)) : null;
+      commitCT(function (c) {
+        if (formItem) {
+          if (!currentForm) return;
+          var entries = currentForm.items.slice();
+          var entry = { title: title, body: body, citation: citation };
+          if (editing && entries[Number(id)]) entries[Number(id)] = entry;
+          else if (!editing) entries.push(entry);
+          C.ctSetFormItems(c, originalSection.slice(5), entries);
+        } else {
+          var list = C.ctRules(c);
+          var found = -1;
+          list.forEach(function (r, i) { if (r.id === id) found = i; });
+          if (editing && found >= 0) {
+            var old = list[found];
+            var updated = { id: old.id, section: destination, title: title, body: body, citation: citation, custom: old.custom, edited: true };
+            if (old.section !== destination) { list.splice(found, 1); list.push(updated); }
+            else list[found] = updated;
+          } else if (!editing) {
+            list.push({ id: H.uid("ctr"), section: destination, title: title, body: body, citation: citation, custom: true, edited: false });
+          }
+          C.ctCommitRules(c, list);
+        }
+      }, editing ? "Changes saved." : "Added to Control Tactics.");
+      return true;
     } else if (fm.id === "ctDocForm") {
       var dt = String(fd.get("title") || "").trim();
       if (!dt) { toast("Enter a title."); return true; }
       var doc = { id: id || H.uid("ctd"), title: dt, url: String(fd.get("url") || ""), body: String(fd.get("body") || "") };
       if (id) ct().customDocs = ct().customDocs.map(function (d) { return d.id === id ? doc : d; }); else ct().customDocs.push(doc);
     } else if (fm.id === "ctFormEdit") {
+      if (ct().formDetails) delete ct().formDetails[id];
       ct().formEdits[id] = String(fd.get("lines") || "").split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     } else if (fm.id === "covForm") {
       var existing = id ? coverage().filter(function (c) { return c.id === id; })[0] : null;

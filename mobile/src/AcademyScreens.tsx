@@ -1,7 +1,7 @@
 // Fairfax County Criminal Justice Academy — Commander Console, practical checklists,
 // assessment/retake schedule, and mandatory monthly offline update screens (native app).
 import React, { useState } from "react";
-import { Alert, Image, Linking, Modal, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Image, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import { Asset } from "expo-asset";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
@@ -10,7 +10,7 @@ import { VideoView, useVideoPlayer } from "expo-video";
 import { videoAssets } from "./video-assets";
 import videoManifest from "../../shared/videos-manifest.json";
 import * as Core from "./academy-core.js";
-import type { Academy, Assessment, AttemptRecord, Bundle, Conflict, ScheduleLike } from "./academy-core.js";
+import type { Academy, Assessment, AttemptRecord, Bundle, Conflict, ScheduleLike, CTRule, CTFormItem, CTRulesData } from "./academy-core.js";
 import { GROUPS, handbook, scheduleTemplate, units, unitById } from "./content";
 import practicalsJson from "./data/practical-checklists.json";
 import { currentSchedule, type AppState } from "./store";
@@ -1033,28 +1033,12 @@ function PlacementEditor({ entry, session, position, onSave }: { entry: SeqEntry
 
 
 /* ---------------- Control Tactics (native) ---------------- */
-type CTData = { customRules: { id: string; section: string; title: string; body: string }[]; customDocs: { id: string; title: string; url?: string; body?: string }[]; formEdits: Record<string, string[]> };
+type CTData = CTRulesData;
 type CoverageEntry = { id: string; itemId: string; title: string; unavailable: boolean; mode: "tele" | "video"; date: string; time: string; url: string; meetingId: string; proctor: string; notes: string; videoSource: "builtin" | "url" | "upload"; videoFile: string; videoUrl: string; uploadUri?: string; uploadName?: string; attended?: boolean };
 type V4Any = { controlTactics?: CTData; coverage?: CoverageEntry[] } & Record<string, unknown>;
 const v4Of = (a: Academy): V4Any => { const x = a as unknown as { v4?: V4Any }; if (!x.v4 || typeof x.v4 !== "object") x.v4 = {}; return x.v4; };
 const ctOf = (a: Academy): CTData => { const v = v4Of(a); if (!v.controlTactics) v.controlTactics = { customRules: [], customDocs: [], formEdits: {} }; const c = v.controlTactics; c.customRules = c.customRules || []; c.customDocs = c.customDocs || []; c.formEdits = c.formEdits || {}; return c; };
 const coverageOf = (a: Academy): CoverageEntry[] => { const v = v4Of(a); if (!Array.isArray(v.coverage)) v.coverage = []; return v.coverage; };
-const CT_MAT: [string, string][] = [
-  ["Sterile mat / zero-live-weapons triple-check", "Before anyone steps on the mat, complete three checks: (1) instructor check of every recruit, (2) partner check confirmed aloud, and (3) self check plus instructor mat and bag sweep. Firearms, magazines, knives, OC, batons, TASERs, keys, and pens are removed and secured. Anyone who leaves the mat room is checked again before returning."],
-  ["Tap-out & verbal STOP rule", "Two taps on a partner or the mat, or a clear verbal \"STOP\", ends the drill immediately. Partners release at once and check on each other."],
-  ["Mandatory protective gear", "Wear the protective gear required by the instructor for the drill (mouthguard, groin protection, headgear, gloves, or training-weapon holsters). Gear is inspected before use."],
-  ["Progressive resistance & partner safety", "Resistance increases gradually as directed by the instructor. Control speed and power, protect your partner's head, neck, and joints, and match intensity to the drill."],
-  ["Medical stop / injury reporting", "Stop training immediately for injury, breathing difficulty, loss of consciousness, or medical distress. Notify the instructor, render aid, call for medical help when needed, and document the event on the Training Injury / Incident Documentation Checklist."],
-];
-const CT_LEGAL: [string, string][] = [
-  ["Graham v. Connor (1989)", "Use of force is judged by objective reasonableness from the perspective of a reasonable officer on the scene, considering the severity of the crime, whether the person poses an immediate threat, and whether the person is actively resisting or attempting to flee."],
-  ["Tennessee v. Garner (1985)", "Deadly force to stop a fleeing suspect is not justified unless the officer has probable cause to believe the suspect poses a significant threat of death or serious physical injury to the officer or others."],
-  ["Va. Code § 19.2-83.5 — deadly force & de-escalation", "Sets standards for the use of deadly force by law-enforcement officers, including de-escalation and other measures when feasible, warnings when feasible, and limits on deadly force. Verify the current text."],
-  ["Va. Code § 19.2-83.4 — neck restraint ban", "Prohibits neck restraints (chokeholds and carotid restraints) by law-enforcement officers except when deadly force is justified. Verify the current text."],
-  ["Positional asphyxia / recovery position & duty to render aid", "Avoid prolonged prone restraint. As soon as it is safe, move the person off the stomach, sit them upright or place them in the recovery position, monitor breathing, request medical help for any distress, and render aid."],
-  ["Duty to intervene", "Officers and recruits must intervene when they observe another officer using excessive or unauthorized force, when it is safe to do so, and report it as required by policy."],
-  ["Force articulation", "Document the facts known at the time: the person's actions, warnings and commands given, de-escalation attempted, the force used and why, injuries, and aid rendered."],
-];
 const CT_FORMS: { id: string; title: string; lines: string[] }[] = [
   { id: "ct-sterile-log", title: "Sterile Mat & Weapons Safety Check Log", lines: ["Date", "Class / session", "Instructor", "Instructor check complete (initials)", "Partner checks complete (initials)", "Self check & mat sweep complete (initials)", "Weapons secured location", "Late arrivals / re-entries re-checked", "Notes"] },
   { id: "ct-briefing", title: "Pre-Training Safety Briefing & Recruit Acknowledgement", lines: ["Date", "Briefing topics covered", "Recruit name", "Recruit signature", "Instructor signature", "Notes"] },
@@ -1084,31 +1068,134 @@ async function openControlTacticsHandbook() {
   }
 }
 
+type CTDraft = { id: string | null; section: string; index: number; title: string; body: string; citation: string };
+
 export function ControlTacticsScreen({ state, update, commander }: { state: AppState; update: Update; commander: boolean }) {
   const ac = academyOf(state);
   const ct = ctOf(ac);
   const [large, setLarge] = useState<number | null>(null);
   const [openForm, setOpenForm] = useState<string | null>(null);
-  const mutate = (fn: (c: CTData) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(ctOf(a)); n.academy = a; return n; });
+  const [draft, setDraft] = useState<CTDraft | null>(null);
+  const [draftError, setDraftError] = useState("");
+  const mutate = (fn: (c: CTData) => void) => {
+    if (!commander) return;
+    update((p) => { const n = clone(p); const a = academyOf(n); fn(ctOf(a)); n.academy = a; return n; });
+  };
   if (!commander && Core.locked(ac, "control-tactics")) return <LockedCard what="Control Tactics" />;
-  const rules = (title: string, list: [string, string][], section: string) => (
-    <Card>
-      <Text style={st.h2}>{title}</Text>
-      {list.map(([t, b]) => <View key={t} style={{ marginTop: 8 }}><Text style={st.h3}>{t}</Text><Text style={st.body}>{b}</Text></View>)}
-      {ct.customRules.filter((r) => r.section === section).map((r) => (
-        <View key={r.id} style={{ marginTop: 8 }}>
-          <Text style={st.h3}>{r.title} · Instructor rule</Text><Text style={st.body}>{r.body}</Text>
-          {commander ? <Button small kind="danger" title="Delete" onPress={() => mutate((c) => { c.customRules = c.customRules.filter((x) => x.id !== r.id); })} style={{ alignSelf: "flex-start", marginTop: 4 }} /> : null}
-        </View>
-      ))}
-      {commander ? <Button small title="+ Add custom rule" onPress={() => mutate((c) => { c.customRules.push({ id: "ctr-" + Date.now().toString(36), section, title: "New instructor rule", body: "Edit this rule text." }); })} style={{ alignSelf: "flex-start", marginTop: 10 }} /> : null}
-    </Card>
-  );
-  const formLines = (id: string) => { const f = CT_FORMS.find((x) => x.id === id); if (f) return { title: f.title, lines: ct.formEdits[id] || f.lines }; const d = ct.customDocs.find((x) => x.id === id); return d ? { title: d.title, lines: String(d.body || "").split("\n").filter(Boolean) } : null; };
+
+  const confirmAction = (title: string, message: string, label: string, action: () => void) => {
+    if (!commander) return;
+    if (Platform.OS === "web") {
+      if (typeof window !== "undefined" && window.confirm(title + "\n\n" + message)) action();
+      return;
+    }
+    Alert.alert(title, message, [{ text: "Cancel", style: "cancel" }, { text: label, style: "destructive", onPress: action }]);
+  };
+  const addItem = (section: string) => {
+    setDraftError("");
+    setDraft({ id: null, section, index: -1, title: "", body: "", citation: "" });
+  };
+  const changeItem = (section: string, index: number, action: "up" | "down" | "delete", ruleId?: string) => {
+    mutate((c) => {
+      const isForm = section.startsWith("form:");
+      const fid = isForm ? section.slice(5) : "";
+      const f = CT_FORMS.find((x) => x.id === fid);
+      const all: (CTRule | CTFormItem)[] = isForm ? (f ? Core.ctFormItems(c, fid, f.lines) : []) : Core.ctRules(c);
+      const indices = all.map((r, i) => (isForm || (r as CTRule).section === section ? i : -1)).filter((i) => i >= 0);
+      const pos = ruleId ? indices.findIndex((i) => (all[i] as CTRule).id === ruleId) : index;
+      if (pos < 0 || pos >= indices.length) return;
+      const at = indices[pos];
+      if (action === "delete") all.splice(at, 1);
+      else {
+        const to = pos + (action === "up" ? -1 : 1);
+        if (to < 0 || to >= indices.length) return;
+        const other = indices[to];
+        const tmp = all[at]; all[at] = all[other]; all[other] = tmp;
+      }
+      if (isForm) Core.ctSetFormItems(c, fid, all as CTFormItem[]);
+      else Core.ctCommitRules(c, all as CTRule[]);
+    });
+  };
+  const controls = (section: string, item: CTRule | CTFormItem, index: number, count: number) => {
+    if (!commander) return null;
+    const ruleId = "id" in item ? item.id : undefined;
+    const gap = { marginRight: 6, marginTop: 6 };
+    return (
+      <View style={st.row}>
+        <Button small kind="secondary" title="Edit" onPress={() => { setDraftError(""); setDraft({ id: ruleId ?? String(index), section, index, title: item.title, body: item.body, citation: item.citation }); }} style={gap} />
+        <Button small kind="secondary" title="Move Up" disabled={index === 0} onPress={() => changeItem(section, index, "up", ruleId)} style={gap} />
+        <Button small kind="secondary" title="Move Down" disabled={index === count - 1} onPress={() => changeItem(section, index, "down", ruleId)} style={gap} />
+        <Button small kind="danger" title="Delete" onPress={() => confirmAction("Delete item", 'Delete "' + item.title + '"?', "Delete", () => changeItem(section, index, "delete", ruleId))} style={gap} />
+      </View>
+    );
+  };
+  const saveDraft = () => {
+    if (!draft || !commander) return;
+    const isForm = draft.section.startsWith("form:");
+    const title = draft.title.trim(), body = draft.body.trim(), citation = draft.citation.trim();
+    if (!title) { setDraftError("Enter a title."); return; }
+    if (!isForm && !body) { setDraftError("Enter the rule or directive text."); return; }
+    mutate((c) => {
+      if (isForm) {
+        const fid = draft.section.slice(5);
+        const f = CT_FORMS.find((x) => x.id === fid);
+        if (!f) return;
+        const list = Core.ctFormItems(c, fid, f.lines);
+        const item = { title, body, citation };
+        if (draft.id !== null && list[draft.index]) list[draft.index] = item;
+        else if (draft.id === null) list.push(item);
+        Core.ctSetFormItems(c, fid, list);
+      } else {
+        const list = Core.ctRules(c);
+        const at = list.findIndex((r) => r.id === draft.id);
+        if (draft.id !== null && at >= 0) {
+          const old = list[at];
+          const item = { ...old, section: draft.section, title, body, citation, edited: true };
+          if (old.section !== draft.section) { list.splice(at, 1); list.push(item); }
+          else list[at] = item;
+        } else if (draft.id === null) {
+          list.push({ id: "ctr-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7), section: draft.section, title, body, citation, custom: true, edited: false });
+        }
+        Core.ctCommitRules(c, list);
+      }
+    });
+    setDraft(null);
+  };
+  const activeRules = Core.ctRules(ct);
+  const rules = (title: string, section: string) => {
+    const list = activeRules.filter((r) => r.section === section);
+    return (
+      <Card>
+        <Text style={st.h2}>{title}</Text>
+        {list.length === 0 ? <Text style={st.muted}>No rules in this section.</Text> : null}
+        {list.map((r, i) => (
+          <View key={r.id} style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line, ...(r.custom || r.edited ? { borderLeftWidth: 4, borderLeftColor: C.gold, paddingLeft: 10 } : {}) }}>
+            <Text style={st.h3}>{r.title}{r.custom ? " · Instructor rule" : r.edited ? " · Updated" : ""}</Text>
+            {r.citation ? <Text style={[st.muted, { fontSize: 12, fontWeight: "600", marginBottom: 4 }]}>{r.citation}</Text> : null}
+            <Text style={st.body}>{r.body}</Text>
+            {controls(section, r, i, list.length)}
+          </View>
+        ))}
+        {commander ? <Button small title={section === "practical" ? "+ Add Checklist Item" : "+ Add Rule / Directive"} onPress={() => addItem(section)} style={{ alignSelf: "flex-start", marginTop: 12 }} /> : null}
+      </Card>
+    );
+  };
+  const formLines = (id: string) => { const f = CT_FORMS.find((x) => x.id === id); if (f) { const items = Core.ctFormItems(ct, id, f.lines); return { title: f.title, items, lines: items.map((x) => Core.ctFormLine(x)) }; } const d = ct.customDocs.find((x) => x.id === id); return d ? { title: d.title, items: [] as CTFormItem[], lines: String(d.body || "").split("\n").filter(Boolean) } : null; };
   const shown = openForm ? formLines(openForm) : null;
   return (
     <View>
       <PageHead eyebrow="Control Tactics Instructors" title="Control Tactics" desc="Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and instructor forms." />
+      {commander ? (
+        <Card style={{ borderColor: C.gold, backgroundColor: "#fffdf5" }}>
+          <Text style={st.h2}>Commander Mode · Edit Control Tactics</Text>
+          <Button small kind="danger" title="Reset to Default Rules" onPress={() => confirmAction("Reset to Default Rules", "Reset all Control Tactics rules, officer directives, and checklist items to the original defaults? Custom rules and edits will be removed. Instructor documents and links will be kept.", "Reset", () => mutate((c) => Core.ctReset(c)))} style={{ alignSelf: "flex-start", marginBottom: 8 }} />
+          <Text style={st.muted}>Add, edit, reorder, or delete rules, officer directives, and checklists. Changes are saved on this device and included in the Monthly Offline Update Bundle.</Text>
+          <View style={[st.row, { marginTop: 8 }]}>
+            <Button small kind="gold" title="+ Add Officer Directive" onPress={() => addItem("directives")} style={{ marginRight: 6, marginBottom: 6 }} />
+            <Button small kind="secondary" title="+ Add Rule / Directive" onPress={() => addItem("mat")} style={{ marginBottom: 6 }} />
+          </View>
+        </Card>
+      ) : null}
       <Card>
         <Text style={st.h2}>Control Tactics Handbook</Text>
         <Text style={st.muted}>Fairfax County Criminal Justice Academy — Control Tactics Handbook (PDF).</Text>
@@ -1126,31 +1213,36 @@ export function ControlTacticsScreen({ state, update, commander }: { state: AppS
           </Pressable>
         ))}
       </Card>
-      {rules("Mat Room & Safety Rules", CT_MAT, "mat")}
-      {rules("Virginia Legal & Use-of-Force Rules", CT_LEGAL, "legal")}
+      {Core.CT_RULE_SECTIONS.map((section) => <React.Fragment key={section.id}>{rules(section.title, section.id)}</React.Fragment>)}
       <Card>
         <Text style={st.h2}>Instructor Documents & Forms</Text>
         {CT_FORMS.map((f) => <Button key={f.id} small kind="secondary" title={f.title} onPress={() => setOpenForm(f.id)} style={{ alignSelf: "flex-start", marginTop: 6 }} />)}
-        {ct.customDocs.map((d) => (
-          <View key={d.id} style={{ marginTop: 8 }}>
-            <Text style={st.h3}>{d.title}</Text>
-            {d.body ? <Text style={st.body}>{d.body}</Text> : null}
-            {d.url && /^https?:\/\//i.test(d.url) ? <Text style={st.body} onPress={() => Linking.openURL(d.url as string).catch(() => {})}>{d.url}</Text> : null}
-            <View style={st.row}>
-              <Button small kind="secondary" title="Open / Print" onPress={() => setOpenForm(d.id)} style={{ marginRight: 6 }} />
-              {commander ? <Button small kind="danger" title="Delete" onPress={() => mutate((c) => { c.customDocs = c.customDocs.filter((x) => x.id !== d.id); })} /> : null}
-            </View>
-          </View>
-        ))}
-        {commander ? <Button small title="+ Add document link / notes" onPress={() => mutate((c) => { c.customDocs.push({ id: "ctd-" + Date.now().toString(36), title: "New instructor document", url: "", body: "Add notes or form lines here." }); })} style={{ alignSelf: "flex-start", marginTop: 10 }} /> : null}
+        <CTDocuments docs={ct.customDocs} commander={commander} onOpen={setOpenForm} mutate={mutate} confirmAction={confirmAction} />
       </Card>
       {shown ? (
         <Card>
           <Text style={st.h2}>{shown.title}</Text>
           {shown.lines.map((l, i) => <Text key={i} style={[st.body, { marginTop: 6, borderBottomWidth: 1, borderBottomColor: "#cbd5e1", paddingBottom: 10 }]}>{l}: ____________________</Text>)}
+          {commander && openForm && CT_FORMS.some((f) => f.id === openForm) ? (
+            <View style={{ marginTop: 12 }}>
+              <Text style={st.h2}>Edit Checklist Items</Text>
+              {shown.items.map((item, i) => (
+                <View key={i} style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line }}>
+                  <Text style={st.h3}>{item.title}</Text>
+                  {item.citation ? <Text style={st.muted}>{item.citation}</Text> : null}
+                  {item.body ? <Text style={st.body}>{item.body}</Text> : null}
+                  {controls("form:" + openForm, item, i, shown.items.length)}
+                </View>
+              ))}
+              <View style={[st.row, { marginTop: 10 }]}>
+                <Button small title="+ Add Checklist Item" onPress={() => addItem("form:" + openForm)} style={{ marginRight: 6 }} />
+                {ct.formEdits[openForm] ? <Button small kind="secondary" title="Restore original fields" onPress={() => mutate((c) => { delete c.formEdits[openForm]; if (c.formDetails) delete c.formDetails[openForm]; })} /> : null}
+              </View>
+            </View>
+          ) : null}
           <View style={[st.row, { marginTop: 10 }]}>
             <Button small kind="secondary" title="Export / Print form" onPress={() => Share.share({ title: shown.title, message: shown.title + "\nFairfax County Criminal Justice Academy — Control Tactics\n\n" + shown.lines.map((l) => l + ": ____________").join("\n") }).catch(() => {})} style={{ marginRight: 8 }} />
-            {commander && CT_FORMS.some((f) => f.id === openForm) ? <Button small kind="secondary" title="Edit form fields" onPress={() => mutate((c) => { c.formEdits[openForm as string] = [...shown.lines, "Additional field"]; })} style={{ marginRight: 8 }} /> : null}
+            {commander && CT_FORMS.some((f) => f.id === openForm) ? <Button small kind="secondary" title="Edit form fields" onPress={() => addItem("form:" + openForm)} style={{ marginRight: 8 }} /> : null}
             <Button small kind="secondary" title="Close" onPress={() => setOpenForm(null)} />
           </View>
         </Card>
@@ -1159,6 +1251,97 @@ export function ControlTacticsScreen({ state, update, commander }: { state: AppS
         <Pressable onPress={() => setLarge(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center" }}>
           {large !== null ? <Image source={CT_DIAGRAMS[large].src} style={{ width: "100%", aspectRatio: 1.6 }} resizeMode="contain" /> : null}
         </Pressable>
+      </Modal>
+      <Modal visible={commander && draft !== null} transparent animationType="fade" onRequestClose={() => setDraft(null)}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: 16 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
+            {draft ? (
+              <Card>
+                <Text style={st.h2}>{(draft.id !== null ? "Edit" : "Add") + (draft.section.startsWith("form:") ? " checklist item" : " rule / directive")}</Text>
+                <Text style={st.label}>Title / heading</Text>
+                <TextInput accessibilityLabel="Title / heading" style={st.input} maxLength={300} value={draft.title} onChangeText={(title) => setDraft({ ...draft, title })} />
+                {!draft.section.startsWith("form:") ? <>
+                  <Text style={st.label}>Section</Text>
+                  <View style={st.row}>
+                    {Core.CT_RULE_SECTIONS.map((section) => <Button key={section.id} small kind={draft.section === section.id ? "primary" : "secondary"} title={section.title} onPress={() => setDraft({ ...draft, section: section.id })} style={{ marginRight: 6, marginBottom: 6 }} />)}
+                  </View>
+                </> : null}
+                <Text style={st.label}>{draft.section.startsWith("form:") ? "Details (optional)" : "Rule / directive text"}</Text>
+                <TextInput accessibilityLabel="Rule / directive text" style={[st.input, { minHeight: 110, textAlignVertical: "top" }]} multiline maxLength={4000} placeholder="When feasible, the officer shall..." value={draft.body} onChangeText={(body) => setDraft({ ...draft, body })} />
+                <Text style={st.label}>Statute / citation or category tag (optional)</Text>
+                <TextInput accessibilityLabel="Statute / citation or category tag (optional)" style={st.input} maxLength={200} placeholder="e.g., Va. Code § 19.2-83.5 or Officer directive" value={draft.citation} onChangeText={(citation) => setDraft({ ...draft, citation })} />
+                {draftError ? <Text style={{ color: C.bad, marginTop: 8 }}>{draftError}</Text> : null}
+                <View style={[st.row, { marginTop: 14 }]}>
+                  <Button title="Save" onPress={saveDraft} style={{ marginRight: 8 }} />
+                  <Button title="Cancel" kind="secondary" onPress={() => setDraft(null)} />
+                </View>
+              </Card>
+            ) : null}
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </Modal>
+    </View>
+  );
+}
+
+function CTDocuments({ docs, commander, onOpen, mutate, confirmAction }: {
+  docs: CTData["customDocs"];
+  commander: boolean;
+  onOpen: (id: string) => void;
+  mutate: (fn: (c: CTData) => void) => void;
+  confirmAction: (title: string, message: string, label: string, action: () => void) => void;
+}) {
+  const [doc, setDoc] = useState<{ id: string | null; title: string; url: string; body: string } | null>(null);
+  const [error, setError] = useState("");
+  const gap = { marginRight: 6, marginTop: 6 };
+  const move = (id: string, dir: number) => mutate((c) => {
+    const i = c.customDocs.findIndex((d) => d.id === id), j = i + dir;
+    if (i >= 0 && j >= 0 && j < c.customDocs.length) { const t = c.customDocs[i]; c.customDocs[i] = c.customDocs[j]; c.customDocs[j] = t; }
+  });
+  return (
+    <View>
+      {docs.map((d, i) => (
+        <View key={d.id} style={{ marginTop: 8 }}>
+          <Text style={st.h3}>{d.title}</Text>
+          {d.body ? <Text style={st.body}>{d.body}</Text> : null}
+          {d.url && /^https?:\/\//i.test(d.url) ? <Text style={st.body} onPress={() => Linking.openURL(d.url as string).catch(() => {})}>{d.url}</Text> : null}
+          <View style={st.row}>
+            <Button small kind="secondary" title="Open / Print" onPress={() => onOpen(d.id)} style={gap} />
+            {commander ? <>
+              <Button small kind="secondary" title="Edit" onPress={() => { setError(""); setDoc({ id: d.id, title: d.title, url: d.url || "", body: d.body || "" }); }} style={gap} />
+              <Button small kind="secondary" title="Move Up" disabled={i === 0} onPress={() => move(d.id, -1)} style={gap} />
+              <Button small kind="secondary" title="Move Down" disabled={i === docs.length - 1} onPress={() => move(d.id, 1)} style={gap} />
+              <Button small kind="danger" title="Delete" onPress={() => confirmAction("Delete document", 'Delete "' + d.title + '"?', "Delete", () => mutate((c) => { c.customDocs = c.customDocs.filter((x) => x.id !== d.id); }))} style={gap} />
+            </> : null}
+          </View>
+        </View>
+      ))}
+      {commander ? <Button small title="+ Add document link / notes" onPress={() => { setError(""); setDoc({ id: null, title: "", url: "", body: "" }); }} style={{ alignSelf: "flex-start", marginTop: 10 }} /> : null}
+      <Modal visible={commander && doc !== null} transparent animationType="fade" onRequestClose={() => setDoc(null)}>
+        <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: 16 }}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}>
+            {doc ? <Card>
+              <Text style={st.h2}>{doc.id ? "Edit" : "Add"} instructor document</Text>
+              <Text style={st.label}>Title</Text>
+              <TextInput accessibilityLabel="Title" style={st.input} maxLength={160} value={doc.title} onChangeText={(title) => setDoc({ ...doc, title })} />
+              <Text style={st.label}>Link (optional)</Text>
+              <TextInput accessibilityLabel="Link (optional)" style={st.input} autoCapitalize="none" keyboardType="url" value={doc.url} onChangeText={(url) => setDoc({ ...doc, url })} />
+              <Text style={st.label}>Notes / form lines (one per line)</Text>
+              <TextInput accessibilityLabel="Notes" style={[st.input, { minHeight: 110, textAlignVertical: "top" }]} multiline maxLength={4000} value={doc.body} onChangeText={(body) => setDoc({ ...doc, body })} />
+              {error ? <Text style={{ color: C.bad, marginTop: 8 }}>{error}</Text> : null}
+              <View style={[st.row, { marginTop: 14 }]}>
+                <Button title="Save" onPress={() => {
+                  if (!doc.title.trim()) { setError("Enter a title."); return; }
+                  if (doc.url.trim() && !/^https?:\/\//i.test(doc.url.trim())) { setError("Enter a link starting with http:// or https://."); return; }
+                  const saved = { id: doc.id || "ctd-" + Date.now().toString(36), title: doc.title.trim(), url: doc.url.trim(), body: doc.body };
+                  mutate((c) => { if (doc.id) c.customDocs = c.customDocs.map((d) => d.id === doc.id ? saved : d); else c.customDocs.push(saved); });
+                  setDoc(null);
+                }} style={{ marginRight: 8 }} />
+                <Button title="Cancel" kind="secondary" onPress={() => setDoc(null)} />
+              </View>
+            </Card> : null}
+          </ScrollView>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

@@ -133,11 +133,11 @@ export default function App() {
             <Text style={a.brandSub}>{commander ? "COMMANDER MODE" : "ACADEMY PREP"} · 4TH EDITION</Text>
           </View>
           <Pressable onPress={() => setNav({ tab: "home", academy: { screen: "commander" } })} accessibilityRole="button" style={[a.settingsBtn, commander && { backgroundColor: C.gold, borderColor: C.gold }]}>
-            <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Commander ✓" : "Commander"}</Text>
+            <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Admin ✓" : "Admin"}</Text>
           </Pressable>
           {commander ? (
-            <Pressable onPress={() => { setCommander(false); setNav({ tab: "home" }); }} accessibilityRole="button" accessibilityLabel="Exit Commander Mode and return to Recruit view" style={[a.settingsBtn, { marginLeft: 6, backgroundColor: "#fff" }]}>
-              <Text style={[a.settingsText, { color: C.navy }]}>Exit Commander</Text>
+            <Pressable onPress={() => { setCommander(false); setNav({ tab: "home" }); }} accessibilityRole="button" accessibilityLabel="Exit Admin and return to Recruit view" style={[a.settingsBtn, { marginLeft: 6, backgroundColor: "#fff" }]}>
+              <Text style={[a.settingsText, { color: C.navy }]}>Exit Admin</Text>
             </Pressable>
           ) : null}
           <Pressable onPress={() => setNav({ tab: "home", settings: true })} accessibilityRole="button" style={[a.settingsBtn, { marginLeft: 6 }]}>
@@ -231,6 +231,9 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
+        <H3>Editing Control Tactics in Commander Mode</H3>
+        <Item>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Commander Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
+        <Item>Changes save automatically on the device. Reset to Default Rules asks for confirmation before restoring the original rules and checklists. Export a Monthly Offline Update Bundle to share the updated rules; recruits see them after importing it. Tap <B>Exit Admin</B> at the top right to return to Recruit view.</Item>
         <H3>Instructor Coverage (Tele-Course & Class Video)</H3>
         <Text style={st.body}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Tele-Course & Class Video Coverage</Link> directly from <B>Academy Pages → Tele-Course</B> at the top of the app, or use the coverage on any class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
       </Card>
@@ -251,8 +254,8 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       </Card>
       <Card>
         <Text style={st.h2}>For Commanders</Text>
-        <Step n={1}>Tap <B>Commander</B> in the header. The first time, set your own Commander PIN on this device; afterwards enter that PIN.</Step>
-        <Step n={2}>Tap the one-tap <B>Exit Commander</B> button in the header to return to Recruit view.</Step>
+        <Step n={1}>Tap <B>Admin</B> at the top right. The first time, set your own Commander PIN on this device; afterwards enter that PIN.</Step>
+        <Step n={2}>Tap the one-tap <B>Exit Admin</B> button at the top right to return to Recruit view.</Step>
         <Step n={3}>Use the <Link n={{ tab: "home", academy: { screen: "commander" } }}>Commander Console</Link> to schedule written exams and practicals and record 1st, 2nd, and 3rd attempt retakes.</Step>
         <Step n={4}>Reorder classes, practicals, and exams in the Commander Custom Schedule with Move Up / Move Down, or edit, add, duplicate, and delete entries.</Step>
         <Step n={5}>Offer Both to Recruits lets recruits switch between the Commander Schedule and the Original Routine. Reset Custom to Original restores the standard order and keeps a backup of the custom order.</Step>

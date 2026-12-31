@@ -136,6 +136,11 @@
     if (Array.isArray(raw.customSheets)) out.customSheets = raw.customSheets.filter(function (s) { return s && s.title; }).map(function (s) { return { id: str(s.id) || uid("cs"), title: str(s.title, 160), body: str(s.body, 8000), url: safeUrl(s.url) }; });
     if (Array.isArray(raw.reminders)) out.reminders = raw.reminders.filter(function (r) { return r && r.text; }).map(function (r) { return { id: str(r.id) || uid("rm"), category: str(r.category, 40) || "officer-safety", text: str(r.text, 400) }; });
     if (Array.isArray(raw.gymSheets)) out.gymSheets = raw.gymSheets.filter(function (g) { return g && g.title; }).map(normGym);
+    // Preserve Control Tactics and instructor coverage imported in monthly update bundles.
+    Object.keys(raw).forEach(function (key) {
+      if (key === "__norm" || key === "__proto__" || key === "constructor" || key === "prototype") return;
+      if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = JSON.parse(JSON.stringify(raw[key]));
+    });
     return out;
   }
   function normBirthday(b) {

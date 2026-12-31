@@ -16,7 +16,7 @@
   function updateHeader() {
     var b = document.getElementById("roleBtn");
     if (!b) return;
-    b.textContent = commander() ? "Commander Mode · On" : "Commander";
+    b.textContent = commander() ? "Admin ✓" : "Admin";
     b.classList.toggle("on", commander());
     var xb = document.getElementById("exitCmdBtn");
     if (!xb) {
@@ -25,8 +25,8 @@
       xb.id = "exitCmdBtn";
       xb.className = "role-btn exit-cmd-btn";
       xb.setAttribute("data-action", "cmd-exit");
-      xb.textContent = "Exit Commander";
-      xb.setAttribute("aria-label", "Exit Commander Mode and return to Recruit view");
+      xb.textContent = "Exit Admin";
+      xb.setAttribute("aria-label", "Exit Admin and return to Recruit view");
       b.insertAdjacentElement("afterend", xb);
     }
     xb.hidden = !commander();

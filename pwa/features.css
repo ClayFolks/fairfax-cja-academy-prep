@@ -334,3 +334,26 @@ details.guide ol { padding-left: 20px; }
   .tele-unlock .btn { align-self: flex-start; }
 }
 @media print { .subnav { display: none !important; } }
+
+/* Editable Control Tactics */
+.ct-commander-bar { margin-bottom: 16px; border: 1px solid #c9a227; background: #fffdf5; }
+.ct-commander-bar h2 { font-size: 18px; }
+.ct-commander-bar .section-head { align-items: center; margin-bottom: 6px; }
+.ct-rule { overflow-wrap: anywhere; }
+.ct-rule p { white-space: pre-wrap; }
+.ct-citation { display: inline-block; max-width: 100%; margin: 2px 0 6px; padding: 2px 8px; border-radius: 5px; background: #eef2f7; color: #334155; font-size: 12px; font-weight: 600; }
+.ct-item-controls { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.ct-item-controls button[disabled] { opacity: .4; cursor: default; }
+.ct-rule-form .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.ct-rule-form input, .ct-rule-form select, .ct-rule-form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #0f172a; }
+#ctRuleError { color: #991b1b; margin: 0; }
+.ct-form-table th { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .ct-rule .chip { display: inline-block; margin-left: 2px; white-space: normal; }
+  .ct-item-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ct-item-controls .btn { width: 100%; justify-content: center; }
+  .ct-commander-bar .btn-row { flex-wrap: wrap; }
+}
+@media print {
+  .ct-commander-bar, .ct-item-controls, .ct-form-editor { display: none !important; }
+}

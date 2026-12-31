@@ -78,3 +78,21 @@ export function routineOf(a: Academy): RoutineState;
 export function resetCustomToOriginal(schedule: ScheduleLike, a: Academy, template: unknown): boolean;
 export function moveCurriculumEntry(schedule: ScheduleLike, a: Academy, key: string, dir: number): boolean;
 export function duplicateCurriculumEntry(schedule: ScheduleLike, a: Academy, key: string, newId?: string): string | null;
+
+export type CTRule = { id: string; section: string; title: string; body: string; citation: string; custom: boolean; edited: boolean };
+export type CTFormItem = { title: string; body: string; citation: string };
+export type CTRulesData = {
+  customRules: { id: string; section: string; title: string; body: string }[];
+  customDocs: { id: string; title: string; url?: string; body?: string }[];
+  formEdits: Record<string, string[]>;
+  ruleItems?: CTRule[];
+  formDetails?: Record<string, CTFormItem[]>;
+};
+export const CT_RULE_SECTIONS: { id: string; title: string }[];
+export function ctRules(c: CTRulesData): CTRule[];
+export function ctCommitRules(c: CTRulesData, list: CTRule[]): void;
+export function ctFormItems(c: CTRulesData, id: string, defaultLines: string[]): CTFormItem[];
+export function ctFormLine(item: CTFormItem): string;
+export function ctSetFormItems(c: CTRulesData, id: string, list: CTFormItem[]): void;
+export function ctReset(c: CTRulesData): void;
+export function ctValidSection(s: string): boolean;
