@@ -16,7 +16,7 @@
 | **173 Practice Questions** | Timed or untimed quizzes with explanations | Practice Exams |
 | **8 Practical Checklists** | Skills checklists linked to scheduled practicals | Home → Practical Checklists |
 | **32-Page Handbook** | Full law enforcement handbook and quick references | Reference & Handbook |
-| **Commander Mode** | Assessment scheduling, retakes, and course locks | Header → Commander |
+| **Commander Mode** | Assessment scheduling, retakes, and course locks | Header → Admin |
 | **30-Day Offline Updates** | Countdown and update bundles that work offline | Update center |
 | **Holiday-Aware Session Timelapse Manager** | Holiday conflict detection and session capacity | Commander Console |
 | **4th Edition Pages** | Legal Courses, Field Sheets & Forms, PT / CT & Gym, Instructors & Supervisors Directory, Teams Materials, recruit reminders, and birthday reminders | Home · Academy pages bar · More menu |
@@ -57,7 +57,7 @@ The web app must be opened over **HTTPS** (or `localhost` on a computer) to inst
 
 | Navigation | What opens |
 | --- | --- |
-| **Desktop header** | **Home**, **Study Materials**, **Schedule**, **Practice Exams**, **Flashcards**, **Reference & Handbook**, and **Commander** |
+| **Desktop header** | **Home**, **Study Materials**, **Schedule**, **Practice Exams**, **Flashcards**, **Reference & Handbook**, and **Admin** |
 | **Phone bottom bar** | **Home**, **Study**, **Schedule**, **Exams**, **Cards**, and **Handbook** |
 | **Home cards** | **Practical Checklists**, **Exam & Practical Schedule**, **Monthly Offline Update**, **Backup & Settings**, and **Commander Console** |
 
@@ -171,9 +171,9 @@ Open **Home → Backup & Settings**.
 
 ### 3.1 Entering & Securing Commander Mode
 
-1. Select **Commander** in the header. Other entry points are **Home → Commander Console** and **Backup & Settings → Enter Commander Mode**. In the native app, **Commander** is at the top right.
+1. Tap **Admin** at the top right. Other entry points are **Home → Commander Console** and **Backup & Settings → Enter Commander Mode**. In the native app, **Admin** is also at the top right.
 2. **Set up or enter the PIN**, following the table below.
-3. The header changes to **Commander Mode · On**, and the **Commander Console** opens.
+3. The header changes to **Admin ✓**, and the **Commander Console** opens.
 
 | Situation | What the commander does |
 | --- | --- |
@@ -181,7 +181,7 @@ Open **Home → Backup & Settings**.
 | **Returning later** | Enter the PIN set for that device to open the console. |
 | **Changing the PIN** | Open **Commander Console → Commander Settings**. Under **Commander PIN**, enter a **New PIN (4–12 digits)**, enter it again under **Confirm new PIN**, and select **Change PIN**. |
 
-**Return to Recruit view:** In **Overview** or **Commander Settings**, select **Exit Commander Mode**. Confirm that the notice bar reads **Recruit view**. Commander Mode otherwise remains active in the current browser tab or native app session. Use this exit whenever you need to verify what a recruit actually sees.
+**Return to Recruit view:** Tap **Exit Admin** at the top right, or in **Overview** or **Commander Settings**, select **Exit Commander Mode**. Confirm that the notice bar reads **Recruit view**. Commander Mode otherwise remains active in the current browser tab or native app session. Use this exit whenever you need to verify what a recruit actually sees.
 
 > **Classroom control:** The Commander PIN is a simple on-device control for training use. Do not store sensitive records in the app. Commander changes apply to the current device; send a monthly update bundle to share schedules, assessments, session settings, and locks with other devices.
 
@@ -390,3 +390,13 @@ The 4th Edition adds commander control over the schedule, exams, practicals, and
 All 4th Edition commander data is stored on the device, included in **Backup & settings → Download backup (JSON)**, restored with **Restore backup (JSON)**, and distributed in the 30-day monthly update bundle. The personal PT log and field-sheet entries stay on each device and are included in that device's backup.
 
 **Built by [ClayFolks](https://github.com/ClayFolks/fairfax-cja-academy-prep)**
+
+## Final 4th Edition: Control Tactics, Tele-Course, and Admin access
+
+- Tap **Admin** at the top right to enter Commander Mode with the Commander PIN. Tap **Exit Admin** to return to Recruit view.
+- **Academy Pages → Tele-Course** opens live tele-courses and class video coverage for everyone. The **How to Use** tab is available to everyone in the main navigation.
+- **Schedule** displays calendar dates for each week and day.
+- In Commander Mode, **Control Tactics** allows commanders to add, edit, reorder (Move Up / Move Down), and delete mat-room safety rules, Virginia legal and use-of-force rules, officer directives, practical evaluation checklist items, and individual instructor form items. Use **+ Add Rule / Directive** for directives such as "When feasible, the officer shall..." with an optional statute or category tag.
+- Changes save automatically on the device. **Reset to Default Rules** restores the original rules and checklists after confirmation; separate instructor documents and links are kept.
+- Export a **Monthly Offline Update Bundle** to distribute the current Control Tactics rules. Recruits import the bundle to see the updated rules in a read-only view. The same editing tools are available in the native mobile app.
+- All 35 study units, quizzes, flashcards, the editable schedule, and the handbooks remain free and unlocked by default.

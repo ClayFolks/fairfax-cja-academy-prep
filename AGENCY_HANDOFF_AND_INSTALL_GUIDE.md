@@ -204,3 +204,13 @@ Source code and release package for Fairfax County IT review: https://github.com
 - External links (Code of Virginia, court opinions, DCJS pages) open only when tapped and need an internet connection.
 
 **Built by [ClayFolks](https://github.com/ClayFolks/fairfax-cja-academy-prep)**
+
+## Final 4th Edition: Control Tactics, Tele-Course, and Admin access
+
+- Tap **Admin** at the top right to enter Commander Mode with the Commander PIN. Tap **Exit Admin** to return to Recruit view.
+- **Academy Pages → Tele-Course** opens live tele-courses and class video coverage for everyone. The **How to Use** tab is available to everyone in the main navigation.
+- **Schedule** displays calendar dates for each week and day.
+- In Commander Mode, **Control Tactics** allows commanders to add, edit, reorder (Move Up / Move Down), and delete mat-room safety rules, Virginia legal and use-of-force rules, officer directives, practical evaluation checklist items, and individual instructor form items. Use **+ Add Rule / Directive** for directives such as "When feasible, the officer shall..." with an optional statute or category tag.
+- Changes save automatically on the device. **Reset to Default Rules** restores the original rules and checklists after confirmation; separate instructor documents and links are kept.
+- Export a **Monthly Offline Update Bundle** to distribute the current Control Tactics rules. Recruits import the bundle to see the updated rules in a read-only view. The same editing tools are available in the native mobile app.
+- All 35 study units, quizzes, flashcards, the editable schedule, and the handbooks remain free and unlocked by default.
