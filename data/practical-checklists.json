@@ -143,6 +143,95 @@
         "Coordination with backup and termination of the pursuit when appropriate",
         "Suspect taken into custody safely, searched, and handcuffed; incident documented"
       ]
+    },
+    {
+      "id": "pc-va-summons",
+      "title": "Virginia Uniform Summons",
+      "category": "Traffic",
+      "unitId": "court-documents",
+      "summary": "Issuing the Virginia Uniform Summons: § 46.2-936 release on written promise to appear, prepayable vs. mandatory appearance, refusal to sign, and correct court and Code entries.",
+      "items": [
+        "Violation identified and classified (infraction, misdemeanor, or felony) with the correct Code section",
+        "Driver's name, address, date of birth, driver's license number, and vehicle license number recorded accurately",
+        "Prepayable vs. mandatory court appearance determined and marked correctly",
+        "Court name, address, date, and time entered correctly and explained to the driver",
+        "Driver informed that signing is a promise to appear, not an admission of guilt",
+        "Refusal to sign handled under § 46.2-936 and agency procedure, and documented",
+        "Exceptions to release (likely to disregard summons, harm to self or others, failure to discontinue) recognized",
+        "Driver copy issued; officer copy retained; summons legible and complete"
+      ]
+    },
+    {
+      "id": "pc-traffic-stop",
+      "title": "Traffic Stops & Traffic Stop Demo",
+      "category": "Traffic",
+      "unitId": "terry-stops",
+      "summary": "Safe traffic stop procedure and practical demonstration: positioning, approach, contact and cover, ordering occupants out, and stop duration.",
+      "items": [
+        "Lawful basis for the stop articulated (violation or reasonable suspicion)",
+        "Safe stop location selected when possible; patrol vehicle positioned offset behind the violator",
+        "Dispatch notified: location, vehicle description, plate, and number of occupants",
+        "Approach chosen for conditions; hands and occupants observed throughout",
+        "Contact officer engages the driver while cover officer watches occupants",
+        "License, registration, and insurance requested and checked",
+        "Driver or passengers ordered out only as authorized (Pennsylvania v. Mimms; Maryland v. Wilson)",
+        "Stop not prolonged beyond its mission without new reasonable suspicion (Rodriguez v. United States)",
+        "Summons or warning issued professionally; driver released safely back into traffic",
+        "Radio cleared and stop documented"
+      ]
+    },
+    {
+      "id": "pc-traffic-crash",
+      "title": "Traffic Crash Investigation & Crash Demo",
+      "category": "Traffic",
+      "unitId": "traffic-essentials",
+      "summary": "Crash response and investigation: reportable crashes under §§ 46.2-371 to 46.2-373, scene protection, information exchange, diagramming, the FR300 crash report, and hit-and-run under § 46.2-894.",
+      "items": [
+        "Scene approached safely; patrol vehicle positioned to protect the scene",
+        "Injuries assessed; EMS and additional resources requested as needed",
+        "Traffic controlled and scene protected with cones, flares, or vehicles",
+        "Drivers, owners, passengers, and witnesses identified and separated for statements",
+        "Licenses, registration, and insurance checked; information exchanged between drivers",
+        "Hit-and-run indicators recognized and § 46.2-894 duties explained or enforced",
+        "Reportable crash determination made (§§ 46.2-371 to 46.2-373)",
+        "Photographs, measurements, and a scene diagram completed",
+        "FR300 crash report completed accurately and submitted on time",
+        "Vehicles removed and normal traffic flow restored"
+      ]
+    },
+    {
+      "id": "pc-vehicle-search",
+      "title": "Vehicle Search",
+      "category": "Search and seizure",
+      "unitId": "vehicle-searches",
+      "summary": "Lawful vehicle searches: Carroll motor-vehicle exception, Arizona v. Gant search incident to arrest, inventory searches, and consent searches.",
+      "items": [
+        "Legal basis for the search identified and articulated before searching",
+        "Motor-vehicle exception (Carroll): probable cause that the vehicle contains evidence; scope limited to places where it could be",
+        "Search incident to arrest (Gant): arrestee unsecured and within reaching distance, or reason to believe evidence of the offense of arrest is in the vehicle",
+        "Inventory search: lawful impound and standardized agency policy; not a pretext for investigation",
+        "Consent search: voluntary consent from a person with authority; scope respected; withdrawal honored",
+        "Occupants controlled safely and officer safety maintained during the search",
+        "Evidence recovered, packaged, and entered into chain of custody",
+        "Search basis, scope, and results documented in the report"
+      ]
+    },
+    {
+      "id": "pc-traffic-code",
+      "title": "Virginia Traffic Code (Title 46.2)",
+      "category": "Traffic",
+      "unitId": "traffic-essentials",
+      "summary": "Virginia traffic code enforcement: Title 46.2 moving violations, reckless driving, driving while suspended (§ 46.2-301), registration and equipment violations.",
+      "items": [
+        "Moving violation identified and correct Title 46.2 section selected",
+        "Speeding, signal, right-of-way, and following-too-closely violations recognized",
+        "Reckless driving distinguished from ordinary infractions (§ 46.2-852 and specific reckless-driving sections)",
+        "Driving while suspended or revoked recognized (§ 46.2-301) and distinguished from no license",
+        "Registration, inspection, and equipment violations recognized",
+        "Infraction vs. misdemeanor vs. felony classification stated correctly",
+        "Correct enforcement action chosen: warning, summons, or arrest where authorized",
+        "Charge and Code section documented accurately"
+      ]
     }
   ]
 }
