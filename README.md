@@ -3,6 +3,7 @@
 Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion.
 
 **Live App (Installable PWA):** https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/
+**GitHub Repository (IT & Source Code):** https://github.com/ClayFolks/fairfax-cja-academy-prep
 
 **3rd Edition.** Current session: Monday, December 28, 2026 through Thursday, March 4, 2027 (10 weeks). **Practical: Traffic Direction & Foot Pursuit** is scheduled for Wednesday, December 30, 2026.
 
