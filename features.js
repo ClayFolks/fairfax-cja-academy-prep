@@ -6,7 +6,7 @@
   "use strict";
   var C = window.AcademyCore;
   var H = null;
-  var MORE_ROUTES = ["sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
+  var MORE_ROUTES = ["tele-course", "sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
   var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "03"], ["schedule", "Schedule", "04"], ["exams", "Practice Exams", "05"]];
   var SECONDARY = [["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
 
@@ -306,7 +306,7 @@
       sub.className = "subnav"; sub.id = "subnav"; sub.setAttribute("aria-label", "Academy pages");
       document.querySelector(".topbar").appendChild(sub);
     }
-    sub.innerHTML = '<div class="subnav-inner"><span class="subnav-label">Academy pages</span>' + SECONDARY.map(function (n) { return '<a href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
+    sub.innerHTML = '<div class="subnav-inner"><span class="subnav-label">Academy pages</span><a class="subnav-tele" href="#/tele-course"' + (active === "tele-course" ? ' aria-current="page"' : "") + '>Tele-Course</a>' + SECONDARY.map(function (n) { return '<a href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
       '<a href="#/assessments"' + (active === "assessments" ? ' aria-current="page"' : "") + '>Exam &amp; Practical Dates</a>' +
       (commander() ? '<a class="cmd-only" href="#/commander/schedule"' + (active === "commander" ? ' aria-current="page"' : "") + '>Edit Schedule</a><a class="cmd-only" href="#/print-schedule">Print Schedule Sheet</a>' : '<a href="#/print-schedule"' + (active === "print-schedule" ? ' aria-current="page"' : "") + ">Print Schedule Sheet</a>") +
       "</div>";
@@ -318,7 +318,7 @@
   }
   function openMore() {
     var active = currentRoute();
-    var items = [["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Commander Console", commander() ? "Commander Mode is on" : "Commander PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
+    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Commander Console", commander() ? "Commander Mode is on" : "Commander PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
     var root = document.getElementById("moreRoot");
     root.innerHTML = '<div class="more-backdrop" data-action="more-close"><div class="more-sheet" role="dialog" aria-modal="true" aria-label="More pages"><div class="section-head"><h2>More pages</h2><button type="button" class="btn secondary small" data-action="more-close">Close</button></div><div class="more-grid">' +
       items.map(function (i) { return '<a href="#/' + i[0] + '" data-action="more-link"' + (i[0] === active ? ' aria-current="page"' : "") + ">" + i[1] + "<small>" + i[2] + "</small></a>"; }).join("") + "</div></div></div>";

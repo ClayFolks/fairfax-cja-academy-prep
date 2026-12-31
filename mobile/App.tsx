@@ -20,7 +20,7 @@ import { Button, C, Card, Chip, CitationLine, PageHead, Progress, Stat, st } fro
 import * as Core from "./src/academy-core.js";
 import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
-  AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen, RoutinePanel, ControlTacticsScreen, CoveragePanel, mobileDisplaySchedule, mobileSortSchedule, mobileViewingOriginal, mobileToggleOriginalDone,
+  AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen, RoutinePanel, ControlTacticsScreen, TeleCourseScreen, CoveragePanel, mobileDisplaySchedule, mobileSortSchedule, mobileViewingOriginal, mobileToggleOriginalDone,
   academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
@@ -105,6 +105,7 @@ export default function App() {
     if (nav.academy.screen === "commander") screen = <CommanderScreen {...ap} />;
     else if (nav.academy.screen === "practicals") screen = <PracticalsScreen {...ap} id={nav.academy.id} />;
     else if (nav.academy.screen === "assessments") screen = <AssessmentsScreen {...ap} />;
+    else if (nav.academy.screen === "tele-course") screen = <TeleCourseScreen state={state} update={update} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} openSchedule={() => setNav({ tab: "schedule" })} />;
     else if (nav.academy.screen === "control-tactics") screen = <ControlTacticsScreen state={state} update={update} commander={commander} />;
     else screen = <UpdatesScreen {...ap} />;
   }
@@ -144,6 +145,25 @@ export default function App() {
           </Pressable>
         </View>
         <View style={a.notice}><Text style={a.noticeText}>{NOTICE}</Text></View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, backgroundColor: "#0b1220" }} contentContainerStyle={{ alignItems: "center", paddingHorizontal: 12, paddingVertical: 8, gap: 6 }} accessibilityLabel="Academy Pages">
+          <Text style={{ color: "#e2c478", fontSize: 11, fontWeight: "700", letterSpacing: 0.6, marginRight: 4, maxWidth: 76 }}>ACADEMY PAGES</Text>
+          {([
+            { n: { tab: "home", academy: { screen: "tele-course" } }, label: "Tele-Course" },
+            { n: { tab: "home", academy: { screen: "control-tactics" } }, label: "Control Tactics" },
+            { n: { tab: "home", academy: { screen: "practicals" } }, label: "Practical Checklists" },
+            { n: { tab: "home", academy: { screen: "assessments" } }, label: "Exam & Practical Dates" },
+            { n: { tab: "home", academy: { screen: "updates" } }, label: "Monthly Update" },
+          ] as { n: Nav; label: string }[]).map((item) => {
+            const selected = !!item.n.academy && nav.academy?.screen === item.n.academy.screen;
+            const prominent = item.label === "Tele-Course";
+            return (
+              <Pressable key={item.label} accessibilityRole="button" accessibilityState={{ selected }} onPress={() => { setNav(item.n); scrollRef.current?.scrollTo({ y: 0, animated: false }); }}
+                style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: prominent || selected ? C.gold : "rgba(255,255,255,0.2)", backgroundColor: prominent || selected ? C.gold : "transparent" }}>
+                <Text style={{ color: prominent || selected ? "#1a1405" : "#dbe3ef", fontSize: 13, fontWeight: prominent ? "800" : "600" }}>{item.label}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
         <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={a.content} keyboardShouldPersistTaps="handled">
           {screen}
           <Text style={a.footer}>4th Edition. Fairfax County Criminal Justice Academy study aid. Not legal advice and not an official publication of any academy, agency, or DCJS. Verify citations against the current Code of Virginia. Free for agency and recruit use; progress stays on this device.</Text>
@@ -212,10 +232,22 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
         <H3>Instructor Coverage (Tele-Course & Class Video)</H3>
-        <Step n={1}>If an instructor is unavailable, a commander opens the Schedule and chooses Instructor Coverage on that class block.</Step>
-        <Step n={2}>Mark the block Instructor Unavailable.</Step>
-        <Step n={3}>Choose Live Tele-Course and add the meeting link (Teams, Zoom, or Webex), or choose Class Video and pick a built-in video, a hosted link, or an uploaded video.</Step>
-        <Step n={4}>Recruits see the coverage on Home, Schedule, and Videos and can mark it complete. Uploaded videos are stored on the device for offline playback.</Step>
+        <Text style={st.body}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Tele-Course & Class Video Coverage</Link> directly from <B>Academy Pages → Tele-Course</B> at the top of the app, or use the coverage on any class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
+      </Card>
+      <Card>
+        <Text style={st.h2}>Tele-Course & Class Video Coverage</Text>
+        <Text style={[st.body, { marginBottom: 6 }]}>When an instructor is unavailable, tap <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Academy Pages → Tele-Course</Link> at the top of the app. Everyone can view this page without entering Commander Mode. It lists coverage for scheduled classes and standalone sessions. Coverage is also available from the class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
+        <H3>Recruits</H3>
+        <Step n={1}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Academy Pages → Tele-Course</Link>, or find the coverage on the class block in Schedule.</Step>
+        <Step n={2}>Tap <B>Join Tele-Course</B> to open the live meeting link, or tap <B>Watch Class Video</B> to watch the assigned or uploaded video.</Step>
+        <Step n={3}>Tap <B>Mark Complete</B> when finished. Tap again to mark it incomplete.</Step>
+        <H3>Instructors & Commanders</H3>
+        <Step n={1}>Open Academy Pages → Tele-Course and tap <B>Enter Commander Mode</B>.</Step>
+        <Step n={2}>Tap <B>+ Add Live Tele-Course</B> and post the meeting link (Teams, Zoom, Webex, or a county link).</Step>
+        <Step n={3}>Tap <B>+ Assign / Upload Class Video</B> to assign a built-in academy video, add a hosted video link, or upload a video file (.mp4, .webm, or .mov).</Step>
+        <Step n={4}>To attach coverage to a specific class block, open <Link n={{ tab: "schedule" }}>Schedule</Link>, choose <B>Instructor Coverage</B> on that block, select Live Tele-Course or Class Video, and save. The class is marked <B>Instructor Unavailable</B>.</Step>
+        <Step n={5}>Use Edit or Remove coverage on the Tele-Course page to change or remove an entry.</Step>
+        <Text style={st.body}>Send coverage to other devices with a <Link n={{ tab: "home", academy: { screen: "updates" } }}>Monthly Update Bundle</Link>. Uploaded video files are stored on the device where they were uploaded for offline playback.</Text>
       </Card>
       <Card>
         <Text style={st.h2}>For Commanders</Text>
@@ -261,6 +293,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
+    { n: { tab: "home", academy: { screen: "tele-course" } }, title: "Tele-Course", desc: "Join a live tele-course or watch an assigned or uploaded class video when an instructor is unavailable." },
     { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },
     { n: { tab: "home", academy: { screen: "commander" } }, title: "Commander Console", desc: "Instructor / Commander Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },
   ];

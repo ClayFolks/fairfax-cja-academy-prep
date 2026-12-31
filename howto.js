@@ -21,7 +21,7 @@
       '<p>A quick guide for recruits, instructors, and commanders. Everything here is free, works offline after the first visit, and keeps your progress on this device.</p></div>' +
       '<div class="page-actions"><a class="btn secondary" href="#/home">Back to Home</a></div></div>' +
       '<nav class="howto-jump" aria-label="How to Use sections">' +
-        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-commanders">For Commanders</a><a href="#howto-it">IT &amp; Source Code</a>' +
+        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-tele">Tele-Course &amp; Class Video</a><a href="#howto-commanders">For Commanders</a><a href="#howto-it">IT &amp; Source Code</a>' +
       '</nav>' +
 
       section("howto-start", "Quick Start", "Install on your phone &amp; use offline",
@@ -67,12 +67,24 @@
           'The <b>Control Tactics Handbook PDF</b>: <a href="handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf" target="_blank" rel="noopener">open or download the handbook</a>.'
         ]) +
         '<h3>Instructor Coverage (Tele-Course &amp; Class Video)</h3>' +
-        steps([
-          "If an instructor is unavailable, a commander opens the <a href=\"#/schedule\">Schedule</a> and chooses <b>Instructor Coverage</b> on that class block.",
-          "Mark the block <b>Instructor Unavailable</b>.",
-          "Choose <b>Live Tele-Course</b> and paste the meeting link (Teams, Zoom, or Webex), or choose <b>Class Video</b> and pick a built-in academy video, a hosted video link, or upload a video file.",
-          "Recruits see the coverage on Home, Schedule, and Videos, join the tele-course or watch the class video in class, and can mark it complete. Uploaded videos are stored on the device for offline playback."
-        ])) +
+        '<p>Open <a href="#/tele-course">Tele-Course &amp; Class Video Coverage</a> directly from <b>Academy Pages → Tele-Course</b> at the top of the app. Coverage attached to a class also appears on that class block in <a href="#/schedule">Schedule</a>.</p>') +
+
+      section("howto-tele", "For Everyone", "Tele-Course &amp; Class Video Coverage",
+        '<p>When an instructor is unavailable, open <b>Academy Pages → <a href="#/tele-course">Tele-Course</a></b> at the top of the app on your phone or computer. Everyone can view this page without entering Commander Mode. It lists both coverage attached to scheduled classes and standalone sessions. You can also open coverage from the class block itself in <a href="#/schedule">Schedule</a>.</p>' +
+        '<h3>Recruits</h3>' + steps([
+          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a>, or find the coverage on the class block in <a href="#/schedule">Schedule</a>.',
+          'For a live session, tap <b>Join Tele-Course</b> to open the meeting link.',
+          'For a class video, tap <b>Watch Class Video</b> to watch the assigned or uploaded video.',
+          'When finished, tap <b>Mark Complete</b>. Tap the same button again if you need to mark it incomplete.'
+        ]) +
+        '<h3>Instructors &amp; Commanders</h3>' + steps([
+          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a> and tap <b>Enter Commander Mode</b>.',
+          'Tap <b>+ Add Live Tele-Course</b> to post a meeting link (Teams, Zoom, Webex, or a county link).',
+          'Tap <b>+ Assign / Upload Class Video</b> to assign a built-in academy video, add a hosted video link, or choose <b>Upload video file</b> and upload an .mp4, .webm, or .mov file.',
+          'To attach coverage to a specific class block, open <a href="#/schedule">Schedule</a>, choose <b>Instructor Coverage</b> on that block, select Live Tele-Course or Class Video, and save. The class is marked <b>Instructor Unavailable</b>.',
+          'Use <b>Edit</b> or <b>Delete</b> on the Tele-Course page to change or remove an entry.'
+        ]) +
+        '<p>Coverage also appears on Home and Schedule, and assigned class videos appear in Videos. Send coverage to other devices with a <a href="#/updates">Monthly Update Bundle</a>. Uploaded video files are stored on the device where they were uploaded for offline playback.</p>') +
 
       section("howto-commanders", "For Commanders", "Commander Mode",
         steps([

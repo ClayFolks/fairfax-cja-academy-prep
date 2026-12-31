@@ -535,12 +535,12 @@
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); H.closeModal(); location.hash = "#/commander"; rerender(); H.toast("Commander PIN saved. Commander Mode is open.");
+        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Commander PIN saved. Commander Mode is open.");
         return true;
       }
       if (C.checkPin(A(), pin)) {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); H.closeModal(); location.hash = "#/commander"; rerender(); H.toast("Commander Mode unlocked.");
+        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Commander Mode unlocked.");
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }

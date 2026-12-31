@@ -19,7 +19,7 @@ import { Button, C, Card, Chip, PageHead, Progress, Stat, st } from "./ui";
 export type Checklist = { id: string; title: string; category: string; unitId: string; summary: string; items: string[] };
 export const practicals = (practicalsJson as unknown as { checklists: Checklist[] }).checklists;
 
-export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics"; id?: string };
+export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics" | "tele-course"; id?: string };
 type Update = (fn: (p: AppState) => AppState) => void;
 type Props = { state: AppState; update: Update; commander: boolean; setCommander: (v: boolean) => void; open: (n: AcademyNav) => void; exportJson: (filename: string, obj: unknown) => Promise<void>; importJson: () => Promise<unknown | null> };
 
@@ -1196,7 +1196,7 @@ export function CoverageBlock({ state, update, commander, entry }: { state: AppS
       {entry.notes ? <Text style={[st.muted, { fontSize: 13 }]}>{entry.notes}</Text> : null}
       <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!entry.attended }} onPress={() => mutate((list) => { const x = list.find((y) => y.id === entry.id); if (x) x.attended = !x.attended; })} style={[st.row, { alignItems: "center", marginTop: 6 }]}>
         <View style={[{ width: 22, height: 22, borderWidth: 2, borderColor: "#1d3a6b", borderRadius: 4, alignItems: "center", justifyContent: "center", marginRight: 8 }, entry.attended && { backgroundColor: "#1d3a6b" }]}>{entry.attended ? <Text style={{ color: "#fff", fontWeight: "700" }}>✓</Text> : null}</View>
-        <Text style={st.body}>Completion / attendance check</Text>
+        <Text style={st.body}>{entry.attended ? "Completed — tap to mark incomplete" : "Mark Complete"}</Text>
       </Pressable>
       {commander ? <Button small kind="danger" title="Remove coverage" onPress={() => mutate((list) => { const i = list.findIndex((y) => y.id === entry.id); if (i >= 0) list.splice(i, 1); })} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : null}
     </View>
@@ -1232,9 +1232,9 @@ export function CoveragePanel({ state, update, commander, itemId, home }: { stat
   );
 }
 
-function CoverageEditor({ entry, itemId, onClose, onSave }: { entry: CoverageEntry | null; itemId: string; onClose: () => void; onSave: (e: CoverageEntry) => void }) {
+function CoverageEditor({ entry, itemId, onClose, onSave, initialMode }: { entry: CoverageEntry | null; itemId: string; onClose: () => void; onSave: (e: CoverageEntry) => void; initialMode?: "tele" | "video" }) {
   const [title, setTitle] = useState(entry?.title ?? "");
-  const [mode, setMode] = useState<"tele" | "video">(entry?.mode ?? "tele");
+  const [mode, setMode] = useState<"tele" | "video">(entry?.mode ?? initialMode ?? "tele");
   const [url, setUrl] = useState(entry?.url ?? "");
   const [meetingId, setMeetingId] = useState(entry?.meetingId ?? "");
   const [proctor, setProctor] = useState(entry?.proctor ?? "");
@@ -1286,5 +1286,65 @@ function CoverageEditor({ entry, itemId, onClose, onSave }: { entry: CoverageEnt
         <Button small title="Save coverage" onPress={() => onSave({ id: entry?.id ?? "cov-" + Date.now().toString(36), itemId, title: title.trim() || "Instructor coverage", unavailable: true, mode, date, time, url: url.trim(), meetingId, proctor, notes, videoSource, videoFile, videoUrl: videoUrl.trim(), uploadUri, uploadName, attended: entry?.attended ?? false })} />
       </View>
     </Card>
+  );
+}
+
+/* ---------------- Dedicated Tele-Course screen ---------------- */
+export function TeleCourseScreen({ state, update, commander, open, openSchedule }: { state: AppState; update: Update; commander: boolean; open: (n: AcademyNav) => void; openSchedule: () => void }) {
+  type Editing = { key: number; entry: CoverageEntry | null; mode: "tele" | "video" };
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const list = coverageOf(academyOf(state));
+  const items = currentSchedule(state).items;
+  const mutate = (fn: (l: CoverageEntry[]) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(coverageOf(a)); n.academy = a; return n; });
+  const begin = (entry: CoverageEntry | null, mode: "tele" | "video") => setEditing({ key: Date.now(), entry, mode });
+  const renderList = (entries: CoverageEntry[], empty: string) => entries.length ? entries.map((c) => {
+    const item = c.itemId ? items.find((i) => i.id === c.itemId) : undefined;
+    return (
+      <Card key={c.id}>
+        <Text style={st.h3}>{c.title || item?.title || "Instructor coverage"}</Text>
+        <Text style={st.muted}>{item ? "Scheduled class: " + item.title : "Standalone coverage"}</Text>
+        <CoverageBlock state={state} update={update} commander={commander} entry={c} />
+        {commander ? <Button small kind="secondary" title="Edit" onPress={() => begin(c, c.mode)} style={{ alignSelf: "flex-start", marginTop: 8 }} /> : null}
+      </Card>
+    );
+  }) : <Text style={[st.muted, { marginBottom: 12 }]}>{empty}</Text>;
+  return (
+    <View>
+      <PageHead eyebrow="Academy Pages · Instructor Coverage" title="Tele-Course & Class Video Coverage" desc="When an instructor is unavailable, join a live tele-course here or watch an assigned or uploaded class video in class." />
+      {commander ? (
+        <Card>
+          <View style={{ gap: 8 }}>
+            <Button title="+ Add Live Tele-Course" onPress={() => begin(null, "tele")} />
+            <Button title="+ Assign / Upload Class Video" onPress={() => begin(null, "video")} />
+            <Button kind="secondary" title="Attach to a class in Schedule" onPress={openSchedule} />
+          </View>
+        </Card>
+      ) : (
+        <Card>
+          <Text style={st.muted}>Instructors & Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</Text>
+          <Button small kind="secondary" title="Enter Commander Mode" onPress={() => open({ screen: "commander", id: "tele-course" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
+        </Card>
+      )}
+      {commander && editing ? (
+        <CoverageEditor key={editing.key} entry={editing.entry} itemId={editing.entry?.itemId ?? ""} initialMode={editing.mode} onClose={() => setEditing(null)} onSave={(e) => {
+          mutate((l) => { const i = l.findIndex((x) => x.id === e.id); if (i >= 0) l[i] = e; else l.push(e); });
+          setEditing(null);
+        }} />
+      ) : null}
+      {!list.length ? (
+        <Card>
+          <Text style={st.h2}>No tele-courses or class videos yet</Text>
+          <Text style={st.muted}>When an instructor or commander posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</Text>
+          <Button small kind="secondary" title="Open Monthly Update" onPress={() => open({ screen: "updates" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
+        </Card>
+      ) : (
+        <>
+          <Text style={[st.h2, { marginBottom: 8 }]}>Live Tele-Courses</Text>
+          {renderList(list.filter((c) => c.mode === "tele"), "No live tele-courses are currently posted.")}
+          <Text style={[st.h2, { marginTop: 8, marginBottom: 8 }]}>Assigned Class Videos</Text>
+          {renderList(list.filter((c) => c.mode !== "tele"), "No class videos are currently assigned.")}
+        </>
+      )}
+    </View>
   );
 }

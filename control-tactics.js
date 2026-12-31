@@ -196,7 +196,7 @@
     var list = coverage();
     if (!list.length || main.querySelector("#covHome")) return;
     var html = '<div class="card" id="covHome" style="margin-bottom:20px"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Instructor Coverage</div>' +
-      list.map(function (c) { return '<div class="cov-standalone"><b>' + esc(c.title || "Scheduled class") + "</b>" + coverageBlock(c) + "</div>"; }).join("") + '<p style="margin:8px 0 0"><a href="#/schedule">Open Schedule</a> · <a href="#/videos">Open Videos</a></p></div>';
+      list.map(function (c) { return '<div class="cov-standalone"><b>' + esc(c.title || "Scheduled class") + "</b>" + coverageBlock(c) + "</div>"; }).join("") + '<p style="margin:8px 0 0"><a href="#/tele-course">Open Tele-Course</a> · <a href="#/schedule">Open Schedule</a> · <a href="#/videos">Open Videos</a></p></div>';
     var hero = main.querySelector(".hero");
     if (hero) hero.insertAdjacentHTML("afterend", html); else main.insertAdjacentHTML("afterbegin", html);
   }
@@ -208,9 +208,85 @@
     var head = main.querySelector(".page-head");
     if (head) head.insertAdjacentHTML("afterend", html); else main.insertAdjacentHTML("afterbegin", html);
   }
-  function coverageForm(c, itemId) {
+  /* ---------------- Dedicated Tele-Course page ---------------- */
+  function linkedItem(c) {
+    if (!c || !c.itemId) return null;
+    var items = H.schedule().items || [];
+    var found = items.filter(function (i) { return i.id === c.itemId; })[0];
+    if (!found && H.displaySchedule) found = (H.displaySchedule().items || []).filter(function (i) { return i.id === c.itemId; })[0];
+    return found || null;
+  }
+  function coverageDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ""));
+    if (!m) return String(d || "");
+    var dt = new Date(+m[1], +m[2] - 1, +m[3]);
+    return dt.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+  function teleCard(c) {
+    var item = linkedItem(c);
+    var date = c.date || (item && item.date) || "";
+    var time = c.time || (item && !c.date ? item.start : "") || "";
+    var html = '<article class="card tele-card' + (c.attended ? " is-complete" : "") + '" data-cov="' + esc(c.id) + '">' +
+      '<div class="cov-line"><span class="chip cov-badge unavail">Instructor Unavailable</span> ' + coverageBadge(c) +
+      (c.attended ? ' <span class="chip tele-done">Completed</span>' : "") + "</div>" +
+      "<h3>" + esc(c.title || (item && item.title) || "Instructor coverage") + "</h3>";
+    html += '<p class="muted small tele-meta">' + (item ? "Scheduled class: " + esc(item.title) : "Standalone coverage") +
+      (date ? " · " + esc(coverageDate(date)) : "") + (time ? " · " + esc(time) : "") + "</p>";
+    if (c.mode === "tele") {
+      var u = safeUrl(c.url);
+      html += '<div class="btn-row">' + (u ? '<a class="btn gold" href="' + esc(u) + '" target="_blank" rel="noopener">Join Tele-Course</a>' : '<span class="muted small">Tele-course link will be posted by the Commander.</span>');
+    } else {
+      html += '<div class="btn-row"><button type="button" class="btn gold" data-action="cov-watch" data-id="' + esc(c.id) + '">Watch Class Video</button>';
+    }
+    html += '<button type="button" class="btn secondary" data-action="tele-complete" data-id="' + esc(c.id) + '" aria-pressed="' + (c.attended ? "true" : "false") + '">' +
+      (c.attended ? "✓ Completed — Mark Incomplete" : "Mark Complete") + "</button></div>";
+    if (c.mode !== "tele") html += '<div class="cov-player" id="covPlayer-' + esc(c.id) + '"></div>';
+    html += '<div class="tele-details">';
+    if (c.mode === "tele" && c.meetingId) html += "<p><b>Meeting ID:</b> " + esc(c.meetingId) + "</p>";
+    if (c.mode === "tele" && c.proctor) html += "<p><b>Proctor instructions:</b> " + esc(c.proctor) + "</p>";
+    if (c.mode !== "tele" && c.videoSource === "upload" && c.uploadName) html += "<p><b>Uploaded video:</b> " + esc(c.uploadName) + "</p>";
+    if (c.notes) html += "<p>" + esc(c.notes) + "</p>";
+    html += "</div>";
+    if (commander()) html += '<div class="btn-row tele-manage"><button type="button" class="btn small secondary" data-action="cov-edit" data-id="' + esc(c.id) + '">Edit</button><button type="button" class="btn small danger" data-action="cov-del" data-id="' + esc(c.id) + '">Delete</button></div>';
+    return html + "</article>";
+  }
+  function viewTeleCourse() {
+    var list = coverage().filter(function (c) {
+      return c && c.active !== false && c.status !== "inactive" && c.status !== "cancelled";
+    });
+    var tele = list.filter(function (c) { return c.mode === "tele"; });
+    var vids = list.filter(function (c) { return c.mode !== "tele"; });
+    var html = H.pageHead("Academy Pages · Instructor Coverage", "Tele-Course & Class Video Coverage",
+      "When an instructor is unavailable, join a live tele-course here or watch an assigned or uploaded class video in class.");
+    if (commander()) {
+      html += '<section class="section-card tele-admin" aria-label="Manage instructor coverage"><div class="btn-row">' +
+        '<button type="button" class="btn" data-action="cov-new-tele">+ Add Live Tele-Course</button>' +
+        '<button type="button" class="btn" data-action="cov-new-video">+ Assign / Upload Class Video</button>' +
+        '<a class="btn secondary" href="#/schedule">Attach to a class in Schedule</a></div>' +
+        '<p class="muted small">New entries here are standalone. To attach coverage to a specific class block, open Schedule and choose <b>Instructor Coverage</b> on that block. Share coverage with other devices through <a href="#/updates">Monthly Update Bundles</a>.</p></section>';
+    } else {
+      html += '<section class="tele-unlock"><p>Instructors &amp; Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</p>' +
+        '<button type="button" class="btn small secondary" data-action="cmd-open">Enter Commander Mode</button></section>';
+    }
+    if (!list.length) {
+      html += '<section class="card empty tele-empty"><h2>No tele-courses or class videos yet</h2>' +
+        "<p>When an instructor is unavailable and an instructor or commander posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</p>" +
+        '<p>If your commander gave you a Monthly Update Bundle, import it in <a href="#/updates">Monthly Update</a> to see the latest coverage.</p>' +
+        '<div class="btn-row tele-empty-actions"><a class="btn secondary" href="#/schedule">Open Schedule</a><a class="btn secondary" href="#/videos">Open Videos</a></div></section>';
+    } else {
+      var groups = [["Live Tele-Courses", tele, "No live tele-courses are currently posted."], ["Assigned Class Videos", vids, "No class videos are currently assigned."]];
+      groups.forEach(function (g) {
+        html += '<section class="tele-section"><h2>' + g[0] + ' <span class="chip">' + g[1].length + "</span></h2>";
+        html += g[1].length ? '<div class="tele-grid">' + g[1].map(teleCard).join("") + "</div>" : '<p class="muted">' + g[2] + "</p>";
+        html += "</section>";
+      });
+    }
+    H.main().innerHTML = html;
+  }
+
+  function coverageForm(c, itemId, initialMode) {
     var item = itemId ? H.schedule().items.filter(function (i) { return i.id === itemId; })[0] : null;
-    var x = c || { itemId: itemId || "", title: item ? item.title : "", mode: "tele", url: "", meetingId: "", proctor: "", notes: "", date: item ? (item.date || "") : "", time: item ? (item.start || "") : "", videoSource: "builtin", videoFile: "", videoUrl: "" };
+    var x = c || { itemId: itemId || "", title: item ? item.title : "", mode: initialMode === "video" ? "video" : "tele", url: "", meetingId: "", proctor: "", notes: "", date: item ? (item.date || "") : "", time: item ? (item.start || "") : "", videoSource: "builtin", videoFile: "", videoUrl: "" };
     var vids = manifestVideos();
     H.openModal("<h2>Instructor Coverage</h2><p class=\"muted small\">Mark this class <b>Instructor Unavailable</b> and choose a Live Tele-Course or a Class Video.</p>" +
       '<form id="covForm" data-id="' + (c ? esc(c.id) : "") + '" data-item="' + esc(x.itemId || "") + '"><div class="form-grid">' +
@@ -252,6 +328,24 @@
   }
 
   function onAction(action, t, id) {
+    if (action === "tele-complete") {
+      var doneEntry = coverage().filter(function (c) { return c.id === id; })[0];
+      if (doneEntry) {
+        doneEntry.attended = !doneEntry.attended;
+        save();
+        t.setAttribute("aria-pressed", doneEntry.attended ? "true" : "false");
+        t.textContent = doneEntry.attended ? "✓ Completed — Mark Incomplete" : "Mark Complete";
+        var card = t.closest(".tele-card");
+        if (card) {
+          card.classList.toggle("is-complete", doneEntry.attended);
+          var badge = card.querySelector(".tele-done");
+          if (badge) badge.remove();
+          if (doneEntry.attended) card.querySelector(".cov-line").insertAdjacentHTML("beforeend", ' <span class="chip tele-done">Completed</span>');
+        }
+        toast(doneEntry.attended ? "Marked complete." : "Marked not complete.");
+      }
+      return true;
+    }
     if (action === "ct-img") {
       var d = DIAGRAMS.filter(function (x) { return x[0] === id; })[0];
       if (d) H.openModal('<h2>' + esc(d[1]) + '</h2><img class="ct-large" src="' + IMG + d[0] + '" alt="' + esc(d[1]) + '"><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Close</button></div>');
@@ -282,6 +376,11 @@
     if (action === "ct-form-reset") { delete ct().formEdits[id]; save(); H.route(); return true; }
     if (action === "cov-set") { loadManifest().then(function () { coverageForm(coverageFor(id), id); }); return true; }
     if (action === "cov-new") { loadManifest().then(function () { coverageForm(null, ""); }); return true; }
+    if (action === "cov-new-tele" || action === "cov-new-video") {
+      var initialMode = action === "cov-new-video" ? "video" : "tele";
+      loadManifest().then(function () { if (commander()) coverageForm(null, "", initialMode); });
+      return true;
+    }
     if (action === "cov-edit") { x = coverage().filter(function (c) { return c.id === id; })[0]; if (x) loadManifest().then(function () { coverageForm(x, x.itemId); }); return true; }
     if (action === "cov-del") { x = coverage().filter(function (c) { return c.id === id; })[0]; if (x && confirm("Remove this instructor coverage assignment?")) { if (x.uploadId) idbDel(x.uploadId); V().coverage = coverage().filter(function (c) { return c.id !== id; }); save(); H.route(); } return true; }
     return false;
@@ -353,7 +452,7 @@
     if (r.name === "videos") decorateVideos();
     if (r.name === "commander" && commander() && (!r.a || r.a === "overview")) {
       var ov = H.main().querySelector(".cmd-tabs");
-      if (ov && !H.main().querySelector("#covCmdCard")) ov.insertAdjacentHTML("afterend", '<div class="section-card" id="covCmdCard"><div class="section-head"><h2>Instructor Coverage (Tele-Course &amp; Class Video)</h2></div><p class="muted small">Mark a class Instructor Unavailable and assign a Live Tele-Course link or a Class Video (built-in, hosted URL, or uploaded file stored offline on this device). Coverage is included in Monthly Update Bundles.</p><div class="btn-row"><a class="btn secondary small" href="#/schedule">Manage coverage on Schedule</a><a class="btn secondary small" href="#/control-tactics">Control Tactics</a></div></div>');
+      if (ov && !H.main().querySelector("#covCmdCard")) ov.insertAdjacentHTML("afterend", '<div class="section-card" id="covCmdCard"><div class="section-head"><h2>Instructor Coverage (Tele-Course &amp; Class Video)</h2></div><p class="muted small">Mark a class Instructor Unavailable and assign a Live Tele-Course link or a Class Video (built-in, hosted URL, or uploaded file stored offline on this device). Coverage is included in Monthly Update Bundles.</p><div class="btn-row"><a class="btn secondary small" href="#/tele-course">Open Tele-Course</a><a class="btn secondary small" href="#/schedule">Manage coverage on Schedule</a><a class="btn secondary small" href="#/control-tactics">Control Tactics</a></div></div>');
     }
     // nav links
     var more = document.querySelector('.subnav-inner');
@@ -366,6 +465,11 @@
   UI.afterRender = function (r) { if (origAfter) origAfter(r); afterRender(r); };
   var origGuard = UI.guard;
   UI.guard = function (r) {
+    if (r.name === "tele-course") {
+      if (origGuard && origGuard(r)) return true;
+      viewTeleCourse();
+      return true;
+    }
     if (r.name === "control-tactics") { viewControlTactics(r.a); return true; }
     return origGuard ? origGuard(r) : false;
   };
@@ -381,6 +485,11 @@
   };
   document.addEventListener("change", function (e) {
     var t = e.target;
+    if (H && t && t.form && t.form.id === "covForm" && t.name === "upload" && t.files && t.files.length) {
+      t.form.elements.namedItem("mode").value = "video";
+      t.form.elements.namedItem("videoSource").value = "upload";
+      return;
+    }
     if (!H || !t || !t.getAttribute || t.getAttribute("data-action") !== "cov-attend") return;
     var c = coverage().filter(function (x) { return x.id === t.getAttribute("data-id"); })[0];
     if (c) { c.attended = t.checked; save(); toast(c.attended ? "Marked complete." : "Marked not complete."); }
