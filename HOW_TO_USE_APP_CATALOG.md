@@ -4,6 +4,9 @@
 
 **Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion**
 
+**Live App (Installable PWA):** https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/  
+**GitHub Repository (IT & Source Code):** https://github.com/ClayFolks/fairfax-cja-academy-prep
+
 ## At a Glance
 
 | Capability | What it provides | Where to start |
@@ -33,7 +36,7 @@
 
 ## Section 1: Installing & Launching the App
 
-The web app must be opened over **HTTPS** (or `localhost` on a computer) to install and save itself for offline use. Agency IT can host the contents of the `pwa/` folder on an internal HTTPS server. Use the web address provided by the academy.
+The web app must be opened over **HTTPS** (or `localhost` on a computer) to install and save itself for offline use. Agency IT can host the contents of the `pwa/` folder on an internal HTTPS server. Open the live app at https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/ (or the internal web address provided by the academy). Full source code and IT review files are in the GitHub repository at https://github.com/ClayFolks/fairfax-cja-academy-prep.
 
 | Device | Installation steps |
 | --- | --- |
