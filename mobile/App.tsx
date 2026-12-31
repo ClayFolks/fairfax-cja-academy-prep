@@ -233,10 +233,10 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       </Card>
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
-        <Item><Link n={{ tab: "home", academy: { screen: "sheets" } }}>Field Sheets</Link>: view EPO, ECO, TDO, and other forms offline. In Admin Mode, use <B>Upload Sheet (PDF / Image)</B> to attach actual EPO, ECO, TDO, or other sheets, and <B>+ Add Sheet Tab</B> to add tabs for other agency forms.</Item>
+        <Item><Link n={{ tab: "home", academy: { screen: "sheets" } }}>Field Sheets</Link>: view EPO, ECO, TDO, MSR (Medical Status Report), and other forms offline. In <B>MSR (Medical Status Report)</B>, review the filing guide, fill in the report saved on your device, and print or share it as a PDF. In Admin Mode, use <B>Upload Sheet (PDF / Image)</B> to attach actual EPO, ECO, TDO, MSR, or other sheets, and <B>+ Add Sheet Tab</B> to add tabs for other agency forms.</Item>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
         <H3>Editing Control Tactics in Admin Mode</H3>
-        <Item>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Admin Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
+        <Item>Admins can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Admin Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
         <Item>Changes save automatically on the device. Reset to Default Rules asks for confirmation before restoring the original rules and checklists. Export a Monthly Offline Update Bundle to share the updated rules; recruits see them after importing it. Tap <B>Exit Admin</B> at the top right to return to Recruit view.</Item>
         <H3>Instructor Coverage (Tele-Course & Class Video)</H3>
         <Text style={st.body}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Tele-Course & Class Video Coverage</Link> directly from <B>Academy Pages → Tele-Course</B> at the top of the app, or use the coverage on any class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
@@ -258,7 +258,7 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       </Card>
       <Card>
         <Text style={st.h2}>For Admins</Text>
-        <Step n={1}>Tap <B>Admin</B> at the top right. The first time, set your own Commander PIN on this device; afterwards enter that PIN.</Step>
+        <Step n={1}>Tap <B>Admin</B> at the top right. The first time, set your own Admin PIN on this device; afterwards enter that PIN.</Step>
         <Step n={2}>Tap the one-tap <B>Exit Admin</B> button at the top right to return to Recruit view.</Step>
         <Step n={3}>Use the <Link n={{ tab: "home", academy: { screen: "commander" } }}>Admin Console</Link> to schedule written exams and practicals and record 1st, 2nd, and 3rd attempt retakes.</Step>
         <Step n={4}>Reorder classes, practicals, and exams in the Admin Custom Schedule with Move Up / Move Down, or edit, add, duplicate, and delete entries.</Step>
@@ -289,7 +289,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   const avg = state.attempts.length ? Math.round(state.attempts.reduce((x, y) => x + pct(y.correct, y.total), 0) / state.attempts.length) : null;
   const next = sortItems(sched.items.filter((i) => !i.done))[0];
   const features: { n: Nav; title: string; desc: string }[] = [
-    { n: { tab: "howto" }, title: "How to Use", desc: "Guide for recruits, instructors, and commanders: install, offline study, videos, Control Tactics, and Commander tools." },
+    { n: { tab: "howto" }, title: "How to Use", desc: "Guide for recruits, instructors, and commanders: install, offline study, videos, Control Tactics, and Admin tools." },
     { n: { tab: "study" }, title: "Study Materials", desc: "Structured Virginia academy legal units with summaries, key rules, citations, and search." },
     { n: { tab: "videos" }, title: "Videos (" + videoCount + ")", desc: "Legal units, class courses, exam reviews, and practical videos, available offline." },
     { n: { tab: "schedule" }, title: "Schedule Tracker", desc: "Multi-week session template. Add, edit, check off, filter, and import or export JSON schedules." },
@@ -300,7 +300,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
-    { n: { tab: "home", academy: { screen: "sheets" } }, title: "Field Sheets", desc: "EPO, ECO, TDO, and other agency forms, with files available offline." },
+    { n: { tab: "home", academy: { screen: "sheets" } }, title: "Field Sheets", desc: "EPO, ECO, TDO, MSR (Medical Status Report), and other agency forms, with files available offline." },
     { n: { tab: "home", academy: { screen: "tele-course" } }, title: "Tele-Course", desc: "Join a live tele-course or watch an assigned or uploaded class video when an instructor is unavailable." },
     { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },
     { n: { tab: "home", academy: { screen: "commander" } }, title: "Admin Console", desc: "Instructor / Admin Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },

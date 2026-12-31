@@ -39,7 +39,7 @@
   function unitLocked(id) { return !commander() && C.unitLocked(A(), id, groups()); }
   function keyLocked(key) { return !commander() && C.locked(A(), key); }
   function lockedCard(what) {
-    return '<div class="card locked-card" role="status"><div class="lock-ico" aria-hidden="true">🔒</div><h2>' + esc(C.LOCK_LABEL) + '</h2><p class="muted">' + esc(what) + ' is currently locked by the Academy Commander. It will open when the Commander unlocks it.</p><p><a class="btn secondary" href="#/home">Back to home</a></p></div>';
+    return '<div class="card locked-card" role="status"><div class="lock-ico" aria-hidden="true">🔒</div><h2>' + esc(C.LOCK_LABEL) + '</h2><p class="muted">' + esc(what) + ' is currently locked by the Academy Admin. It will open when the Admin unlocks it.</p><p><a class="btn secondary" href="#/home">Back to home</a></p></div>';
   }
   function lockBadge() { return '<span class="chip lock-chip">🔒 ' + esc(C.LOCK_LABEL) + "</span>"; }
 
@@ -57,7 +57,7 @@
   function gateActive() { return status().status === "overdue" && !commander(); }
 
   function importPanel(prefix) {
-    return '<div class="card"><h3>Import monthly update bundle</h3><p class="muted small">Choose the <code>.json</code> bundle issued by the Academy Commander, or paste its contents. The app checks the SHA-256 checksum offline, applies schedule, exam/retake, lock, and policy updates, and restarts the 30-day clock.</p>' +
+    return '<div class="card"><h3>Import monthly update bundle</h3><p class="muted small">Choose the <code>.json</code> bundle issued by the Academy Admin, or paste its contents. The app checks the SHA-256 checksum offline, applies schedule, exam/retake, lock, and policy updates, and restarts the 30-day clock.</p>' +
       '<div class="btn-row"><button class="btn" data-action="upd-import-file">Choose bundle file (.json)</button></div>' +
       '<label class="field" style="margin-top:12px">Or paste bundle JSON<textarea id="' + prefix + 'Paste" rows="4" placeholder="{ &quot;format&quot;: &quot;fccja-academy-monthly-update&quot;, ... }"></textarea></label>' +
       '<div class="btn-row"><button class="btn secondary" data-action="upd-import-paste" data-id="' + prefix + '">Verify and apply pasted bundle</button></div>' +
@@ -97,7 +97,7 @@
       "<tr><th>Last update</th><td>" + esc(C.fmtDate(s.lastUpdateAt)) + "</td></tr>" +
       "<tr><th>Next required update</th><td>" + esc(C.fmtDate(s.nextRequiredUpdateAt)) + "</td></tr>" +
       "<tr><th>Days remaining</th><td>" + (s.status === "overdue" ? "Overdue" : s.daysRemaining) + "</td></tr>" +
-      '</tbody></table><h3 style="margin-top:14px">Policy notes from the Commander</h3><p class="muted">' + esc(A().update.policyNotes || "None.") + "</p>" +
+      '</tbody></table><h3 style="margin-top:14px">Policy notes from the Admin</h3><p class="muted">' + esc(A().update.policyNotes || "None.") + "</p>" +
       '<h3 style="margin-top:14px">Update history</h3>' + (hist.length ? "<ul>" + hist.slice().reverse().map(function (h) { return "<li>" + esc(C.fmtDate(h.appliedAt)) + " · " + esc(h.bundleVersion) + (h.sync ? " · approved offline sync verification" : "") + "</li>"; }).join("") + "</ul>" : '<p class="muted small">No bundles imported yet.</p>') +
       "</div>" + importPanel("upd") + "</div>";
   }
@@ -105,9 +105,9 @@
   function renderGate() {
     var s = status();
     H.main().innerHTML = '<div class="card gate" role="alertdialog" aria-labelledby="gateTitle"><div class="lock-ico" aria-hidden="true">⏳</div><h1 id="gateTitle">Mandatory monthly update required</h1>' +
-      "<p>The last update was " + esc(C.fmtDate(s.lastUpdateAt)) + " (bundle " + esc(s.bundleVersion) + "). The required 30-day offline update " + (s.simulated ? "is being simulated as overdue" : "was due by " + esc(C.fmtDate(s.nextRequiredUpdateAt))) + ". Import the current monthly update bundle from the Academy Commander to continue.</p>" +
+      "<p>The last update was " + esc(C.fmtDate(s.lastUpdateAt)) + " (bundle " + esc(s.bundleVersion) + "). The required 30-day offline update " + (s.simulated ? "is being simulated as overdue" : "was due by " + esc(C.fmtDate(s.nextRequiredUpdateAt))) + ". Import the current monthly update bundle from the Academy Admin to continue.</p>" +
       importPanel("gate") +
-      '<p class="muted small">Commanders can open Admin Mode to generate a bundle or turn off the demo simulation.</p></div>';
+      '<p class="muted small">Admins can open Admin Mode to generate a bundle or turn off the demo simulation.</p></div>';
   }
 
   /* ---------------- Practical checklists ---------------- */
@@ -164,7 +164,7 @@
         return '<li><label><input type="checkbox" data-check="' + esc(k) + '"' + (done[k] ? " checked" : "") + "> <span>" + esc(it) + "</span></label></li>";
       }).join("") + "</ul>" +
       (u ? '<p style="margin-top:10px">Related study unit: <a href="#/unit/' + esc(u.id) + '">Unit ' + u.number + " · " + esc(u.title) + "</a></p>" : "") + "</div>" +
-      '<h2 style="margin-top:22px">Linked practical assessments &amp; attempts</h2>' + (linked.length ? assessmentTable(linked, false) : '<div class="card empty">No practical assessment is linked to this checklist yet. Commanders can link one in Admin Mode.</div>');
+      '<h2 style="margin-top:22px">Linked practical assessments &amp; attempts</h2>' + (linked.length ? assessmentTable(linked, false) : '<div class="card empty">No practical assessment is linked to this checklist yet. Admins can link one in Admin Mode.</div>');
   }
 
   function assessmentTable(list, showUnpublished) {
@@ -182,7 +182,7 @@
     var written = list.filter(function (a) { return a.kind === "written"; });
     var practical = list.filter(function (a) { return a.kind === "practical"; });
     var rules = A().retakeRules;
-    H.main().innerHTML = H.pageHead("Exam & Practical Schedule", "Written exams & practical assessments", "Dates, times, locations, pass thresholds, and 2nd/3rd attempt retake windows published by the Academy Commander.") +
+    H.main().innerHTML = H.pageHead("Exam & Practical Schedule", "Written exams & practical assessments", "Dates, times, locations, pass thresholds, and 2nd/3rd attempt retake windows published by the Academy Admin.") +
       "<h2>Written exams</h2>" + assessmentTable(written) +
       '<h2 style="margin-top:22px">Practical assessments</h2>' + assessmentTable(practical) +
       '<div class="grid grid-2" style="margin-top:22px"><div class="card"><h3>Written exam retake rules</h3>' + rulesHtml(rules.written) + '</div><div class="card"><h3>Practical retake rules</h3>' + rulesHtml(rules.practical) + "</div></div>" +
@@ -219,7 +219,7 @@
       sessionStructureHtml() +
       capacityBar(t) +
       (t.overflow ? '<div class="alert bad" id="overflowWarn"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse.</div>') +
-      (hard.length ? '<div class="alert warn" id="conflictSummary"><b>' + hard.length + " holiday/weekend/window conflict" + (hard.length === 1 ? "" : "s") + " detected.</b> " + (commander() ? '<a href="#/commander/holidays">Review suggestions in Admin Mode</a>' : "The Academy Commander reviews and applies schedule changes.") + "<ul>" + hard.slice(0, 6).map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.title) + " — " + esc(c.reasons.join("; ")) + "</li>"; }).join("") + (hard.length > 6 ? "<li>…and " + (hard.length - 6) + " more</li>" : "") + "</ul></div>" : '<div class="alert ok">No holiday or weekend conflicts on the schedule.</div>') +
+      (hard.length ? '<div class="alert warn" id="conflictSummary"><b>' + hard.length + " holiday/weekend/window conflict" + (hard.length === 1 ? "" : "s") + " detected.</b> " + (commander() ? '<a href="#/commander/holidays">Review suggestions in Admin Mode</a>' : "The Academy Admin reviews and applies schedule changes.") + "<ul>" + hard.slice(0, 6).map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.title) + " — " + esc(c.reasons.join("; ")) + "</li>"; }).join("") + (hard.length > 6 ? "<li>…and " + (hard.length - 6) + " more</li>" : "") + "</ul></div>" : '<div class="alert ok">No holiday or weekend conflicts on the schedule.</div>') +
       sessionHolidaysHtml() +
       "</div>";
   }
@@ -377,11 +377,11 @@
 
   function cmdUpdates() {
     var s = status();
-    return statusBar() + '<div class="grid grid-2"><div class="card"><h3>Commander bundle generator</h3><p class="muted small">Exports a monthly update bundle (.json) with a SHA-256 checksum and the current schedule, exam and retake dates, lock state, session timelapse, closures, and policy notes. Distribute it offline by email, intranet, AirDrop, or USB.</p>' +
+    return statusBar() + '<div class="grid grid-2"><div class="card"><h3>Admin bundle generator</h3><p class="muted small">Exports a monthly update bundle (.json) with a SHA-256 checksum and the current schedule, exam and retake dates, lock state, session timelapse, closures, and policy notes. Distribute it offline by email, intranet, AirDrop, or USB.</p>' +
       '<form id="bundleForm"><label class="field">Changelog (one item per line)<textarea name="changelog" rows="3">Monthly curriculum, schedule, and policy refresh.</textarea></label><label class="field">Policy notes<textarea name="policyNotes" rows="3">' + esc(A().update.policyNotes || "") + '</textarea></label><label class="field">Policy revision<input type="text" name="policyRevision" maxlength="30" value="' + esc(A().update.policyRevision) + '"></label></form>' +
       '<div class="btn-row"><button class="btn" data-action="upd-generate">Generate &amp; download bundle</button></div><div id="bundleOut" class="small" style="margin-top:8px"></div></div>' +
       '<div class="card"><h3>Demo &amp; enforcement</h3><p class="muted small">Simulate a device that has missed its monthly update to show the mandatory update gate.</p><div class="btn-row"><button class="btn ' + (A().simulateOverdue ? "" : "secondary") + '" data-action="upd-simulate">' + (A().simulateOverdue ? "Stop 30-day overdue simulation" : "Simulate 30-Day Overdue") + '</button><button class="btn secondary" data-action="upd-sync">Run approved offline sync verification</button></div>' +
-      '<p class="muted small" style="margin-top:10px">Current status: <b>' + esc(s.label) + "</b>. Approved sync verification records that the Commander confirmed this device matches the current academy schedule and policy while offline.</p></div></div>" +
+      '<p class="muted small" style="margin-top:10px">Current status: <b>' + esc(s.label) + "</b>. Approved sync verification records that the Admin confirmed this device matches the current academy schedule and policy while offline.</p></div></div>" +
       '<div style="margin-top:16px">' + importPanel("cmd") + "</div>";
   }
 

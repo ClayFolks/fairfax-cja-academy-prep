@@ -176,7 +176,7 @@
     var html = '<div class="cov-block" data-cov="' + esc(c.id) + '"><div class="cov-line"><span class="chip cov-badge unavail">Instructor Unavailable</span> ' + coverageBadge(c) + (c.date || c.time ? ' <span class="muted small">' + esc(c.date || "") + (c.time ? " · " + esc(c.time) : "") + "</span>" : "") + "</div>";
     if (c.mode === "tele") {
       var u = safeUrl(c.url);
-      html += '<div class="btn-row" style="margin-top:6px">' + (u ? '<a class="btn small gold" href="' + esc(u) + '" target="_blank" rel="noopener">Join Tele-Course</a>' : '<span class="muted small">Tele-course link will be posted by the Commander.</span>') + "</div>";
+      html += '<div class="btn-row" style="margin-top:6px">' + (u ? '<a class="btn small gold" href="' + esc(u) + '" target="_blank" rel="noopener">Join Tele-Course</a>' : '<span class="muted small">Tele-course link will be posted by the Admin.</span>') + "</div>";
       if (c.meetingId) html += '<div class="muted small">Meeting ID: ' + esc(c.meetingId) + "</div>";
       if (c.proctor) html += '<div class="muted small">Proctor instructions: ' + esc(c.proctor) + "</div>";
     } else {
@@ -261,7 +261,7 @@
       (date ? " · " + esc(coverageDate(date)) : "") + (time ? " · " + esc(time) : "") + "</p>";
     if (c.mode === "tele") {
       var u = safeUrl(c.url);
-      html += '<div class="btn-row">' + (u ? '<a class="btn gold" href="' + esc(u) + '" target="_blank" rel="noopener">Join Tele-Course</a>' : '<span class="muted small">Tele-course link will be posted by the Commander.</span>');
+      html += '<div class="btn-row">' + (u ? '<a class="btn gold" href="' + esc(u) + '" target="_blank" rel="noopener">Join Tele-Course</a>' : '<span class="muted small">Tele-course link will be posted by the Admin.</span>');
     } else {
       html += '<div class="btn-row"><button type="button" class="btn gold" data-action="cov-watch" data-id="' + esc(c.id) + '">Watch Class Video</button>';
     }
@@ -339,7 +339,7 @@
     if (!c || !box) return;
     if (c.videoSource === "upload") {
       idbGet(c.uploadId || c.id).then(function (blob) {
-        if (!blob) { box.innerHTML = '<p class="muted small">The uploaded video is not stored on this device. Ask the Commander to upload it again.</p>'; return; }
+        if (!blob) { box.innerHTML = '<p class="muted small">The uploaded video is not stored on this device. Ask the Admin to upload it again.</p>'; return; }
         box.innerHTML = '<video controls playsinline preload="metadata" class="cov-video"></video>';
         box.querySelector("video").src = URL.createObjectURL(blob);
       }).catch(function () { box.innerHTML = '<p class="muted small">Offline video storage is unavailable.</p>'; });

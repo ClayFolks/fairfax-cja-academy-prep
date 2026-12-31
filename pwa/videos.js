@@ -67,7 +67,7 @@
       '<div class="video-home-count"><b>' + n + '</b><span>Videos</span></div>' +
       '<div class="video-home-copy"><div class="eyebrow">Videos Library</div><h3>Academy study videos</h3>' +
       '<p>' + count("legal") + " legal units · " + count("class") + " class courses · " + count("extra") + " exams &amp; practicals</p>" +
-      '<div class="video-home-meta">' + (locked() ? '<span class="chip">🔒 Locked by Academy Commander</span>' : '<span class="chip ok">✓ ' + watchedCount() + " of " + n + " watched</span>") + "</div></div>" +
+      '<div class="video-home-meta">' + (locked() ? '<span class="chip">🔒 Locked by Admin</span>' : '<span class="chip ok">✓ ' + watchedCount() + " of " + n + " watched</span>") + "</div></div>" +
       '<span class="go">Open Videos →</span></a>';
   }
 
@@ -75,7 +75,7 @@
     var main = H.main();
     if (locked()) {
       main.innerHTML = H.pageHead("Academy Prep", "Videos", "") +
-        '<div class="card locked-card" role="status"><div class="lock-ico" aria-hidden="true">🔒</div><h2>Locked by Academy Commander</h2><p class="muted">The Videos Library is currently locked by the Academy Commander. It will open when the Commander unlocks it.</p><p><a class="btn secondary" href="#/home">Back to home</a></p></div>';
+        '<div class="card locked-card" role="status"><div class="lock-ico" aria-hidden="true">🔒</div><h2>Locked by Admin</h2><p class="muted">The Videos Library is currently locked by the Academy Admin. It will open when the Admin unlocks it.</p><p><a class="btn secondary" href="#/home">Back to home</a></p></div>';
       return;
     }
     if (!list().length) {

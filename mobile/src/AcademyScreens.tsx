@@ -36,7 +36,7 @@ export function LockedCard({ what }: { what: string }) {
     <Card style={{ alignItems: "center", paddingVertical: 28, borderStyle: "dashed" }}>
       <Text style={{ fontSize: 32 }}>🔒</Text>
       <Text style={[st.h2, { textAlign: "center" }]}>{Core.LOCK_LABEL}</Text>
-      <Text style={[st.muted, { textAlign: "center", marginTop: 6 }]}>{what} is currently locked by the Academy Commander. It will open when the Commander unlocks it.</Text>
+      <Text style={[st.muted, { textAlign: "center", marginTop: 6 }]}>{what} is currently locked by the Academy Admin. It will open when the Admin unlocks it.</Text>
     </Card>
   );
 }
@@ -188,7 +188,7 @@ export function AssessmentsScreen({ state, commander, open }: Props) {
   );
   return (
     <View>
-      <PageHead eyebrow="Exam & Practical Schedule" title="Written exams & practical assessments" desc="Dates, times, locations, pass thresholds, and 2nd/3rd attempt retake windows published by the Academy Commander." />
+      <PageHead eyebrow="Exam & Practical Schedule" title="Written exams & practical assessments" desc="Dates, times, locations, pass thresholds, and 2nd/3rd attempt retake windows published by the Academy Admin." />
       <Text style={st.h2}>Written exams</Text>
       {list.filter((a) => a.kind === "written").map((a) => <AssessmentCard key={a.id} a={a} ac={ac} />)}
       <Text style={st.h2}>Practical assessments</Text>
@@ -225,7 +225,7 @@ function ImportPanel({ update, importJson }: { update: Update; importJson: () =>
   return (
     <Card>
       <Text style={st.h3}>Import monthly update bundle</Text>
-      <Text style={st.muted}>Choose the .json bundle issued by the Academy Commander, or paste its contents. The app checks the SHA-256 checksum offline, applies schedule, exam/retake, lock, and policy updates, and restarts the 30-day clock.</Text>
+      <Text style={st.muted}>Choose the .json bundle issued by the Academy Admin, or paste its contents. The app checks the SHA-256 checksum offline, applies schedule, exam/retake, lock, and policy updates, and restarts the 30-day clock.</Text>
       <Button title="Choose bundle file (.json)" onPress={async () => { try { const obj = await importJson(); if (obj) setResult(await applyBundleText(JSON.stringify(obj), update)); } catch { setResult("That file could not be read."); } }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
       <Field label="Or paste bundle JSON" value={pasted} onChange={setPasted} multiline placeholder='{ "format": "fccja-academy-monthly-update", ... }' />
       <Button title="Verify and apply pasted bundle" kind="secondary" onPress={async () => setResult(await applyBundleText(pasted, update))} style={{ marginTop: 8, alignSelf: "flex-start" }} />
@@ -248,13 +248,13 @@ export function UpdatesScreen({ state, update, commander, importJson }: Props) {
         <Text style={st.body}>Policy revision: {s.policyRevision}</Text>
         <Text style={st.body}>Last update: {Core.fmtDate(s.lastUpdateAt)}</Text>
         <Text style={st.body}>Next required update: {Core.fmtDate(s.nextRequiredUpdateAt)}</Text>
-        <Text style={[st.h3, { marginTop: 10 }]}>Policy notes from the Commander</Text>
+        <Text style={[st.h3, { marginTop: 10 }]}>Policy notes from the Admin</Text>
         <Text style={st.muted}>{ac.update.policyNotes || "None."}</Text>
         <Text style={[st.h3, { marginTop: 10 }]}>Update history</Text>
         {ac.update.history.length ? ac.update.history.slice().reverse().map((h, i) => <Text key={i} style={st.muted}>{Core.fmtDate(h.appliedAt)} · {h.bundleVersion}{h.sync ? " · approved offline sync verification" : ""}</Text>) : <Text style={st.muted}>No bundles imported yet.</Text>}
       </Card>
       <ImportPanel update={update} importJson={importJson} />
-      {commander ? <Text style={st.muted}>Commander: generate monthly update bundles in the Commander Console → Monthly Updates.</Text> : null}
+      {commander ? <Text style={st.muted}>Admin: generate monthly update bundles in the Admin Console → Monthly Updates.</Text> : null}
     </View>
   );
 }
@@ -266,7 +266,7 @@ export function UpdateGate({ state, update, importJson }: { state: AppState; upd
       <Card style={{ borderTopWidth: 5, borderTopColor: C.bad }}>
         <Text style={{ fontSize: 32, textAlign: "center" }}>⏳</Text>
         <Text style={[st.h2, { textAlign: "center" }]}>Mandatory monthly update required</Text>
-        <Text style={[st.body, { marginTop: 6 }]}>The last update was {Core.fmtDate(s.lastUpdateAt)} (bundle {s.bundleVersion}). The required 30-day offline update {s.simulated ? "is being simulated as overdue" : "was due by " + Core.fmtDate(s.nextRequiredUpdateAt)}. Import the current monthly update bundle from the Academy Commander to continue.</Text>
+        <Text style={[st.body, { marginTop: 6 }]}>The last update was {Core.fmtDate(s.lastUpdateAt)} (bundle {s.bundleVersion}). The required 30-day offline update {s.simulated ? "is being simulated as overdue" : "was due by " + Core.fmtDate(s.nextRequiredUpdateAt)}. Import the current monthly update bundle from the Academy Admin to continue.</Text>
       </Card>
       <ImportPanel update={update} importJson={importJson} />
     </View>
@@ -312,7 +312,7 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
       {t.overflow ? <Text style={m.alertBad}>Timelapse Overflow Warning: {overflowText(t)}</Text> : <Text style={m.alertOk}>Curriculum fits within the session timelapse.</Text>}
       {conflicts.length ? (
         <View style={m.alertWarnBox}>
-          <Text style={{ color: "#78350f", fontWeight: "700" }}>{conflicts.length} holiday/weekend/window conflict{conflicts.length === 1 ? "" : "s"} detected. {commander ? "Review suggestions in the Commander Console." : "The Academy Commander reviews and applies schedule changes."}</Text>
+          <Text style={{ color: "#78350f", fontWeight: "700" }}>{conflicts.length} holiday/weekend/window conflict{conflicts.length === 1 ? "" : "s"} detected. {commander ? "Review suggestions in the Admin Console." : "The Academy Admin reviews and applies schedule changes."}</Text>
           {conflicts.slice(0, 6).map((c) => <Text key={c.key} style={{ color: "#78350f" }}>• {Core.fmtDate(c.date)} · {c.title} — {c.reasons.join("; ")}</Text>)}
         </View>
       ) : <Text style={m.alertOk}>No holiday or weekend conflicts on the schedule.</Text>}
@@ -343,13 +343,13 @@ export function CommanderScreen({ state, update, commander, setCommander, export
   if (!commander) {
     return (
       <View>
-        <PageHead eyebrow="Instructor / Commander" title="Admin Console" desc="Commander Mode is locked." />
+        <PageHead eyebrow="Instructor / Admin" title="Admin Console" desc="Admin Mode is locked." />
         <Card>
           {!Core.pinIsSet(ac) ? (
             <>
-              <Text style={st.h3}>Set a Commander PIN for this device</Text>
-              <Text style={st.muted}>Use 4–12 digits. You will need it the next time you open the Instructor / Commander Console.</Text>
-              <Field label="New Commander PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
+              <Text style={st.h3}>Set a Admin PIN for this device</Text>
+              <Text style={st.muted}>Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</Text>
+              <Field label="New Admin PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
               <Field label="Confirm PIN" value={pin2} onChange={setPin2} keyboard="numeric" secure />
               {err ? <Text style={{ color: C.bad }}>{err}</Text> : null}
               <Button title="Save PIN and open Admin Mode" onPress={() => {
@@ -362,8 +362,8 @@ export function CommanderScreen({ state, update, commander, setCommander, export
             </>
           ) : (
             <>
-              <Text style={st.h3}>Enter the Commander PIN</Text>
-              <Field label="Commander PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
+              <Text style={st.h3}>Enter the Admin PIN</Text>
+              <Field label="Admin PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
               {err ? <Text style={{ color: C.bad }}>{err}</Text> : null}
               <Button title="Unlock Admin Mode" onPress={() => {
                 const p = pin.trim();
@@ -380,7 +380,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
   }
   return (
     <View>
-      <PageHead eyebrow="Instructor / Commander Mode" title="Admin Console" desc="Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse." />
+      <PageHead eyebrow="Instructor / Admin Mode" title="Admin Console" desc="Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse." />
       <View style={[st.row, { gap: 6, marginBottom: 10 }]}>
         {CMD_TABS.map(([k, label]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[m.choice, tab === k && m.choiceOn]}><Text style={[m.choiceText, tab === k && { color: "#fff" }]}>{label}</Text></Pressable>
@@ -421,7 +421,7 @@ function Overview({ ac, state, setCommander }: { ac: Academy; state: AppState; s
       </Card>
       <Card>
         <Text style={st.h3}>Demo controls</Text>
-        <Text style={st.muted}>Exit Commander Mode to see exactly what recruits see, including locks and the monthly update gate.</Text>
+        <Text style={st.muted}>Exit Admin Mode to see exactly what recruits see, including locks and the monthly update gate.</Text>
         <Button title="Exit Admin (Recruit view)" kind="secondary" onPress={() => setCommander(false)} style={{ marginTop: 8, alignSelf: "flex-start" }} />
       </Card>
     </View>
@@ -655,7 +655,7 @@ function CmdUpdates({ ac, state, mutate, update, exportJson, importJson }: { ac:
     <View>
       <UpdateBar state={state} open={() => {}} />
       <Card>
-        <Text style={st.h3}>Commander bundle generator</Text>
+        <Text style={st.h3}>Admin bundle generator</Text>
         <Text style={st.muted}>Exports a monthly update bundle (.json) with a SHA-256 checksum and the current schedule, exam and retake dates, lock state, session timelapse, closures, and policy notes. Distribute it offline by email, intranet, AirDrop, or USB.</Text>
         <Field label="Changelog (one item per line)" value={changelog} onChange={setChangelog} multiline />
         <Field label="Policy notes" value={notes} onChange={setNotes} multiline />
@@ -674,7 +674,7 @@ function CmdUpdates({ ac, state, mutate, update, exportJson, importJson }: { ac:
         <Text style={st.h3}>Demo & enforcement</Text>
         <Button title={ac.simulateOverdue ? "Stop 30-day overdue simulation" : "Simulate 30-Day Overdue"} kind={ac.simulateOverdue ? "primary" : "secondary"} small onPress={() => mutate((a) => { a.simulateOverdue = !a.simulateOverdue; })} style={{ alignSelf: "flex-start" }} />
         <Button title="Run approved offline sync verification" kind="secondary" small onPress={() => mutate((a) => Core.approvedSync(a))} style={{ alignSelf: "flex-start", marginTop: 8 }} />
-        <Text style={[st.muted, { marginTop: 6 }]}>Turn on the simulation, exit Commander Mode, and the recruit sees the mandatory update gate.</Text>
+        <Text style={[st.muted, { marginTop: 6 }]}>Turn on the simulation, exit Admin Mode, and the recruit sees the mandatory update gate.</Text>
       </Card>
       <ImportPanel update={update} importJson={importJson} />
     </View>
@@ -795,14 +795,14 @@ function CmdSettings({ ac, mutate, setCommander }: { ac: Academy; mutate: Mutate
   return (
     <View>
       <Card>
-        <Text style={st.h3}>Commander PIN</Text>
-        <Text style={st.muted}>The Commander PIN is stored on this device. Change it here whenever you need a new one.</Text>
+        <Text style={st.h3}>Admin PIN</Text>
+        <Text style={st.muted}>The Admin PIN is stored on this device. Change it here whenever you need a new one.</Text>
         <Field label="New PIN (4–12 digits)" value={p1} onChange={setP1} keyboard="numeric" secure />
         <Field label="Confirm new PIN" value={p2} onChange={setP2} keyboard="numeric" secure />
         <Button title="Change PIN" small onPress={() => {
           if (!/^\d{4,12}$/.test(p1)) { Alert.alert("PIN", "PIN must be 4–12 digits."); return; }
           if (p1 !== p2) { Alert.alert("PIN", "PINs do not match."); return; }
-          mutate((a) => { Core.setPin(a, p1); }); setP1(""); setP2(""); Alert.alert("PIN", "Commander PIN changed.");
+          mutate((a) => { Core.setPin(a, p1); }); setP1(""); setP2(""); Alert.alert("PIN", "Admin PIN changed.");
         }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
       </Card>
       <Card>
@@ -811,7 +811,7 @@ function CmdSettings({ ac, mutate, setCommander }: { ac: Academy; mutate: Mutate
           <Button title="Exit Admin" kind="secondary" small onPress={() => setCommander(false)} />
           <Button title="Reset admin data to defaults" kind="secondary" small onPress={() => Alert.alert("Reset", "Reset locks, assessments, session, closures, and update status to defaults?", [{ text: "Cancel" }, { text: "Reset", style: "destructive", onPress: () => mutate((a, _s, p) => { const d = Core.defaultAcademy(); a.locks = {}; a.session = d.session; a.customClosures = []; a.assessments = d.assessments; a.retakeRules = d.retakeRules; a.checklistDone = {}; a.update = d.update; a.simulateOverdue = false; }) }])} />
         </View>
-        <Text style={[st.muted, { marginTop: 6 }]}>{Core.pinIsSet(ac) ? "A Commander PIN is saved on this device." : "No Commander PIN is saved on this device yet."}</Text>
+        <Text style={[st.muted, { marginTop: 6 }]}>{Core.pinIsSet(ac) ? "An Admin PIN is saved on this device." : "No Admin PIN is saved on this device yet."}</Text>
       </Card>
     </View>
   );
@@ -914,23 +914,23 @@ export function RoutinePanel({ state, update, commander, order }: { state: AppSt
   return (
     <Card>
       <Text style={st.label}>Routine</Text>
-      <Text style={st.h3}>Showing: {view === "original" ? "Original Standard Routine" : "Commander Schedule"}</Text>
+      <Text style={st.h3}>Showing: {view === "original" ? "Original Standard Routine" : "Admin Schedule"}</Text>
       <Text style={[st.muted, { fontSize: 13, marginBottom: 8 }]}>{sum.label}</Text>
       {showPills ? (
         <View style={st.row}>
           <Pill id="custom" label={commander ? "Admin Custom Order" : "Admin Schedule"} />
           <Pill id="original" label={commander ? "Original Standard Routine" : "Original Routine"} />
         </View>
-      ) : <Text style={st.muted}>Your Commander selected this routine for recruits.</Text>}
-      {view === "original" ? <Text style={[st.muted, { fontSize: 13, marginTop: 6 }]}>The Original Standard Routine is the built-in academy sequence. It is kept unchanged{commander ? "; edits and reordering always apply to the Commander Custom Schedule." : " and is read-only."}</Text> : null}
+      ) : <Text style={st.muted}>Your Admin selected this routine for recruits.</Text>}
+      {view === "original" ? <Text style={[st.muted, { fontSize: 13, marginTop: 6 }]}>The Original Standard Routine is the built-in academy sequence. It is kept unchanged{commander ? "; edits and reordering always apply to the Admin Custom Schedule." : " and is read-only."}</Text> : null}
       {commander ? (
         <View style={{ marginTop: 10 }}>
           <View style={[st.row, { alignItems: "center" }]}>
             <Switch value={r.offerBothRoutines} onValueChange={(v) => mutate((a) => RC.setOfferBoth(a, v))} accessibilityLabel="Offer Both to Recruits" />
-            <Text style={[st.body, { marginLeft: 8, flex: 1 }]}>Offer Both to Recruits — recruits can switch between Commander Schedule and Original Routine</Text>
+            <Text style={[st.body, { marginLeft: 8, flex: 1 }]}>Offer Both to Recruits — recruits can switch between Admin Schedule and Original Routine</Text>
           </View>
           <View style={[st.row, { marginTop: 8 }]}>
-            <Button small title="Reset Custom to Original" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Commander Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => mutate((a, s) => { RC.resetCustomToOriginal(s, a, scheduleTemplate); }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
+            <Button small title="Reset Custom to Original" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Admin Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => mutate((a, s) => { RC.resetCustomToOriginal(s, a, scheduleTemplate); }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
             <Button small kind="secondary" title="Restore Previous Custom Order" disabled={!r.lastCustomBackup} onPress={() => mutate((a, s) => { RC.restorePreviousCustomOrder(s, a); })} style={{ marginRight: 8, marginBottom: 8 }} />
             {r.lastReflowBackup ? <Button small kind="secondary" title="Undo Holiday Auto-Reflow" onPress={() => mutate((a, s) => { RC.undoReflow(s, a); })} style={{ marginBottom: 8 }} /> : null}
           </View>
@@ -960,7 +960,7 @@ export function CurriculumOrderPanel({ state, update }: { state: AppState; updat
   return (
     <View>
       <Text style={st.h2}>Curriculum &amp; Schedule Order</Text>
-      <Text style={st.muted}>Set the exact order of every class, practical, and exam in the Commander Custom Schedule with Move Up / Move Down, Duplicate, and Delete. The Original Standard Routine is always preserved.</Text>
+      <Text style={st.muted}>Set the exact order of every class, practical, and exam in the Admin Custom Schedule with Move Up / Move Down, Duplicate, and Delete. The Original Standard Routine is always preserved.</Text>
       <View style={[st.row, { marginVertical: 8 }]}>
         <Button small title="+ Add Class" onPress={() => mutate((a, s) => { RC.addCurriculumEntry(s, a, "class", { title: "New class", week: 1, day: "Monday" }); })} style={{ marginRight: 8, marginBottom: 8 }} />
         <Button small title="+ Add Practical" onPress={() => mutate((a, s) => { RC.addCurriculumEntry(s, a, "practical", { title: "New practical", week: 1, day: "Monday" }); })} style={{ marginRight: 8, marginBottom: 8 }} />
@@ -990,7 +990,7 @@ export function CurriculumOrderPanel({ state, update }: { state: AppState; updat
                 <Button small kind="secondary" title="▼ Move Down" disabled={idx === seq.length - 1} onPress={() => mutate((a, s) => { RC.moveCurriculumEntry(s, a, key, 1); })} style={{ marginRight: 6, marginBottom: 6 }} />
                 <Button small kind="secondary" title={isEditing ? "Close" : "Edit"} onPress={() => setEditing(isEditing ? null : key)} style={{ marginRight: 6, marginBottom: 6 }} />
                 <Button small kind="secondary" title="Duplicate" onPress={() => mutate((a, s) => { RC.duplicateCurriculumEntry(s, a, key); })} style={{ marginRight: 6, marginBottom: 6 }} />
-                <Button small kind="danger" title="Delete" onPress={() => Alert.alert("Delete entry", 'Delete "' + e.obj.title + '" from the Commander Custom Schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => mutate((a, s) => { RC.deleteCurriculumEntry(s, a, key); }) }])} style={{ marginBottom: 6 }} />
+                <Button small kind="danger" title="Delete" onPress={() => Alert.alert("Delete entry", 'Delete "' + e.obj.title + '" from the Admin Custom Schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => mutate((a, s) => { RC.deleteCurriculumEntry(s, a, key); }) }])} style={{ marginBottom: 6 }} />
               </View>
               {isEditing ? <PlacementEditor entry={e} session={ac.session} position={dayCount[dk]} onSave={(fields) => { mutate((a, s) => { RC.placeCurriculumEntry(s, a, key, fields); }); setEditing(null); }} /> : null}
             </Card>
@@ -1372,7 +1372,7 @@ export function CoverageBlock({ state, update, commander, entry }: { state: AppS
       </View>
       {entry.date || entry.time ? <Text style={[st.muted, { fontSize: 13 }]}>{entry.date}{entry.time ? " · " + entry.time : ""}</Text> : null}
       {entry.mode === "tele" ? (
-        url ? <Button small kind="gold" title="Join Tele-Course" onPress={() => Linking.openURL(url).catch(() => {})} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : <Text style={st.muted}>Tele-course link will be posted by the Commander.</Text>
+        url ? <Button small kind="gold" title="Join Tele-Course" onPress={() => Linking.openURL(url).catch(() => {})} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : <Text style={st.muted}>Tele-course link will be posted by the Admin.</Text>
       ) : (
         <Button small kind="gold" title={watch ? "Hide Class Video" : "Watch Class Video"} onPress={() => setWatch(!watch)} style={{ alignSelf: "flex-start", marginTop: 6 }} />
       )}
@@ -1507,7 +1507,7 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
         </Card>
       ) : (
         <Card>
-          <Text style={st.muted}>Instructors & Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</Text>
+          <Text style={st.muted}>Instructors & Admins: enter Admin Mode to post a Live Tele-Course link or upload a class video.</Text>
           <Button small kind="secondary" title="Enter Admin Mode" onPress={() => open({ screen: "commander", id: "tele-course" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
         </Card>
       )}

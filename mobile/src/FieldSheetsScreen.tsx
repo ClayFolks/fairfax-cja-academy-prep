@@ -5,6 +5,7 @@ import * as Sharing from "expo-sharing";
 import { FIELD_SHEETS, type FieldSheetFile } from "./content";
 import { fieldSheetData, fieldSheetUri, pickFieldSheetFiles, removeFieldSheetFiles, updateFieldSheets, type AppState } from "./store";
 import { Button, C, Card, PageHead, st } from "./ui";
+import { MedicalStatusReport } from "./MedicalStatusReport";
 
 type Draft = { id?: string; tabName: string; title: string; subtitle: string; body: string; url: string };
 type FileDraft = { sheetId: string; replace?: FieldSheetFile; label: string };
@@ -89,7 +90,7 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin }: {
 
   return (
     <View>
-      <PageHead eyebrow="Recruit Reference & Practice" title="Field sheets & forms" desc="EPO, ECO, TDO, and other agency forms. Attached files are stored offline on this device." />
+      <PageHead eyebrow="Recruit Reference & Practice" title="Field sheets & forms" desc="EPO, ECO, TDO, MSR (Medical Status Report), and other agency forms. Attached files are stored offline on this device." />
       <View style={[st.row, { gap: 8, marginBottom: 14 }]}>
         {all.map((s) => (
           <Pressable key={s.id} accessibilityRole="tab" accessibilityState={{ selected: s.id === active.id }} onPress={() => setSelected(s.id)}
@@ -140,6 +141,7 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin }: {
           </View>
         ))}
       </Card>
+      {active.id === "msr" ? <MedicalStatusReport /> : null}
 
       <Modal visible={!!draft} transparent animationType="slide" onRequestClose={closeDraft}>
         <View style={{ flex: 1, justifyContent: "center", backgroundColor: "rgba(15,23,42,0.55)", padding: 18 }}>

@@ -807,7 +807,7 @@
       return;
     }
     if (action === "sched-reset") {
-      if (confirm("Reset the Commander Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.")) { if (window.AcademyCore && state.academy) window.AcademyCore.resetCustomToOriginal(schedule(), state.academy, DATA.template); else state.schedule = JSON.parse(JSON.stringify(DATA.template)); save(); schedFilter = { week: "all", type: "all", status: "all", q: "" }; viewSchedule(); toast("Sample template restored."); }
+      if (confirm("Reset the Admin Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.")) { if (window.AcademyCore && state.academy) window.AcademyCore.resetCustomToOriginal(schedule(), state.academy, DATA.template); else state.schedule = JSON.parse(JSON.stringify(DATA.template)); save(); schedFilter = { week: "all", type: "all", status: "all", q: "" }; viewSchedule(); toast("Sample template restored."); }
       return;
     }
     if (action === "sched-clear") {

@@ -123,8 +123,490 @@ export const FIELD_SHEETS: { id: string; title: string; subtitle: string; desc: 
   { id: "epo", title: "EPO", subtitle: "Emergency Protective Order", desc: "Virginia §§ 16.1-253.4 and 19.2-152.8 quick-sheet, expiration rule, service and VCIN checklist." },
   { id: "eco", title: "ECO", subtitle: "Emergency Custody Order", desc: "Virginia § 37.2-808 quick-sheet, 8-hour custody period, evaluation, and transport checklist." },
   { id: "tdo", title: "TDO", subtitle: "Temporary Detention Order", desc: "Virginia § 37.2-809 quick-sheet, CSB pre-screening, execution window, and custody transfer." },
+  { id: "msr", title: "MSR", subtitle: "Medical Status Report", desc: "Fillable and printable Medical Status Report for work-related and off-duty injuries, restrictions, and return to duty." },
   { id: "tow", title: "Tow Sheet", subtitle: "Vehicle Tow / Impound Report", desc: "Vehicle information, VIN and plate, tow company, reason for tow, and inventory checklist." },
   { id: "csl", title: "Crime Scene Log Sheet", subtitle: "Scene Security Log", desc: "Incident details, perimeter, chronological entry/exit log, and chain-of-custody reminders." },
   { id: "merrifield", title: "Merrifield Crisis Response Center", subtitle: "Fairfax-Falls Church CSB", desc: "Intake and drop-off checklist, required documents, and weapon security reminders." },
   { id: "fi", title: "Field Interview & Miranda", subtitle: "FI Notes & Miranda Advisement", desc: "Structured field interview notes and a verbatim Miranda advisement checklist." },
 ];
+
+export const MSR = {
+  "sections": [
+    {
+      "title": "Section 1 — Employee / Recruit & Incident Info",
+      "fields": [
+        {
+          "key": "claim",
+          "label": "Claim Number",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "name",
+          "label": "Full Name",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "employeeId",
+          "label": "Employee ID / EIN",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "occupation",
+          "label": "Occupation",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "agency",
+          "label": "Agency / Division",
+          "type": "text",
+          "wide": false,
+          "placeholder": "e.g., Fairfax County Sheriff's Office / CJA",
+          "options": []
+        },
+        {
+          "key": "session",
+          "label": "Session / Squad",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "supervisor",
+          "label": "Supervisor Name",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "incidentDate",
+          "label": "Date of Injury / Illness",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "employeeDate",
+          "label": "Today's Date (Employee)",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "injuryType",
+          "label": "Injury Type",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Work-Related",
+            "Off-Duty"
+          ]
+        },
+        {
+          "key": "missedWork",
+          "label": "Missed days from work due to this incident?",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "key": "missedDays",
+          "label": "How many days missed?",
+          "type": "number",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "complaint",
+          "label": "Complaint",
+          "type": "textarea",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Section 2 — Physician's Initial Report / Visit Update",
+      "fields": [
+        {
+          "key": "physician",
+          "label": "Treating Physician Name",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "facility",
+          "label": "Clinic / Facility",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "physicianPhone",
+          "label": "Physician / Facility Phone",
+          "type": "tel",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "examDate",
+          "label": "Date of Examination",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "visitType",
+          "label": "Visit Type",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Initial Evaluation",
+            "Follow-Up",
+            "Return to Full Duty"
+          ]
+        },
+        {
+          "key": "workRelated",
+          "label": "Confirms Absence / Restriction Is Due to Work-Related Injury",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Yes",
+            "No",
+            "N/A"
+          ]
+        },
+        {
+          "key": "diagnosis",
+          "label": "Diagnosis",
+          "type": "textarea",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "treatment",
+          "label": "Treatment (include medications, physical therapy, surgery)",
+          "type": "textarea",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "referred",
+          "label": "Referred To",
+          "type": "text",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Section 3 — Duty Status Determination",
+      "fields": [
+        {
+          "key": "duty",
+          "label": "Duty Status",
+          "type": "radio",
+          "wide": true,
+          "placeholder": "",
+          "options": [
+            "Full Duty — No Restrictions",
+            "Temporary Medically Restricted / Light Duty",
+            "Injury Leave / Off Duty (Totally Disabled for Work)"
+          ]
+        },
+        {
+          "key": "fullStart",
+          "label": "Full Duty Effective Timing",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Immediately",
+            "On a specified date"
+          ]
+        },
+        {
+          "key": "fullDate",
+          "label": "Full Duty Effective Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "restrictedStart",
+          "label": "Restricted / Light Duty Start Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "restrictedEnd",
+          "label": "Restricted / Light Duty End Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "leaveStart",
+          "label": "Injury Leave Start Date & Time",
+          "type": "datetime-local",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "leaveEnd",
+          "label": "Injury Leave End Date & Time",
+          "type": "datetime-local",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "recovery",
+          "label": "Anticipated Recovery Period",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Section 4 — Detailed Functional & Training Restrictions",
+      "fields": [
+        {
+          "key": "lifting",
+          "label": "Lifting Limit (lbs.)",
+          "type": "number",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "liftingDuration",
+          "label": "Lifting Restriction Duration / Frequency",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "walking",
+          "label": "Walking",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "standing",
+          "label": "Standing",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "sitting",
+          "label": "Sitting",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "driving",
+          "label": "Driving",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "medication",
+          "label": "Medication prevents employee from operating machinery / vehicle",
+          "type": "check",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "sedentary",
+          "label": "Sedentary / office work only",
+          "type": "check",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "otherRestrictions",
+          "label": "Other Restrictions (bending, etc.)",
+          "type": "textarea",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "pt",
+          "label": "Academy PT",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "ct",
+          "label": "Control Tactics",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "firearms",
+          "label": "Firearms",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "notes",
+          "label": "Physician Notes / Limitations",
+          "type": "textarea",
+          "wide": true,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Section 5 — Expected Return & Follow-Up",
+      "fields": [
+        {
+          "key": "returnDate",
+          "label": "Expected Date of Return to Full Duty",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "nextDate",
+          "label": "Next Scheduled Appointment Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "nextTime",
+          "label": "Next Scheduled Appointment Time",
+          "type": "time",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "psohc",
+          "label": "PSOHC Clearance Required",
+          "type": "select",
+          "wide": false,
+          "placeholder": "",
+          "options": [
+            "Yes",
+            "No"
+          ]
+        },
+        {
+          "key": "psohcDate",
+          "label": "PSOHC Clearance Date (if applicable)",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    },
+    {
+      "title": "Section 6 — Signatures & Routing",
+      "fields": [
+        {
+          "key": "supervisorReceipt",
+          "label": "Supervisor Receipt Name",
+          "type": "text",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "supervisorDate",
+          "label": "Supervisor Receipt Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        },
+        {
+          "key": "hrDate",
+          "label": "HR Branch / Risk Management Routing Date",
+          "type": "date",
+          "wide": false,
+          "placeholder": "",
+          "options": []
+        }
+      ]
+    }
+  ],
+  "policy": [
+    "Report a work-related injury or illness to your immediate supervisor without delay. If that supervisor is unavailable, notify the next supervisor in your chain of command. The supervisor completing the Employer's Accident Report provides the Medical Status Report when applicable.",
+    "Give the MSR to the physician before treatment. For work-related injuries, use a facility or physician approved by the Risk Management Division (the Workers' Compensation Authorized Physicians' Panel). The physician completes the initial report, and a new MSR is required for each visit.",
+    "Return the completed form to your supervisor within 48 hours of treatment. If you are on Injury Leave and cannot present it in person, send it electronically to your supervisor or the Human Resources Branch.",
+    "Injury Leave requires a physician-signed MSR documenting the injury, the date and time leave became necessary, the Injury Leave date(s), and the estimated date of return to full duty. For an employee already on restricted duty, the MSR must confirm that the absence is due to the work-related injury or illness.",
+    "Restricted duty requires detailed restrictions (lifting, walking, standing, sitting, etc.), an expected full-duty return date, and the physician's signature and telephone number. This applies to work-related and non-work-related injuries. For non-work-related injuries, the cause of the restrictions does not need to be identified for restricted-duty approval.",
+    "Record the next appointment. If it is not clearly indicated, you are responsible for providing medical status updates to your supervisor.",
+    "On restricted duty, physical fitness training requires written approval from the treating physician stating the type, frequency, and duration. Continue other training only if it does not conflict with your medical restrictions.",
+    "Before returning to full duty, present a doctor's certificate clearing you for full duty and promptly notify your supervisor. The agency may also use the Public Safety Occupational Health Center (PSOHC) to determine fitness for duty."
+  ],
+  "source": "This printable form is based on a publicly available copy of the Fairfax County Government Medical Status Report (Revised 1/14), with additional fields from FCSO SOP 051 and SOP 051a. If your supervisor provides a newer county version, an Admin can attach it to this tab using Upload Sheet (PDF / Image) so it is available offline.",
+  "rec": "All Fairfax County agencies offer temporary modified duty for recovering employees. The goal is to ensure a timely return to productive employment as soon as medically appropriate. By working with the employee's individualized medical treatment plan, most injured workers are able to return to their pre-injury status by gradually phasing back into their regular duty job tasks.",
+  "sop51": "https://www.fairfaxcounty.gov/sheriff/sites/sheriff/files/assets/documents/sop%20051%20employee%20injury%20illness.pdf",
+  "sop51a": "https://www.fairfaxcounty.gov/sheriff/sites/sheriff/files/assets/documents/sop%20051a%20restricted%20duty.pdf"
+};

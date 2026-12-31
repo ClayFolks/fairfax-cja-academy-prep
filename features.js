@@ -258,7 +258,7 @@
     var html = '<div class="card bday-card"><div class="section-head"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Recruit birthdays</div><h2 style="margin-top:2px">Birthday reminders</h2></div>' +
       (commander() ? '<a class="btn small secondary" href="#/commander/birthdays">Manage roster</a>' : "") + "</div>";
     if (!total) {
-      html += '<div class="muted-box">No recruit birthdays entered yet. ' + (commander() ? 'Add recruits or bulk-import the roster from a spreadsheet in <a href="#/commander/birthdays">Admin Mode → Birthdays</a>.' : "The Academy Commander adds or imports the recruit roster; upcoming birthdays will appear here.") + "</div>";
+      html += '<div class="muted-box">No recruit birthdays entered yet. ' + (commander() ? 'Add recruits or bulk-import the roster from a spreadsheet in <a href="#/commander/birthdays">Admin Mode → Birthdays</a>.' : "The Academy Admin adds or imports the recruit roster; upcoming birthdays will appear here.") + "</div>";
     } else {
       var show = bk.today.concat(bk.upcoming);
       if (!show.length) html += '<p class="muted" style="margin:0">No birthdays today or in the next 14 days. ' + total + " recruit" + (total === 1 ? "" : "s") + " on the roster.</p>";
@@ -332,7 +332,7 @@
   }
   function openMore() {
     var active = currentRoute();
-    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
+    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, MSR, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
     var root = document.getElementById("moreRoot");
     root.innerHTML = '<div class="more-backdrop" data-action="more-close"><div class="more-sheet" role="dialog" aria-modal="true" aria-label="More pages"><div class="section-head"><h2>More pages</h2><button type="button" class="btn secondary small" data-action="more-close">Close</button></div><div class="more-grid">' +
       items.map(function (i) { return '<a href="#/' + i[0] + '" data-action="more-link"' + (i[0] === active ? ' aria-current="page"' : "") + ">" + i[1] + "<small>" + i[2] + "</small></a>"; }).join("") + "</div></div></div>";
@@ -440,7 +440,7 @@
 
   /* ---------------- Commander: colors ---------------- */
   function cmdColors() {
-    return '<div class="section-card"><div class="section-head"><div><h2>Category color editor</h2><p class="muted small" style="margin:4px 0 0">Choose the color for every schedule category. Changes apply immediately to the Schedule, the Home timeline, the Commander editor, and printable schedule sheets. Add custom categories with their own color.</p></div>' +
+    return '<div class="section-card"><div class="section-head"><div><h2>Category color editor</h2><p class="muted small" style="margin:4px 0 0">Choose the color for every schedule category. Changes apply immediately to the Schedule, the Home timeline, the Admin editor, and printable schedule sheets. Add custom categories with their own color.</p></div>' +
       '<div class="btn-row"><button class="btn secondary" data-action="col-reset">Reset default colors</button><a class="btn secondary" href="#/commander/schedule">Back to schedule editor</a></div></div>' +
       '<div class="color-grid">' + categories().map(function (c) {
         return '<div class="color-row" style="--c:' + esc(c.color) + '"><div class="color-name"><span>' + esc(c.label) + (c.builtin ? "" : ' <span class="muted small">(custom)</span>') + '</span>' + badge(c.id) + '</div>' +
@@ -774,7 +774,7 @@
 
   /* ---------------- Microsoft Teams ---------------- */
   function teamsGuide() {
-    return '<details class="guide"><summary>IT / Commander Teams Sync Guide</summary><ol>' +
+    return '<details class="guide"><summary>IT / Admin Teams Sync Guide</summary><ol>' +
       "<li><b>SharePoint / channel link:</b> In Microsoft Teams open the channel, choose <b>Files</b>, then <b>Open in SharePoint</b>. Copy the address from the browser and paste it under <b>Channel &amp; folder links</b>. Recruits can open it when online.</li>" +
       "<li><b>File list export:</b> In the SharePoint document library, switch to list view and export to CSV or Excel (save as CSV). Upload or paste it under <b>Import Teams materials</b>. Columns such as <code>Name</code>, <code>Link</code>, and <code>Modified</code> are recognized.</li>" +
       "<li><b>Microsoft Graph API:</b> County IT can export channel messages (<code>/teams/{id}/channels/{id}/messages</code>) or drive items (<code>/drives/{id}/items/{id}/children</code>) as JSON. Paste the JSON response; the app reads the <code>value</code> list, titles, links, and dates.</li>" +
@@ -788,7 +788,7 @@
     mats.forEach(function (m) { if (m.category && cats.indexOf(m.category) < 0) cats.push(m.category); });
     var shown = mats.filter(function (m) { return teamsFilter === "all" || (m.category || "") === teamsFilter; });
     var html = '<div class="light-pills reminder-filters" style="margin-bottom:8px"><button type="button" class="pill-btn' + (teamsFilter === "all" ? " on" : "") + '" data-action="tm-filter" data-id="all">All</button>' + cats.map(function (c) { return '<button type="button" class="pill-btn' + (teamsFilter === c ? " on" : "") + '" data-action="tm-filter" data-id="' + esc(c) + '">' + esc(c) + "</button>"; }).join("") + "</div>";
-    if (!mats.length) return html + '<div class="muted-box">No Teams materials synced yet.' + (editable ? " Paste or upload a Teams / SharePoint export above." : " Materials shared by the Academy Commander will appear here.") + "</div>";
+    if (!mats.length) return html + '<div class="muted-box">No Teams materials synced yet.' + (editable ? " Paste or upload a Teams / SharePoint export above." : " Materials shared by the Academy Admin will appear here.") + "</div>";
     if (!shown.length) return html + '<div class="muted-box">No materials in this category.</div>';
     return html + shown.map(function (m) {
       return '<div class="teams-item"><div class="grow"><div><b>' + esc(m.title) + "</b> " + (m.required ? '<span class="cat-badge req-chip">Required</span> ' : "") + (m.category ? '<span class="chip">' + esc(m.category) + "</span>" : "") + "</div>" +
@@ -818,7 +818,7 @@
       '<div class="section-card"><div class="section-head"><h2>Synced Teams materials (' + V().teamsMaterials.length + ')</h2><a class="btn secondary small" href="#/teams">Recruit view</a></div><div id="tmList">' + materialsListHtml(true) + "</div></div>";
   }
   function viewTeams() {
-    H.main().innerHTML = H.pageHead("Microsoft Teams", "Teams materials", "Course materials and channel links shared by the Academy Commander from Microsoft Teams. Links open in Teams or SharePoint when online; the list itself is stored on this device for offline use.",
+    H.main().innerHTML = H.pageHead("Microsoft Teams", "Teams materials", "Course materials and channel links shared by the Academy Admin from Microsoft Teams. Links open in Teams or SharePoint when online; the list itself is stored on this device for offline use.",
       commander() ? '<a class="btn" href="#/commander/teams">Manage Teams sync</a>' : "") +
       '<div class="section-card"><h2>Channel &amp; folder links</h2>' + teamsLinksHtml(false) + "</div>" +
       '<div class="section-card"><h2>Materials (' + V().teamsMaterials.length + ')</h2><div id="tmList">' + materialsListHtml(false) + "</div></div>";
@@ -910,7 +910,7 @@
     var list = V().directory;
     H.main().innerHTML = H.pageHead("Academy Contacts", "Instructors & supervisors directory", "Phone numbers, email addresses, offices, and contact details for academy instructors and supervisors. Tap a phone number to call or an email address to write.",
       commander() ? '<a class="btn" href="#/commander/directory">Edit directory</a>' : "") +
-      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, false); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Commander adds instructors and supervisors in Admin Mode.</div>');
+      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, false); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Admin adds instructors and supervisors in Admin Mode.</div>');
   }
   function cmdDirectory() {
     var fields = V().directoryFields;
@@ -943,6 +943,7 @@
     { id: "epo", title: "EPO", sub: "Emergency Protective Order", desc: "Virginia §§ 16.1-253.4 and 19.2-152.8 quick-sheet, expiration rule, service and VCIN checklist." },
     { id: "eco", title: "ECO", sub: "Emergency Custody Order", desc: "Virginia § 37.2-808 quick-sheet, 8-hour custody period, evaluation, and transport checklist." },
     { id: "tdo", title: "TDO", sub: "Temporary Detention Order", desc: "Virginia § 37.2-809 quick-sheet, CSB pre-screening, execution window, and custody transfer." },
+    { id: "msr", title: "MSR", sub: "Medical Status Report", desc: "Fillable and printable Medical Status Report for work-related and off-duty injuries, restrictions, and return to duty." },
     { id: "merrifield", title: "Merrifield Crisis Response Center", sub: "Fairfax-Falls Church CSB", desc: "Intake and drop-off checklist, required documents, and weapon security reminders." },
     { id: "fi", title: "Field Interview & Miranda", sub: "FI Notes & Miranda Advisement", desc: "Structured field interview notes and a verbatim Miranda advisement checklist." }
   ];
@@ -970,6 +971,7 @@
   }
   var DISCLAIMER = '<p class="cite-line">Fairfax County Criminal Justice Academy training reference. Verify current statutory language on law.lis.virginia.gov and follow current Fairfax County CJA and member-agency General Orders / SOPs. Entries on this practice sheet stay on this device.</p>';
   function sheetBody(id) {
+    if (id === "msr") return window.AcademyMSR.render();
     var s = id;
     if (id === "tow") return sheetBanner("Tow Sheet", "Vehicle Tow / Impound Report") +
       sec("Report information", '<div class="form-lines">' + field(s, "case", "Case / Event #") + field(s, "date", "Date", false, "date") + field(s, "time", "Time", false, "time") + field(s, "officer", "Officer / Badge") + field(s, "location", "Location of tow", true) + "</div>") +
@@ -1015,7 +1017,7 @@
   function viewSheets(id) {
     var main = H.main();
     if (!id) {
-      main.innerHTML = H.pageHead("Recruit Reference & Practice", "Field sheets & forms", "Necessary sheets for recruits: tow sheet, crime scene log, protective orders, emergency custody and detention, Merrifield Crisis Response Center, and field interview notes. Fill them in on this device and print each sheet individually.") +
+      main.innerHTML = H.pageHead("Recruit Reference & Practice", "Field sheets & forms", "Necessary sheets for recruits: tow sheet, crime scene log, protective orders, emergency custody and detention, Medical Status Report (MSR), Merrifield Crisis Response Center, and field interview notes. Fill them in on this device and print each sheet individually.") +
         window.FieldSheets.tabs("") +
         '<div class="sheet-grid">' + SHEETS.map(function (s) { return '<a class="sheet-tile" href="#/sheets/' + s.id + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(s.sub) + "</div><h3>" + esc(s.title) + "</h3><p>" + esc(s.desc) + '</p><span class="go">Open sheet →</span></a>'; }).join("") +
         V().customSheets.map(function (c) { return '<a class="sheet-tile" href="#/sheets/' + esc(encodeURIComponent(c.id)) + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(c.subtitle || "Admin sheet") + "</div><h3>" + esc(c.title) + "</h3><p>" + esc((c.body || "").slice(0, 140)) + (c.url ? " · Link included" : "") + '</p><span class="go">Open sheet →</span></a>'; }).join("") + "</div>";
@@ -1030,6 +1032,13 @@
       '<div class="btn-row sheet-toolbar" style="margin-bottom:14px"><a class="btn secondary" href="#/sheets">← All field sheets</a><button class="btn gold" data-action="print-now">Print Sheet</button>' + (custom ? "" : '<button class="btn secondary" data-action="sheet-clear" data-id="' + esc(id) + '">Clear entries</button>') + (custom && commander() ? '<button class="btn secondary" data-action="cs-edit" data-id="' + esc(id) + '">Edit Sheet Tab</button><button class="btn danger" data-action="cs-delete" data-id="' + esc(id) + '">Delete Sheet Tab</button>' : "") + "</div>" +
       window.FieldSheets.panel(id) +
       '<div class="sheet-doc" id="sheetDoc">' + body + "</div>";
+    if (id === "msr") {
+      var msrPrint = main.querySelector('.sheet-toolbar [data-action="print-now"]');
+      var msrClear = main.querySelector('.sheet-toolbar [data-action="sheet-clear"]');
+      [[msrPrint, "print", "Print / Save MSR PDF"], [msrClear, "clear", "Clear Form"]].forEach(function (x) {
+        if (x[0]) { x[0].removeAttribute("data-action"); x[0].setAttribute("data-msr-action", x[1]); x[0].textContent = x[2]; }
+      });
+    }
     window.FieldSheets.hydrate();
   }
   function customSheetForm(c) { window.FieldSheets.customForm(c); }
@@ -1060,7 +1069,7 @@
       count += list.length;
       html += '<h2 style="margin-top:18px">' + esc(t[1]) + ' <span class="muted small">· ' + list.length + " unit" + (list.length === 1 ? "" : "s") + '</span></h2><div class="legal-grid">' + list.map(function (u) {
         var locked = window.AcademyUI && window.AcademyUI.unitLocked && window.AcademyUI.unitLocked(u.id);
-        if (locked) return '<div class="legal-unit"><div class="muted small">Unit ' + u.number + '</div><h3>' + esc(u.title) + '</h3><span class="chip lock-chip">🔒 Locked by Commander</span></div>';
+        if (locked) return '<div class="legal-unit"><div class="muted small">Unit ' + u.number + '</div><h3>' + esc(u.title) + '</h3><span class="chip lock-chip">🔒 Locked by Admin</span></div>';
         return '<div class="legal-unit"><div class="muted small">Unit ' + u.number + " · " + esc(u.topic || "") + "</div><h3>" + esc(u.title) + '</h3><p class="muted small" style="margin:0">' + esc(u.summary || "") + '</p><div class="unit-links"><a class="btn small" href="#/unit/' + esc(u.id) + '">Study notes</a><a class="btn small secondary" href="#/flashcards/' + esc(u.id) + '">Flashcards (' + u.cards.length + ')</a><button class="btn small secondary" data-action="start-unit-quiz" data-unit="' + esc(u.id) + '">Practice (' + u.questions.length + ")</button></div></div>";
       }).join("") + "</div>";
     });
@@ -1153,7 +1162,7 @@
       if (grid) {
         grid.insertAdjacentHTML("beforeend",
           '<a class="card feature" href="#/legal"><h3>Legal Courses</h3><p>Virginia legal, constitutional, statutory, and courtroom units grouped by course, with notes, flashcards, and practice.</p><span class="go">Open →</span></a>' +
-          '<a class="card feature" href="#/sheets"><h3>Field Sheets &amp; Forms</h3><p>Tow sheet, crime scene log, EPO, ECO, TDO, Merrifield Crisis Response Center, and field interview sheets.</p><span class="go">Open →</span></a>' +
+          '<a class="card feature" href="#/sheets"><h3>Field Sheets &amp; Forms</h3><p>Tow sheet, crime scene log, EPO, ECO, TDO, MSR (Medical Status Report), Merrifield Crisis Response Center, and field interview sheets.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/pt"><h3>PT / CT &amp; Gym</h3><p>Academy gym sheets, home conditioning progressions, and your personal PT log.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/directory"><h3>Instructors &amp; Supervisors</h3><p>Directory with phone, email, office, and commander-defined contact fields.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/teams"><h3>Teams Materials</h3><p>Course materials and channel links shared by commanders from Microsoft Teams.</p><span class="go">Open →</span></a>');
@@ -1242,7 +1251,7 @@
     if (action === "rem-all") { allRemindersModal(); return true; }
     if (action === "print-open") { location.hash = "#/print-schedule"; return true; }
     if (action.indexOf("rt-") === 0) { if (routineAction(action, t, id)) return true; }
-    if (viewingOriginal() && ["sched-edit", "sched-delete", "sched-add", "sched-rename", "sched-import", "sched-reset", "sched-clear"].indexOf(action) >= 0) { toast("The Original Standard Routine is read-only. Switch to Commander Schedule to make changes."); return true; }
+    if (viewingOriginal() && ["sched-edit", "sched-delete", "sched-add", "sched-rename", "sched-import", "sched-reset", "sched-clear"].indexOf(action) >= 0) { toast("The Original Standard Routine is read-only. Switch to Admin Schedule to make changes."); return true; }
     if (action === "print-now") { document.body.classList.add("print-mode"); window.print(); return true; }
     if (action === "legal-tab") { legalTab = id; viewLegal(); return true; }
     if (action === "pt-tab") { ptTab = id; viewPT(); return true; }
@@ -1430,18 +1439,18 @@
     var sum = C.routineSummary(customSched(), A(), template());
     var showPills = cmd || r.offerBothRoutines;
     var html = '<div class="card routine-panel" id="routinePanel" data-context="' + esc(context || "schedule") + '">';
-    html += '<div class="routine-head"><div><div class="eyebrow muted small routine-eyebrow">Routine</div><h3 style="margin:2px 0 4px">Showing: <span id="routineShowing">' + (view === "original" ? "Original Standard Routine" : "Commander Schedule") + '</span></h3></div>' +
+    html += '<div class="routine-head"><div><div class="eyebrow muted small routine-eyebrow">Routine</div><h3 style="margin:2px 0 4px">Showing: <span id="routineShowing">' + (view === "original" ? "Original Standard Routine" : "Admin Schedule") + '</span></h3></div>' +
       '<span class="routine-badge ' + (sum.hasEdits ? "edited" : "same") + '" id="routineSummary">' + esc(sum.label) + "</span></div>";
     if (showPills) {
       html += '<div class="routine-pills" role="tablist" aria-label="Routine selector">' +
         '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "custom" ? " on" : "") + '" aria-selected="' + (view === "custom") + '" data-action="rt-view" data-id="custom">' + (cmd ? "Admin Custom Order" : "Admin Schedule") + "</button>" +
         '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "original" ? " on" : "") + '" aria-selected="' + (view === "original") + '" data-action="rt-view" data-id="original">' + (cmd ? "Original Standard Routine" : "Original Routine") + "</button></div>";
     } else {
-      html += '<p class="muted small" style="margin:6px 0 0">Your Commander selected this routine for recruits.</p>';
+      html += '<p class="muted small" style="margin:6px 0 0">Your Admin selected this routine for recruits.</p>';
     }
-    if (view === "original") html += '<p class="muted small routine-note">The Original Standard Routine is the built-in academy sequence. It is kept unchanged' + (cmd ? "; edits and reordering always apply to the Commander Custom Schedule." : " and is read-only.") + "</p>";
+    if (view === "original") html += '<p class="muted small routine-note">The Original Standard Routine is the built-in academy sequence. It is kept unchanged' + (cmd ? "; edits and reordering always apply to the Admin Custom Schedule." : " and is read-only.") + "</p>";
     if (cmd) {
-      html += '<div class="routine-controls"><label class="routine-toggle"><input type="checkbox" data-action="rt-offer"' + (r.offerBothRoutines ? " checked" : "") + '> <span><b>Offer Both to Recruits</b> — recruits can switch between Commander Schedule and Original Routine</span></label>' +
+      html += '<div class="routine-controls"><label class="routine-toggle"><input type="checkbox" data-action="rt-offer"' + (r.offerBothRoutines ? " checked" : "") + '> <span><b>Offer Both to Recruits</b> — recruits can switch between Admin Schedule and Original Routine</span></label>' +
         '<div class="btn-row" style="margin-top:8px">' +
         '<button type="button" class="btn small" data-action="rt-reset">Reset Custom to Original</button>' +
         '<button type="button" class="btn small secondary" data-action="rt-restore"' + (r.lastCustomBackup ? "" : " disabled") + ">Restore Previous Custom Order</button>" +
@@ -1458,7 +1467,7 @@
     seq.forEach(function (e) { if (weeks.indexOf(Number(e.obj.week)) < 0) weeks.push(Number(e.obj.week)); });
     weeks.sort(function (a, b) { return a - b; });
     return routinePanelHtml("order") +
-      '<div class="section-card"><div class="section-head"><div><h2>Curriculum &amp; Schedule Order</h2><p class="muted small" style="margin:4px 0 0">Set the exact order of every class, practical, and exam in the Commander Custom Schedule. Use <b>Move Up</b> / <b>Move Down</b>, or <b>Edit</b> to set the sequence position, week (1–30), day, time, type, and Deputy School / Joint School phase. The Original Standard Routine is always preserved.</p></div>' +
+      '<div class="section-card"><div class="section-head"><div><h2>Curriculum &amp; Schedule Order</h2><p class="muted small" style="margin:4px 0 0">Set the exact order of every class, practical, and exam in the Admin Custom Schedule. Use <b>Move Up</b> / <b>Move Down</b>, or <b>Edit</b> to set the sequence position, week (1–30), day, time, type, and Deputy School / Joint School phase. The Original Standard Routine is always preserved.</p></div>' +
       '<div class="btn-row"><button class="btn" data-action="rt-add" data-kind="class">+ Add Class</button><button class="btn" data-action="rt-add" data-kind="practical">+ Add Practical</button><button class="btn" data-action="rt-add" data-kind="exam">+ Add Exam</button></div></div>' +
       '<div class="btn-row" style="margin-bottom:10px"><button class="btn secondary small" data-action="rt-sort">Sort by Phase &amp; Week</button><button class="btn secondary small" data-action="rt-reflow">Auto-Reflow Around Holidays — Preserving Custom Order</button>' +
       (routine().lastReflowBackup ? '<button class="btn secondary small" data-action="rt-undo-reflow">Undo Holiday Auto-Reflow</button>' : "") + '<a class="btn secondary small" href="#/schedule">Open Schedule</a></div>' +
@@ -1558,7 +1567,7 @@
     if (action.indexOf("rt-") !== 0) return false;
     if (!commander()) { toast("Admin Mode required."); return true; }
     if (action === "rt-reset") {
-      if (confirm("Reset the Commander Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.")) { C.resetCustomToOriginal(customSched(), A(), template()); refreshAll(); toast("Custom Schedule reset to the Original Standard Routine."); }
+      if (confirm("Reset the Admin Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.")) { C.resetCustomToOriginal(customSched(), A(), template()); refreshAll(); toast("Custom Schedule reset to the Original Standard Routine."); }
       return true;
     }
     if (action === "rt-restore") { if (C.restorePreviousCustomOrder(customSched(), A())) { refreshAll(); toast("Previous custom order restored."); } else toast("No previous custom order backup yet."); return true; }
@@ -1566,14 +1575,14 @@
       var moved = C.moveCurriculumEntry(customSched(), A(), id, action === "rt-up" ? -1 : 1);
       save();
       if (document.getElementById("rtOrderList")) renderOrderList(); else H.route();
-      if (moved) toast(action === "rt-up" ? "Moved up in the Commander order." : "Moved down in the Commander order.");
+      if (moved) toast(action === "rt-up" ? "Moved up in the Admin order." : "Moved down in the Admin order.");
       return true;
     }
     if (action === "rt-dup") { var nid = C.duplicateCurriculumEntry(customSched(), A(), id); save(); if (document.getElementById("rtOrderList")) renderOrderList(); else H.route(); toast(nid ? "Entry duplicated." : "Entry not found."); return true; }
-    if (action === "rt-del") { var en = findSeqEntry(id); if (en && confirm('Delete "' + en.obj.title + '" from the Commander Custom Schedule?')) { C.deleteCurriculumEntry(customSched(), A(), id); save(); if (document.getElementById("rtOrderList")) renderOrderList(); else H.route(); toast("Entry deleted."); } return true; }
+    if (action === "rt-del") { var en = findSeqEntry(id); if (en && confirm('Delete "' + en.obj.title + '" from the Admin Custom Schedule?')) { C.deleteCurriculumEntry(customSched(), A(), id); save(); if (document.getElementById("rtOrderList")) renderOrderList(); else H.route(); toast("Entry deleted."); } return true; }
     if (action === "rt-edit") { orderForm(id); return true; }
     if (action === "rt-add") { orderForm(null, t.getAttribute("data-kind") || "class"); return true; }
-    if (action === "rt-sort") { C.sortCurriculumByPhaseWeek(customSched(), A()); refreshAll(); toast("Commander Custom Schedule sorted by phase and week."); return true; }
+    if (action === "rt-sort") { C.sortCurriculumByPhaseWeek(customSched(), A()); refreshAll(); toast("Admin Custom Schedule sorted by phase and week."); return true; }
     if (action === "rt-reflow") {
       var log = C.autoReflowPreserveOrder(customSched(), A());
       save(); H.route();

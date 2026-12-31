@@ -99,7 +99,7 @@
     return isNaN(d.getTime()) ? "" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   }
   function tabs(active) {
-    var order = ["epo", "eco", "tdo"];
+    var order = ["epo", "eco", "tdo", "msr"];
     var builtin = ctx.sheets.slice().sort(function (a, b) {
       var x = order.indexOf(a.id), y = order.indexOf(b.id);
       if (x >= 0 || y >= 0) return (x < 0 ? 99 : x) - (y < 0 ? 99 : y);

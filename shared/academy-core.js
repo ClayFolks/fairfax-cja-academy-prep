@@ -577,7 +577,7 @@
   }
 
   /* ---------------- Locks ---------------- */
-  var LOCK_LABEL = "Locked by Academy Commander";
+  var LOCK_LABEL = "Locked by Admin";
   function isCommander(role) { return role === "commander"; }
   function locked(academy, key) { return !!(academy && academy.locks && academy.locks[key]); }
   function unitLocked(academy, unitId, groups) {
@@ -1030,7 +1030,7 @@
     var checksum = c2.checksum;
     delete c2.checksum;
     if (checksum !== "sha256:" + sha256(canonical(c2))) return { ok: false, error: "Checksum mismatch — the bundle is corrupted." };
-    if (obj.expiresAt && parseISO(obj.expiresAt) && todayISO(now) > obj.expiresAt) return { ok: false, error: "This bundle expired on " + fmtDate(obj.expiresAt) + ". Ask the Commander for the current monthly bundle." };
+    if (obj.expiresAt && parseISO(obj.expiresAt) && todayISO(now) > obj.expiresAt) return { ok: false, error: "This bundle expired on " + fmtDate(obj.expiresAt) + ". Ask the Admin for the current monthly bundle." };
     return { ok: true };
   }
   function applyBundle(academy, scheduleObj, bundle, now) {
