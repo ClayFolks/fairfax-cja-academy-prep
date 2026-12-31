@@ -10,11 +10,12 @@ import { MedicalStatusReport } from "./MedicalStatusReport";
 type Draft = { id?: string; tabName: string; title: string; subtitle: string; body: string; url: string };
 type FileDraft = { sheetId: string; replace?: FieldSheetFile; label: string };
 
-export function FieldSheetsScreen({ state, update, commander, onAdmin }: {
+export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSheet = "epo" }: {
+  initialSheet?: string;
   state: AppState; update: (fn: (p: AppState) => AppState) => void; commander: boolean; onAdmin: () => void;
 }) {
   const data = fieldSheetData(state);
-  const [selected, setSelected] = useState("epo");
+  const [selected, setSelected] = useState(initialSheet);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [initialFiles, setInitialFiles] = useState<FieldSheetFile[]>([]);
   const [fileDraft, setFileDraft] = useState<FileDraft | null>(null);

@@ -56,7 +56,7 @@
   }
   function find(id) { return files().filter(function (f) { return f.id === id; })[0]; }
   function exists(sheet) {
-    return ctx.sheets.some(function (s) { return s.id === sheet; }) || V().customSheets.some(function (s) { return s.id === sheet; });
+    return sheet === "athletic-trainer-handouts" || ctx.sheets.some(function (s) { return s.id === sheet; }) || V().customSheets.some(function (s) { return s.id === sheet; });
   }
   function validate(list) {
     for (var i = 0; i < list.length; i++) {
@@ -117,6 +117,7 @@
     var list = files().filter(function (f) { return f.sheetId === sheet; });
     var s = ctx.sheets.filter(function (x) { return x.id === sheet; })[0] || V().customSheets.filter(function (x) { return x.id === sheet; })[0];
     var title = s ? (s.tabName || s.title) : "this";
+    if (sheet === "athletic-trainer-handouts") return athleticPanel(list);
     var h = '<section class="section-card fs-panel" id="fsPanel"><div class="fs-head"><div><h2>Actual forms — ' + esc(title) + '</h2><p class="muted small">Official forms and samples attached to this sheet. Available offline on this device.</p></div>';
     if (admin()) h += '<button type="button" class="btn" id="fsUploadBtn" data-action="fs-upload" data-id="' + esc(sheet) + '">Upload Sheet (PDF / Image)</button>';
     h += "</div>";
@@ -129,6 +130,20 @@
         '</div><div class="fs-preview" data-fs-preview="' + esc(f.id) + '"><p class="muted small">Loading file…</p></div></article>';
     }).join("");
     return h + "</section>";
+  }
+  function fileList(list) {
+    return list.map(function (f) {
+      return '<article class="fs-file" data-fs-file="' + esc(f.id) + '"><h3>' + esc(f.label || f.name) + '</h3><p class="muted small fs-meta">' + (f.label ? "<span>" + esc(f.name) + "</span> · " : "") + esc(size(f.size)) + " · " + esc(date(f.uploadedAt)) + '</p><div class="btn-row">' +
+        '<button type="button" class="btn small" data-action="fs-open" data-id="' + esc(f.id) + '">Open / Print</button>' +
+        '<button type="button" class="btn small secondary" data-action="fs-download" data-id="' + esc(f.id) + '">Download</button>' +
+        (admin() ? '<button type="button" class="btn small secondary" data-action="fs-replace" data-id="' + esc(f.id) + '">Replace</button><button type="button" class="btn small danger" data-action="fs-delete" data-id="' + esc(f.id) + '">Delete</button>' : "") +
+        '</div><div class="fs-preview" data-fs-preview="' + esc(f.id) + '"><p class="muted small">Loading file…</p></div></article>';
+    }).join("");
+  }
+  function athleticPanel(list) {
+    return '<section class="section-card fs-panel" id="fsPanel"><div class="fs-head"><div><h2>Athletic Trainer Handouts &amp; Rehabilitation Materials</h2><p class="muted small">Stretching guides and rehabilitation materials available offline on this device. Uploads are included in Monthly Offline Update Bundles.</p></div>' +
+      (admin() ? '<button type="button" class="btn" id="atUploadBtn" data-action="fs-upload" data-id="athletic-trainer-handouts">Upload Handout (PDF / Image)</button>' : "") +
+      '</div>' + (list.length ? fileList(list) : '<p class="muted fs-empty">No athletic trainer handouts have been uploaded yet.</p>') + '</section>';
   }
   function safeBlob(blob, f) { return blob ? new Blob([blob], { type: mimeFor(f.name) || "application/octet-stream" }) : null; }
   function hydrate() {
@@ -173,10 +188,10 @@
   function uploadForm(sheet, replaceId) {
     if (!admin()) return;
     var old = replaceId ? find(replaceId) : null;
-    H().openModal('<h2>' + (old ? "Replace uploaded sheet" : "Upload Sheet (PDF / Image)") + '</h2><form id="fsUploadForm" data-sheet-id="' + esc(sheet) + '" data-replace="' + esc(replaceId || "") + '"><div class="form-grid">' +
+    H().openModal('<h2>' + (old ? (sheet === "athletic-trainer-handouts" ? "Replace handout" : "Replace uploaded sheet") : (sheet === "athletic-trainer-handouts" ? "Upload Athletic Trainer Handout" : "Upload Sheet (PDF / Image)")) + '</h2><form id="fsUploadForm" data-sheet-id="' + esc(sheet) + '" data-replace="' + esc(replaceId || "") + '"><div class="form-grid">' +
       '<label class="field full">File' + (old ? "" : "s") + '<input type="file" name="sheetFile" accept="' + ACCEPT + '"' + (old ? "" : " multiple") + ' required><span class="muted small">PDF, image, or Word document; up to 25 MB per file.</span></label>' +
       '<label class="field full">Label / note (optional)<input type="text" name="label" maxlength="300" value="' + esc(old ? old.label || "" : "") + '" placeholder="e.g., Virginia DC-382 EPO Form (Rev. 2026)"></label></div>' +
-      '<div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">' + (old ? "Replace" : "Upload Sheet") + "</button></div></form>");
+      '<div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">' + (old ? "Replace" : (sheet === "athletic-trainer-handouts" ? "Upload Handout" : "Upload Sheet")) + "</button></div></form>");
   }
   function customForm(c) {
     if (!admin()) { toast("Admin Mode required."); return; }

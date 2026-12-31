@@ -100,3 +100,7 @@ export function ctReset(c: CTRulesData): void;
 export function ctValidSection(s: string): boolean;
 
 export function canonical(obj: unknown): string;
+
+import type { DirectoryEntry } from "./content";
+export function defaultDirectory(): DirectoryEntry[];
+export function migrateDirectory(v: Record<string, unknown> | null | undefined): Record<string, unknown> & { directory: DirectoryEntry[] };

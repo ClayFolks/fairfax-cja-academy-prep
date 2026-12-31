@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v13";
+const CACHE = "fccja-academy-prep-v14";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -11,6 +11,8 @@ const ASSETS = [
   "./field-sheets.js",
   "./msr.js",
   "./handbook/Fairfax_County_Medical_Status_Report.pdf",
+  "./athletic-trainer-data.js",
+  "./athletic-trainer.js",
   "./features.js",
   "./control-tactics.js",
   "./howto.js",

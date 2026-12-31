@@ -1,3 +1,4 @@
+import * as AthleticData from "./athletic-trainer-data.js";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scheduleTemplate, type Schedule } from "./content";
 import * as FileSystem from "expo-file-system";
@@ -27,7 +28,12 @@ export async function loadState(): Promise<AppState> {
     const raw = await AsyncStorage.getItem(STORE_KEY);
     if (!raw) return emptyState();
     const p = JSON.parse(raw) as Partial<AppState>;
-    return migrateAppState({ ...emptyState(), ...p });
+    const migrated = migrateAppState({ ...emptyState(), ...p });
+    const a = (migrated.academy ?? Core.defaultAcademy()) as ExtendedAcademy;
+    a.v4 = Core.migrateDirectory(a.v4 ?? {});
+    migrated.academy = a;
+    await saveState(migrated);
+    return migrated;
   } catch {
     return emptyState();
   }
@@ -174,4 +180,25 @@ export async function receiveFieldSheetsFromBundle(obj: unknown): Promise<void> 
       await FileSystem.writeAsStringAsync(fieldSheetUri(f), data, { encoding: FileSystem.EncodingType.Base64 });
     }
   }
+}
+
+type ExtendedAcademy = Academy & { v4?: Record<string, unknown> };
+export function athleticTrainerData(s: AppState): AthleticData.ATData {
+  return AthleticData.read((s.academy as ExtendedAcademy | null)?.v4);
+}
+export function saveAthleticTrainerData(s: AppState, data: AthleticData.ATData): AppState {
+  const a = Core.normalizeAcademy(s.academy) as ExtendedAcademy;
+  a.v4 = { ...(a.v4 ?? {}), athleticTrainer: JSON.parse(JSON.stringify(data)) };
+  return { ...s, academy: a };
+}
+export function directoryData(s: AppState): import("./content").DirectoryEntry[] {
+  const v = (s.academy as ExtendedAcademy | null)?.v4;
+  if (v && v.directoryStaffVersion === 1 && Array.isArray(v.directory)) return v.directory as import("./content").DirectoryEntry[];
+  return Core.migrateDirectory(v ? JSON.parse(JSON.stringify(v)) : {}).directory;
+}
+export function saveDirectoryData(s: AppState, directory: import("./content").DirectoryEntry[]): AppState {
+  const a = Core.normalizeAcademy(s.academy) as ExtendedAcademy;
+  const migrated = Core.migrateDirectory(a.v4 ?? {});
+  a.v4 = { ...migrated, directory, directoryStaffVersion: 1 };
+  return { ...s, academy: a };
 }

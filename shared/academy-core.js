@@ -271,6 +271,104 @@
     });
   }
   function blankAttempt() { return { status: "pending", score: "", date: "", windowStart: "", windowEnd: "", notes: "" }; }
+  /* ---------------- Instructor & Staff Directory ---------------- */
+  var DIRECTORY_STAFF = [
+    ["kim", "Deputy Chief Tonny Kim", "Commander, Criminal Justice Academy", "FCPD", ["tonny","tony"]],
+    ["bowers", "Sgt. Bowers", "Academy Supervisor", "FCSO / Academy", []],
+    ["vazquez", "MPO Juan Vazquez", "Academy Instructor", "Town of Vienna PD", ["juan"]],
+    ["kushner", "MPO Kushner", "Academy Instructor · Traffic Code, VA Uniform Summons, Traffic Stops & Crash", "FCPD", []],
+    ["granofsky", "MPO Granofsky", "Academy Instructor · Vehicle Search", "FCPD", []],
+    ["cosmos", "MPO Cosmos", "Academy Instructor", "FCPD", []],
+    ["lincoln", "MPO Lincoln", "Academy Instructor", "FCPD", []],
+    ["henry", "MDS Henry", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
+    ["arvelo", "MDS Arvelo", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
+    ["waple", "MDS Waple", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
+    ["foster", "2nd Lt. Jennifer Foster", "General Instructor · Stress Management & ABLE", "Fairfax County Sheriff's Office", ["jennifer","jen","jenny"]],
+    ["couch", "Ms. Couch", "Academy Scheduling & Exams", "Civilian Staff", []],
+    ["august", "Anna M. August, MS, LAT, ATC, CSCS", "Athletic Trainer & Director of Injury Care and Prevention", "Injury Care Clinic", ["anna"]]
+  ];
+  function defaultDirectory() {
+    return DIRECTORY_STAFF.map(function (s) {
+      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false };
+    });
+  }
+  function directoryTokens(name) {
+    var titles = { deputy:1, chief:1, sgt:1, sergeant:1, mpo:1, mds:1, master:1, deputyofficer:1, officer:1, detective:1, "2nd":1, second:1, lieutenant:1, lt:1, ms:1, mrs:1, mr:1, miss:1, instructor:1, athletic:1, trainer:1, m:1 };
+    var base = String(name || "").normalize ? String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(name || "");
+    base = base.toLowerCase().replace(/,\s*(ms|lat|atc|cscs|tsac-f)\b.*$/g, "");
+    return base.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(function (t) { return t && !titles[t]; });
+  }
+  function directoryMatches(entry, staff) {
+    if (!entry) return false;
+    if (entry.id === "dir-staff-" + staff[0]) return true;
+    var t = directoryTokens(entry.name);
+    if (t.indexOf(staff[0]) < 0) return false;
+    return t.every(function (x) { return x === staff[0] || staff[4].indexOf(x) >= 0 || x === "fcpd" || x === "fcso" || x === "academy"; });
+  }
+  function migrateDirectory(v) {
+    if (!v || typeof v !== "object") v = {};
+    if (v.directoryStaffVersion === 1 && Array.isArray(v.directory)) return v;
+    var defs = defaultDirectory();
+    var oldExamples = {
+      "dir-ex-1": "Example — Academy Commander",
+      "dir-ex-2": "Example — Class Supervisor",
+      "dir-ex-3": "Example — Lead Instructor"
+    };
+    var list = Array.isArray(v.directory) ? JSON.parse(JSON.stringify(v.directory)).filter(function (d) { return d && d.name; }) : [];
+    list = list.filter(function (d) {
+      if (!d.example || oldExamples[d.id] !== d.name) return true;
+      var changed = (d.rank && d.rank !== "Rank / Title (edit)") || d.phone || d.email || d.office ||
+        Object.keys(d.custom || {}).some(function (k) { return !!d.custom[k]; });
+      return !!changed;
+    });
+    defs.forEach(function (def, i) {
+      var indices = [];
+      list.forEach(function (d, n) { if (directoryMatches(d, DIRECTORY_STAFF[i])) indices.push(n); });
+      if (!indices.length) { list.push(def); return; }
+      var first = list[indices[0]];
+      // Keep saved contact details and custom fields; fill only missing professional details.
+      ["rank","division","office"].forEach(function (k) { if (!first[k]) first[k] = def[k]; });
+      if (!first.phone) first.phone = def.phone;
+      for (var j = indices.length - 1; j > 0; j--) {
+        var other = list[indices[j]];
+        var conflict = false;
+        ["phone","email","office"].forEach(function (k) {
+          if (first[k] && other[k] && first[k] !== other[k]) conflict = true;
+        });
+        Object.keys(other.custom || {}).forEach(function (k) {
+          if (first.custom && first.custom[k] && other.custom[k] && first.custom[k] !== other.custom[k]) conflict = true;
+        });
+        if (conflict) {
+          // Preserve conflicting saved details in a separate custom field rather than losing information.
+          first.custom = first.custom || {};
+          ["phone","email","office"].forEach(function (k) {
+            if (other[k] && other[k] !== first[k]) first.custom["additional-" + k + "-" + j] = String(other[k]).slice(0, 200);
+          });
+        }
+        ["phone","email","office"].forEach(function (k) { if (!first[k] && other[k]) first[k] = other[k]; });
+        first.custom = Object.assign({}, other.custom || {}, first.custom || {});
+        if (conflict) {
+          ["phone","email","office"].forEach(function (k) {
+            if (other[k] && other[k] !== first[k]) first.custom["additional-" + k + "-" + j] = String(other[k]).slice(0, 200);
+          });
+        }
+        list.splice(indices[j], 1);
+      }
+    });
+    v.directory = list;
+    v.directoryStaffVersion = 1;
+    if (!Array.isArray(v.directoryFields)) v.directoryFields = [];
+    list.forEach(function (d) {
+      Object.keys(d.custom || {}).forEach(function (k) {
+        if (k.indexOf("additional-") === 0 && !v.directoryFields.some(function (f) { return f.id === k; })) {
+          var kind = k.split("-")[1];
+          v.directoryFields.push({ id: k, label: "Additional " + (kind === "office" ? "Office / Room" : kind.charAt(0).toUpperCase() + kind.slice(1)) });
+        }
+      });
+    });
+    return v;
+  }
+
   function normalizeAcademy(raw, now) {
     var d = defaultAcademy(now);
     if (!raw || typeof raw !== "object") { d.routine = defaultRoutine(); return d; }
@@ -284,7 +382,7 @@
     if (raw.checklistDone && typeof raw.checklistDone === "object") out.checklistDone = raw.checklistDone;
     if (raw.update && typeof raw.update === "object") Object.keys(d.update).forEach(function (k) { if (raw.update[k] !== undefined) out.update[k] = raw.update[k]; });
     out.simulateOverdue = !!raw.simulateOverdue;
-    if (raw.v4 && typeof raw.v4 === "object") out.v4 = JSON.parse(JSON.stringify(raw.v4));
+    if (raw.v4 && typeof raw.v4 === "object") out.v4 = migrateDirectory(JSON.parse(JSON.stringify(raw.v4)));
     out.routine = normalizeRoutine(raw.routine);
     return upgradeSampleSession(out, raw);
   }
@@ -1008,6 +1106,7 @@
       customAssessments: JSON.parse(JSON.stringify(academy.assessments || []))
     };
     if (!payload.commanderData) payload.commanderData = {};
+    payload.commanderData = migrateDirectory(payload.commanderData);
     payload.commanderData.controlTactics = ctSnapshot(payload.commanderData.controlTactics);
     payload.commanderData.sheetFiles = Array.isArray(payload.commanderData.sheetFiles) ? payload.commanderData.sheetFiles : [];
     payload.controlTacticsRules = ctCopy(payload.commanderData.controlTactics);
@@ -1064,6 +1163,11 @@
     if (bundle.commanderData && typeof bundle.commanderData === "object") {
       var previousV4 = academy.v4 || {};
       academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
+      migrateDirectory(academy.v4);
+      // Older monthly bundles predate the Athletic Trainer page.
+      if (!Object.prototype.hasOwnProperty.call(bundle.commanderData, "athleticTrainer") && previousV4.athleticTrainer) {
+        academy.v4.athleticTrainer = JSON.parse(JSON.stringify(previousV4.athleticTrainer));
+      }
       // Older monthly bundles predate field sheet attachments.
       if (!Array.isArray(bundle.commanderData.sheetFiles) && Array.isArray(previousV4.sheetFiles)) {
         academy.v4.sheetFiles = JSON.parse(JSON.stringify(previousV4.sheetFiles));
@@ -1442,6 +1546,7 @@
     iso: iso, parseISO: parseISO, addDays: addDays, diffDays: diffDays, dayName: dayName, isWeekend: isWeekend, mondayOf: mondayOf, todayISO: todayISO, fmtDate: fmtDate,
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
     CT_RULE_SECTIONS: CT_RULE_SECTIONS, ctRules: ctRules, ctCommitRules: ctCommitRules, ctFormItems: ctFormItems, ctFormLine: ctFormLine, ctSetFormItems: ctSetFormItems, ctReset: ctReset, ctValidSection: ctValidSection,
+    defaultDirectory: defaultDirectory, migrateDirectory: migrateDirectory,
     defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
     itemDate: itemDate, calendarDateLabel: calendarDateLabel, scheduleWeekRange: scheduleWeekRange, scheduleDayDate: scheduleDayDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,

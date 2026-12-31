@@ -21,7 +21,7 @@ import * as Core from "./src/academy-core.js";
 import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
   AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen, RoutinePanel, ControlTacticsScreen, TeleCourseScreen, CoveragePanel, mobileDisplaySchedule, mobileSortSchedule, mobileViewingOriginal, mobileToggleOriginalDone,
-  FieldSheetsScreen, academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
+  FieldSheetsScreen, AthleticTrainerScreen, DirectoryScreen, academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
 type Tab = "home" | "study" | "videos" | "schedule" | "exams" | "cards" | "reference" | "howto";
@@ -106,7 +106,9 @@ export default function App() {
     else if (nav.academy.screen === "practicals") screen = <PracticalsScreen {...ap} id={nav.academy.id} />;
     else if (nav.academy.screen === "assessments") screen = <AssessmentsScreen {...ap} />;
     else if (nav.academy.screen === "tele-course") screen = <TeleCourseScreen state={state} update={update} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} openSchedule={() => setNav({ tab: "schedule" })} />;
-    else if (nav.academy.screen === "sheets") screen = <FieldSheetsScreen state={state} update={update} commander={commander} onAdmin={() => setNav({ tab: "home", academy: { screen: "commander" } })} />;
+    else if (nav.academy.screen === "sheets") screen = <FieldSheetsScreen key={nav.academy.id || "epo"} initialSheet={nav.academy.id} state={state} update={update} commander={commander} onAdmin={() => setNav({ tab: "home", academy: { screen: "commander" } })} />;
+    else if (nav.academy.screen === "athletic-trainer") screen = <AthleticTrainerScreen state={state} update={update} commander={commander} openMSR={() => { setNav({ tab: "home", academy: { screen: "sheets", id: "msr" } }); scrollRef.current?.scrollTo({ y: 0, animated: false }); }} />;
+    else if (nav.academy.screen === "directory") screen = <DirectoryScreen state={state} update={update} commander={commander} openTrainer={() => setNav({ tab: "home", academy: { screen: "athletic-trainer" } })} />;
     else if (nav.academy.screen === "control-tactics") screen = <ControlTacticsScreen state={state} update={update} commander={commander} />;
     else screen = <UpdatesScreen {...ap} />;
   }
@@ -150,7 +152,9 @@ export default function App() {
           <Text style={{ color: "#e2c478", fontSize: 11, fontWeight: "700", letterSpacing: 0.6, marginRight: 4, maxWidth: 76 }}>ACADEMY PAGES</Text>
           {([
             { n: { tab: "home", academy: { screen: "tele-course" } }, label: "Tele-Course" },
+            { n: { tab: "home", academy: { screen: "athletic-trainer" } }, label: "Athletic Trainer" },
             { n: { tab: "home", academy: { screen: "sheets" } }, label: "Field Sheets" },
+            { n: { tab: "home", academy: { screen: "directory" } }, label: "Directory" },
             { n: { tab: "home", academy: { screen: "control-tactics" } }, label: "Control Tactics" },
             { n: { tab: "home", academy: { screen: "practicals" } }, label: "Practical Checklists" },
             { n: { tab: "home", academy: { screen: "assessments" } }, label: "Exam & Practical Dates" },
@@ -234,6 +238,8 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
         <Item><Link n={{ tab: "home", academy: { screen: "sheets" } }}>Field Sheets</Link>: view EPO, ECO, TDO, MSR (Medical Status Report), and other forms offline. In <B>MSR (Medical Status Report)</B>, review the filing guide, fill in the report saved on your device, and print or share it as a PDF. In Admin Mode, use <B>Upload Sheet (PDF / Image)</B> to attach actual EPO, ECO, TDO, MSR, or other sheets, and <B>+ Add Sheet Tab</B> to add tabs for other agency forms.</Item>
+        <Item><Link n={{ tab: "home", academy: { screen: "athletic-trainer" } }}>Athletic Trainer</Link>: open Academy Pages → Athletic Trainer or the Home screen card without entering Admin Mode. Find Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching routines, visual guides, injury prevention, offline handouts, and a direct link to the MSR. In Admin Mode, edit clinic details, add, edit, reorder, delete, or reset items, and upload handouts; changes are included in Monthly Offline Update Bundles.</Item>
+        <Item><Link n={{ tab: "home", academy: { screen: "directory" } }}>Directory</Link>: find academy instructors, supervisors, scheduling staff, and the Athletic Trainer. Admins can update contact details.</Item>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
         <H3>Editing Control Tactics in Admin Mode</H3>
         <Item>Admins can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Admin Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
@@ -300,6 +306,8 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
+    { n: { tab: "home", academy: { screen: "athletic-trainer" } }, title: "Athletic Trainer", desc: "Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching, and recovery guides." },
+    { n: { tab: "home", academy: { screen: "directory" } }, title: "Instructor & Staff Directory", desc: "Academy instructors, supervisors, scheduling staff, and Athletic Trainer contact information." },
     { n: { tab: "home", academy: { screen: "sheets" } }, title: "Field Sheets", desc: "EPO, ECO, TDO, MSR (Medical Status Report), and other agency forms, with files available offline." },
     { n: { tab: "home", academy: { screen: "tele-course" } }, title: "Tele-Course", desc: "Join a live tele-course or watch an assigned or uploaded class video when an instructor is unavailable." },
     { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },

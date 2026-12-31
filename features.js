@@ -6,9 +6,9 @@
   "use strict";
   var C = window.AcademyCore;
   var H = null;
-  var MORE_ROUTES = ["tele-course", "sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
+  var MORE_ROUTES = ["athletic-trainer", "tele-course", "sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
   var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "03"], ["schedule", "Schedule", "04"], ["exams", "Practice Exams", "05"]];
-  var SECONDARY = [["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
+  var SECONDARY = [["athletic-trainer", "Athletic Trainer"], ["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
 
   var DEFAULT_CATEGORIES = [
     { id: "exam", label: "Exam", color: "#b45309" },
@@ -99,11 +99,8 @@
       teamsLinks: [],
       teamsMaterials: [],
       directoryFields: [],
-      directory: [
-        { id: "dir-ex-1", name: "Example — Academy Commander", rank: "Rank / Title (edit)", division: "Academy Command", phone: "", email: "", office: "", custom: {}, example: true },
-        { id: "dir-ex-2", name: "Example — Class Supervisor", rank: "Rank / Title (edit)", division: "Recruit Class Supervision", phone: "", email: "", office: "", custom: {}, example: true },
-        { id: "dir-ex-3", name: "Example — Lead Instructor", rank: "Rank / Title (edit)", division: "Subject / Division (edit)", phone: "", email: "", office: "", custom: {}, example: true }
-      ],
+      directory: C.defaultDirectory(),
+      directoryStaffVersion: 1,
       customSheets: [],
       reminders: [],
       gymSheets: []
@@ -136,7 +133,12 @@
     if (Array.isArray(raw.teamsLinks)) out.teamsLinks = raw.teamsLinks.filter(function (x) { return x && x.url; }).map(function (x) { return { id: str(x.id) || uid("tl"), title: str(x.title, 160) || "Teams channel", category: str(x.category, 80), url: safeUrl(x.url), notes: str(x.notes, 600) }; }).filter(function (x) { return x.url; });
     if (Array.isArray(raw.teamsMaterials)) out.teamsMaterials = raw.teamsMaterials.map(normMaterial).filter(Boolean);
     if (Array.isArray(raw.directoryFields)) out.directoryFields = raw.directoryFields.filter(function (f) { return f && f.label; }).map(function (f) { return { id: str(f.id) || uid("df"), label: str(f.label, 60) }; });
-    if (Array.isArray(raw.directory)) out.directory = raw.directory.map(normDirectory).filter(Boolean);
+    var migratedDirectory = C.migrateDirectory(JSON.parse(JSON.stringify(raw)));
+    out.directory = migratedDirectory.directory.map(normDirectory).filter(Boolean);
+    out.directoryStaffVersion = 1;
+    (migratedDirectory.directoryFields || []).forEach(function (f) {
+      if (f && f.id && f.label && !out.directoryFields.some(function (x) { return x.id === f.id; })) out.directoryFields.push({ id: str(f.id), label: str(f.label, 60) });
+    });
     if (Array.isArray(raw.customSheets)) out.customSheets = raw.customSheets.filter(function (s) { return s && s.title; }).map(function (s) {
       var c = { id: str(s.id) || uid("cs"), title: str(s.title, 160), body: str(s.body, 8000), url: safeUrl(s.url) };
       if (s.tabName) c.tabName = str(s.tabName, 40);
@@ -332,7 +334,7 @@
   }
   function openMore() {
     var active = currentRoute();
-    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, MSR, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
+    var items = [["athletic-trainer", "Athletic Trainer", "Injury Care Clinic, warm-ups, stretching, and recovery"], ["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, MSR, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
     var root = document.getElementById("moreRoot");
     root.innerHTML = '<div class="more-backdrop" data-action="more-close"><div class="more-sheet" role="dialog" aria-modal="true" aria-label="More pages"><div class="section-head"><h2>More pages</h2><button type="button" class="btn secondary small" data-action="more-close">Close</button></div><div class="more-grid">' +
       items.map(function (i) { return '<a href="#/' + i[0] + '" data-action="more-link"' + (i[0] === active ? ' aria-current="page"' : "") + ">" + i[1] + "<small>" + i[2] + "</small></a>"; }).join("") + "</div></div></div>";
@@ -914,7 +916,7 @@
   }
   function cmdDirectory() {
     var fields = V().directoryFields;
-    return '<div class="section-card"><div class="section-head"><div><h2>Commander-defined custom fields</h2><p class="muted small" style="margin:4px 0 0">Add extra fields such as Radio Channel, Office Hours, Badge / Unit #, Backup Phone, or Preferred Contact. Each field appears on every directory card.</p></div></div>' +
+    return '<div class="section-card"><div class="section-head"><div><h2>Admin-defined custom fields</h2><p class="muted small" style="margin:4px 0 0">Add extra fields such as Radio Channel, Office Hours, Badge / Unit #, Backup Phone, or Preferred Contact. Each field appears on every directory card.</p></div></div>' +
       '<div class="btn-row" style="margin-bottom:10px">' + (fields.length ? fields.map(function (f) { return '<span class="chip">' + esc(f.label) + ' <button type="button" class="btn small danger" style="margin-left:6px;padding:0 6px" data-action="df-delete" data-id="' + esc(f.id) + '" aria-label="Remove field ' + esc(f.label) + '">×</button></span>'; }).join("") : '<span class="muted small">No custom fields yet.</span>') + "</div>" +
       '<form id="dfForm" class="form-grid"><label class="field">New custom field label<input type="text" name="label" maxlength="60" placeholder="e.g., Radio Channel"></label><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add custom field</button></div></form></div>' +
       '<div class="section-card"><div class="section-head"><h2>Instructors &amp; supervisors (' + V().directory.length + ')</h2><div class="btn-row"><button class="btn" data-action="dir-add">+ Add instructor / supervisor</button><a class="btn secondary" href="#/directory">Recruit view</a></div></div>' +
@@ -1012,8 +1014,9 @@
   }
   window.FieldSheets && window.FieldSheets.init({
     H: function () { return H; }, V: V, admin: commander, sheets: SHEETS, safeUrl: safeUrl,
-    render: function (id) { var y = window.scrollY; viewSheets(id); window.scrollTo(0, y); }
+    render: function (id) { var y = window.scrollY; if (id === "athletic-trainer-handouts") window.AthleticTrainer.render(); else viewSheets(id); window.scrollTo(0, y); }
   });
+  window.AthleticTrainer && window.AthleticTrainer.init({ H: function () { return H; }, V: V, admin: commander });
   function viewSheets(id) {
     var main = H.main();
     if (!id) {
@@ -1163,8 +1166,9 @@
         grid.insertAdjacentHTML("beforeend",
           '<a class="card feature" href="#/legal"><h3>Legal Courses</h3><p>Virginia legal, constitutional, statutory, and courtroom units grouped by course, with notes, flashcards, and practice.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/sheets"><h3>Field Sheets &amp; Forms</h3><p>Tow sheet, crime scene log, EPO, ECO, TDO, MSR (Medical Status Report), Merrifield Crisis Response Center, and field interview sheets.</p><span class="go">Open →</span></a>' +
+          '<a class="card feature" href="#/athletic-trainer"><h3>Athletic Trainer</h3><p>Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching routines, and recovery guides.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/pt"><h3>PT / CT &amp; Gym</h3><p>Academy gym sheets, home conditioning progressions, and your personal PT log.</p><span class="go">Open →</span></a>' +
-          '<a class="card feature" href="#/directory"><h3>Instructors &amp; Supervisors</h3><p>Directory with phone, email, office, and commander-defined contact fields.</p><span class="go">Open →</span></a>' +
+          '<a class="card feature" href="#/directory"><h3>Instructors &amp; Supervisors</h3><p>Directory with phone, email, office, and Admin-defined contact fields.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/teams"><h3>Teams Materials</h3><p>Course materials and channel links shared by commanders from Microsoft Teams.</p><span class="go">Open →</span></a>');
       }
       // color next-on-schedule card
@@ -1210,6 +1214,7 @@
       case "legal": viewLegal(); return true;
       case "pt": viewPT(); return true;
       case "directory": viewDirectory(); return true;
+      case "athletic-trainer": window.AthleticTrainer.render(); return true;
       case "teams": viewTeams(); return true;
       case "print-schedule": viewPrintSchedule(); return true;
     }
@@ -1242,6 +1247,7 @@
     if (!t) return false;
     var action = t.getAttribute("data-action");
     var id = t.getAttribute("data-id") || "";
+    if (action.indexOf("at-") === 0 && window.AthleticTrainer) return window.AthleticTrainer.action(action, id);
     if ((action === "cs-delete" || action.indexOf("fs-") === 0) && window.FieldSheets) return window.FieldSheets.action(action, id);
     if (action === "more-open") { openMore(); return true; }
     if (action === "more-close") { if (e.target === t || t.tagName === "BUTTON") closeMore(); return true; }
@@ -1331,6 +1337,7 @@
   function onSubmit(e) {
     var f = e.target;
     if (!f || !f.id) return false;
+    if (f.id === "atClinicForm" || f.id === "atItemForm") { e.preventDefault(); window.AthleticTrainer.submit(f); return true; }
     if (f.id === "csForm" || f.id === "fsUploadForm") { e.preventDefault(); window.FieldSheets.submit(f); return true; }
     var fd = new FormData(f);
     var ids = ["edForm", "catAddForm", "bdForm", "tlForm", "tlEditForm", "tmForm", "dirForm", "dfForm", "rmForm", "rmEditForm", "csForm", "gymForm", "gymEditForm", "ptLogForm"];
@@ -1636,7 +1643,7 @@
     UI.init = function (host) {
       H = host;
       origInit(host);
-      V(); P();
+      V(); P(); save();
       if (!document.getElementById("moreRoot")) { var mr = document.createElement("div"); mr.id = "moreRoot"; document.body.appendChild(mr); }
     };
     var origAfter = UI.afterRender;

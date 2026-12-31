@@ -610,3 +610,10 @@ export const MSR = {
   "sop51": "https://www.fairfaxcounty.gov/sheriff/sites/sheriff/files/assets/documents/sop%20051%20employee%20injury%20illness.pdf",
   "sop51a": "https://www.fairfaxcounty.gov/sheriff/sites/sheriff/files/assets/documents/sop%20051a%20restricted%20duty.pdf"
 };
+
+import * as AthleticTrainerContentImport from "./athletic-trainer-data.js";
+export const AthleticTrainerContent = AthleticTrainerContentImport;
+export type { ATData, ATItem } from "./athletic-trainer-data.js";
+import { defaultDirectory as getDefaultDirectory } from "./academy-core.js";
+export type DirectoryEntry = { id: string; name: string; rank: string; division: string; phone: string; email: string; office: string; custom: Record<string, string>; example: boolean };
+export const DEFAULT_DIRECTORY: DirectoryEntry[] = getDefaultDirectory();

@@ -1,0 +1,13 @@
+export type ATClinic = { name: string; title: string; location: string; mainPhone: string; hours: string; phone: string; email: string; room: string; appointments: string };
+export type ATItem = { id: string; section: string; title: string; dose: string; body: string };
+export type ATData = { version: number; clinic: ATClinic; items: ATItem[] };
+export type ATSection = { id: string; title: string; desc: string };
+export type ATDiagram = { id: string; title: string; desc: string; figures: { title: string; cue: string; pose: string; svg: string }[] };
+export function defaults(): ATData;
+export function read(v: unknown): ATData;
+export function move(d: ATData, id: string, direction: number): ATData;
+export const sections: ATSection[];
+export const credentials: string[];
+export const services: string[];
+export const diagrams: ATDiagram[];
+export const clinicFields: [keyof ATClinic, string][];

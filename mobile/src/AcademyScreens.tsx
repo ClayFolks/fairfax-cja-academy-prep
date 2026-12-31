@@ -19,7 +19,7 @@ import { Button, C, Card, Chip, PageHead, Progress, Stat, st } from "./ui";
 export type Checklist = { id: string; title: string; category: string; unitId: string; summary: string; items: string[] };
 export const practicals = (practicalsJson as unknown as { checklists: Checklist[] }).checklists;
 
-export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics" | "tele-course" | "sheets"; id?: string };
+export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics" | "tele-course" | "sheets" | "athletic-trainer" | "directory"; id?: string };
 type Update = (fn: (p: AppState) => AppState) => void;
 type Props = { state: AppState; update: Update; commander: boolean; setCommander: (v: boolean) => void; open: (n: AcademyNav) => void; exportJson: (filename: string, obj: unknown) => Promise<void>; importJson: () => Promise<unknown | null> };
 
@@ -1536,3 +1536,4 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
 }
 
 export { FieldSheetsScreen } from "./FieldSheetsScreen";
+export { AthleticTrainerScreen, DirectoryScreen } from "./AthleticTrainerScreen";
