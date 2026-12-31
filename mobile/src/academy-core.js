@@ -147,7 +147,7 @@
         attempts: { 1: blankAttempt(), 2: blankAttempt(), 3: blankAttempt() } };
     }
     return [
-      a("as-w1", "written", "Written quiz: foundations", 22, "Friday", "13:00", "14:00", "Classroom A", "", "civil-criminal"),
+      practicalOnDate(a("as-w1", "written", "Written quiz: foundations", 22, "Thursday", "16:00", "18:00", "Classroom A", "", "civil-criminal"), "2026-12-31"),
       practicalOnDate(a("as-p0", "practical", "Practical: Traffic Direction & Foot Pursuit", 22, "Wednesday", "16:00", "18:00", "Scenario village", "pc-traffic-foot", "traffic-essentials"), "2026-12-30"),
       a("as-w2", "written", "Written exam: search and seizure", 23, "Friday", "13:00", "15:00", "Classroom A", "", "search-warrants"),
       a("as-p1", "practical", "Practical: field contacts and Terry stops", 23, "Monday", "09:00", "12:00", "Scenario village", "pc-patrol", "terry-stops"),
@@ -202,6 +202,10 @@
         out.session.name = "Fairfax County Criminal Justice Academy — Session 93";
       }
     }
+    // Friday, January 1, 2027 is New Year's Day (holiday off): move the default Week 22 Friday quiz to Thursday, Dec 31, 2026.
+    if (Array.isArray(out.assessments)) out.assessments.forEach(function (x) {
+      if (x && x.id === "as-w1" && Number(x.week) === 22 && x.day === "Friday" && !x.date) { x.day = "Thursday"; x.date = "2026-12-31"; x.start = "16:00"; x.end = "18:00"; }
+    });
     if (Array.isArray(raw && raw.assessments) && !out.assessments.some(function (x) { return x.id === "as-p0"; })) {
       var seeded = raw.assessments.some(function (x) { return x && x.id === "as-w1"; });
       if (seeded) {
@@ -330,6 +334,14 @@
     var w = Math.max(1, parseInt(week, 10) || 1);
     var start = itemDate({ week: w, day: "Monday" }, session);
     var end = itemDate({ week: w, day: "Friday" }, session);
+    // A week whose items carry explicit calendar dates (for example the academy's Week 17, Dec 14-18, 2026)
+    // is dated from those dates when they fall outside the week computed from the session start.
+    var explicit = (items || []).filter(function (it) { return it && Number(it.week) === w && parseISO(it.date) && DAYS.indexOf(it.day) >= 0 && DAYS.indexOf(it.day) <= 4; });
+    if (explicit.length && !explicit.some(function (it) { var m = mondayOf(it.date); return m === start; })) {
+      var anchor = explicit[0];
+      var mon = addDays(anchor.date, -DAYS.indexOf(anchor.day));
+      start = mon; end = addDays(mon, 4);
+    }
     (items || []).forEach(function (it) {
       if (Number(it.week) !== w || DAYS.indexOf(it.day) < 0) return;
       var d = itemDate({ week: w, day: it.day }, session);
@@ -360,6 +372,11 @@
   /* A day whose items share one date shows that date; mixed overrides retain the week's calendar day. */
   function scheduleDayDate(item, items, session) {
     var base = itemDate({ week: item.week, day: item.day }, session);
+    if (!(item && parseISO(item.date)) && DAYS.indexOf(item && item.day) >= 0) {
+      var wr = scheduleWeekRange(item.week, items, session);
+      var shifted = addDays(mondayOf(wr.start), DAYS.indexOf(item.day));
+      if (shifted !== base && !(items || []).some(function (it) { return it && String(it.week) === String(item.week) && it.day === item.day && parseISO(it.date); })) base = shifted;
+    }
     var found = "";
     var list = items || [item];
     for (var n = 0; n < list.length; n++) {

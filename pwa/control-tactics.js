@@ -87,7 +87,7 @@
   }
   function commanderBar() {
     if (!commander()) return "";
-    return '<div class="card ct-commander-bar" id="ctCommanderBar"><div class="section-head"><div><h2>Commander Mode · Edit Control Tactics</h2></div>' +
+    return '<div class="card ct-commander-bar" id="ctCommanderBar"><div class="section-head"><div><h2>Admin Mode · Edit Control Tactics</h2></div>' +
       '<button type="button" class="btn small danger" data-action="ct-rules-reset">Reset to Default Rules</button></div>' +
       '<p class="muted small">Add, edit, reorder, or delete rules, officer directives, and checklists. Changes are saved on this device and included in the Monthly Offline Update Bundle.</p>' +
       '<div class="btn-row"><button type="button" class="btn small gold" data-action="ct-rule-add" data-id="directives">+ Add Officer Directive</button>' +
@@ -117,7 +117,7 @@
       if (!f) { main.innerHTML = '<div class="card empty">Form not found. <a href="#/control-tactics">Back to Control Tactics</a></div>'; return; }
       main.innerHTML = H.pageHead("Control Tactics · Instructor Form", f.title, "Print or save this form as PDF.",
         '<button class="btn gold" data-action="ct-print">Print / Save PDF</button><button class="btn secondary" data-action="ct-export" data-id="' + esc(f.id) + '">Export form (text)</button><a class="btn secondary" href="#/control-tactics">Back to Control Tactics</a>') +
-        (commander() && formBody(formId) ? '<div class="btn-row print-controls" style="margin-bottom:12px"><button class="btn small secondary" data-action="ct-form-edit" data-id="' + esc(f.id) + '">Edit form fields (Commander)</button>' + (ct().formEdits[formId] ? '<button class="btn small secondary" data-action="ct-form-reset" data-id="' + esc(f.id) + '">Restore original fields</button>' : "") + "</div>" : "") +
+        (commander() && formBody(formId) ? '<div class="btn-row print-controls" style="margin-bottom:12px"><button class="btn small secondary" data-action="ct-form-edit" data-id="' + esc(f.id) + '">Edit form fields (Admin)</button>' + (ct().formEdits[formId] ? '<button class="btn small secondary" data-action="ct-form-reset" data-id="' + esc(f.id) + '">Restore original fields</button>' : "") + "</div>" : "") +
         (commander() && formBody(formId) ? '<div class="section-card ct-form-editor"><div class="section-head"><h2>Edit Checklist Items</h2><button type="button" class="btn small" data-action="ct-rule-add" data-id="' + esc("form:" + formId) + '">+ Add Checklist Item</button></div>' +
           f.items.map(function (it, i) { return '<div class="ct-rule"><h3>' + esc(it.title) + "</h3>" + (it.citation ? '<div class="ct-citation">' + esc(it.citation) + "</div>" : "") + (it.body ? "<p>" + esc(it.body) + "</p>" : "") + itemControls(String(i), "form:" + formId, i, f.items.length, it.title) + "</div>"; }).join("") + "</div>" : "") +
         '<div class="card">' + formSheetHtml(f) + "</div>";
@@ -293,7 +293,7 @@
         '<p class="muted small">New entries here are standalone. To attach coverage to a specific class block, open Schedule and choose <b>Instructor Coverage</b> on that block. Share coverage with other devices through <a href="#/updates">Monthly Update Bundles</a>.</p></section>';
     } else {
       html += '<section class="tele-unlock"><p>Instructors &amp; Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</p>' +
-        '<button type="button" class="btn small secondary" data-action="cmd-open">Enter Commander Mode</button></section>';
+        '<button type="button" class="btn small secondary" data-action="cmd-open">Enter Admin Mode</button></section>';
     }
     if (!list.length) {
       html += '<section class="card empty tele-empty"><h2>No tele-courses or class videos yet</h2>' +

@@ -226,26 +226,27 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
         <Item><Link n={{ tab: "home", academy: { screen: "practicals" } }}>Practical Checklists</Link>: skills checklists, including Traffic Direction & Foot Pursuit.</Item>
         <Item><Link n={{ tab: "reference" }}>Reference & Handbook</Link>: quick-reference guides and the Virginia Law Enforcement & Sheriff's Office Handbook PDF.</Item>
         <Item><Link n={{ tab: "schedule" }}>Schedule</Link>: Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers).</Item>
-        <Item><B>Original Standard Routine vs. Commander Schedule:</B> when your commander turns on Offer Both to Recruits, the Schedule shows both; switch between them anytime. The Original Standard Routine is always kept unchanged.</Item>
+        <Item><B>Print Schedule Sheets</B> (web app: Schedule → Print Schedule Sheet): three printable formats — Academy Wall Board Grid (FCCJA calendar style with date range, two mini calendars, Monday–Friday hourly grid, color-coded blocks with instructors, notes rows, and holiday days such as New Year's Day — Holiday (Off)), Compact Weekly Table, and Daily Briefing Sheet. Choose one week or all weeks, Color or Ink-saver black & white, then Print / Save PDF. Blocks can list Instructor(s); block types include TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical. Includes the academy Week 17 (Dec 14 – Dec 18, 2026) traffic block.</Item>
+        <Item><B>Original Standard Routine vs. Admin Schedule:</B> when your commander turns on Offer Both to Recruits, the Schedule shows both; switch between them anytime. The Original Standard Routine is always kept unchanged.</Item>
       </Card>
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
-        <H3>Editing Control Tactics in Commander Mode</H3>
-        <Item>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Commander Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
+        <H3>Editing Control Tactics in Admin Mode</H3>
+        <Item>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Admin Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
         <Item>Changes save automatically on the device. Reset to Default Rules asks for confirmation before restoring the original rules and checklists. Export a Monthly Offline Update Bundle to share the updated rules; recruits see them after importing it. Tap <B>Exit Admin</B> at the top right to return to Recruit view.</Item>
         <H3>Instructor Coverage (Tele-Course & Class Video)</H3>
         <Text style={st.body}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Tele-Course & Class Video Coverage</Link> directly from <B>Academy Pages → Tele-Course</B> at the top of the app, or use the coverage on any class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
       </Card>
       <Card>
         <Text style={st.h2}>Tele-Course & Class Video Coverage</Text>
-        <Text style={[st.body, { marginBottom: 6 }]}>When an instructor is unavailable, tap <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Academy Pages → Tele-Course</Link> at the top of the app. Everyone can view this page without entering Commander Mode. It lists coverage for scheduled classes and standalone sessions. Coverage is also available from the class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
+        <Text style={[st.body, { marginBottom: 6 }]}>When an instructor is unavailable, tap <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Academy Pages → Tele-Course</Link> at the top of the app. Everyone can view this page without entering Admin Mode. It lists coverage for scheduled classes and standalone sessions. Coverage is also available from the class block in <Link n={{ tab: "schedule" }}>Schedule</Link>.</Text>
         <H3>Recruits</H3>
         <Step n={1}>Open <Link n={{ tab: "home", academy: { screen: "tele-course" } }}>Academy Pages → Tele-Course</Link>, or find the coverage on the class block in Schedule.</Step>
         <Step n={2}>Tap <B>Join Tele-Course</B> to open the live meeting link, or tap <B>Watch Class Video</B> to watch the assigned or uploaded video.</Step>
         <Step n={3}>Tap <B>Mark Complete</B> when finished. Tap again to mark it incomplete.</Step>
-        <H3>Instructors & Commanders</H3>
-        <Step n={1}>Open Academy Pages → Tele-Course and tap <B>Enter Commander Mode</B>.</Step>
+        <H3>Instructors & Admins</H3>
+        <Step n={1}>Open Academy Pages → Tele-Course and tap <B>Enter Admin Mode</B>.</Step>
         <Step n={2}>Tap <B>+ Add Live Tele-Course</B> and post the meeting link (Teams, Zoom, Webex, or a county link).</Step>
         <Step n={3}>Tap <B>+ Assign / Upload Class Video</B> to assign a built-in academy video, add a hosted video link, or upload a video file (.mp4, .webm, or .mov).</Step>
         <Step n={4}>To attach coverage to a specific class block, open <Link n={{ tab: "schedule" }}>Schedule</Link>, choose <B>Instructor Coverage</B> on that block, select Live Tele-Course or Class Video, and save. The class is marked <B>Instructor Unavailable</B>.</Step>
@@ -253,12 +254,12 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
         <Text style={st.body}>Send coverage to other devices with a <Link n={{ tab: "home", academy: { screen: "updates" } }}>Monthly Update Bundle</Link>. Uploaded video files are stored on the device where they were uploaded for offline playback.</Text>
       </Card>
       <Card>
-        <Text style={st.h2}>For Commanders</Text>
+        <Text style={st.h2}>For Admins</Text>
         <Step n={1}>Tap <B>Admin</B> at the top right. The first time, set your own Commander PIN on this device; afterwards enter that PIN.</Step>
         <Step n={2}>Tap the one-tap <B>Exit Admin</B> button at the top right to return to Recruit view.</Step>
-        <Step n={3}>Use the <Link n={{ tab: "home", academy: { screen: "commander" } }}>Commander Console</Link> to schedule written exams and practicals and record 1st, 2nd, and 3rd attempt retakes.</Step>
-        <Step n={4}>Reorder classes, practicals, and exams in the Commander Custom Schedule with Move Up / Move Down, or edit, add, duplicate, and delete entries.</Step>
-        <Step n={5}>Offer Both to Recruits lets recruits switch between the Commander Schedule and the Original Routine. Reset Custom to Original restores the standard order and keeps a backup of the custom order.</Step>
+        <Step n={3}>Use the <Link n={{ tab: "home", academy: { screen: "commander" } }}>Admin Console</Link> to schedule written exams and practicals and record 1st, 2nd, and 3rd attempt retakes.</Step>
+        <Step n={4}>Reorder classes, practicals, and exams in the Admin Custom Schedule with Move Up / Move Down, or edit, add, duplicate, and delete entries.</Step>
+        <Step n={5}>Offer Both to Recruits lets recruits switch between the Admin Schedule and the Original Routine. Reset Custom to Original restores the standard order and keeps a backup of the custom order.</Step>
         <Step n={6}>Lock or unlock modules for recruits. Everything is unlocked by default.</Step>
         <Step n={7}>Session timelapse and holidays: Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Auto-Reflow Around Holidays keeps the custom order; Undo reverses it.</Step>
         <Step n={8}>Export the mandatory 30-day offline update bundle from <Link n={{ tab: "home", academy: { screen: "updates" } }}>Monthly Offline Update</Link>; recruits import it, and bundles are checked with a SHA-256 checksum.</Step>
@@ -298,7 +299,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
     { n: { tab: "home", academy: { screen: "tele-course" } }, title: "Tele-Course", desc: "Join a live tele-course or watch an assigned or uploaded class video when an instructor is unavailable." },
     { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },
-    { n: { tab: "home", academy: { screen: "commander" } }, title: "Commander Console", desc: "Instructor / Commander Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },
+    { n: { tab: "home", academy: { screen: "commander" } }, title: "Admin Console", desc: "Instructor / Admin Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },
   ];
   return (
     <View>
@@ -499,7 +500,7 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
           <Button small title="Export schedule (JSON)" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule.json", sched)} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Import schedule (JSON)" kind="secondary" onPress={doImport} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Download blank template" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule-template.json", scheduleTemplate)} style={{ marginRight: 8, marginBottom: 8 }} />
-          <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Commander Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.resetCustomToOriginal(sc, a, scheduleTemplate); n.academy = a; n.schedule = sc; return n; }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
+          <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Admin Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.resetCustomToOriginal(sc, a, scheduleTemplate); n.academy = a; n.schedule = sc; return n; }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Clear all items" kind="danger" onPress={() => Alert.alert("Clear schedule", "Remove all schedule items?", [{ text: "Cancel", style: "cancel" }, { text: "Clear", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: [] })) }])} style={{ marginBottom: 8 }} />
         </View>
         {sched.note ? <Text style={[st.muted, { fontSize: 13, marginTop: 4 }]}>{sched.note}</Text> : null}
@@ -520,18 +521,46 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
       <View style={{ height: 14 }} />
       {!sched.items.length ? <Card><Text style={st.muted}>The schedule is empty. Use Add item or Import schedule (JSON), or restore the sample template.</Text></Card> : null}
       {sched.items.length && !filtered.length ? <Card><Text style={st.muted}>No schedule items match these filters.</Text></Card> : null}
-      {filtered.map((i) => {
+      {filtered.map((i, idx) => {
         const showWeek = i.week !== lastWeek;
         if (showWeek) { lastWeek = i.week; lastDay = ""; }
         const showDay = i.day !== lastDay;
+        const prevDay = lastDay;
         lastDay = i.day;
         const wk = sched.items.filter((x) => x.week === i.week);
         const u = i.unitId ? unitById(i.unitId) : undefined;
         const dayKey = JSON.stringify([i.week, i.day]);
         if (!dayDates.has(dayKey)) dayDates.set(dayKey, Core.scheduleDayDate(i, sched.items, session));
         const dayDate = dayDates.get(dayKey)!;
+        const holRows = (week: number, from: number, to: number) => {
+          const out: { day: string; date: string; name: string }[] = [];
+          const mon = Core.mondayOf(Core.scheduleWeekRange(week, sched.items, session).start);
+          for (let d = Math.max(0, from); d < Math.min(5, to); d++) {
+            const date = Core.addDays(mon, d);
+            const hol = Core.closureOn(date, academyOf(state));
+            if (hol && !sched.items.some((x) => Number(x.week) === Number(week) && x.day === DAYS[d])) out.push({ day: DAYS[d], date, name: hol.name });
+          }
+          return out;
+        };
+        const dayIdx = DAYS.indexOf(i.day);
+        const before = holRows(i.week, showWeek ? 0 : DAYS.indexOf(prevDay) + 1, dayIdx);
+        const next = filtered[idx + 1];
+        const after = !next || next.week !== i.week ? holRows(i.week, dayIdx + 1, 5) : [];
+        const holView = (h: { day: string; date: string; name: string }) => (
+          <View key={"hol-" + h.date}>
+            <View style={a.dayHead}><Text style={[a.dayHeadText, { color: "#9a3412" }]}>{h.day.toUpperCase()} · <Text style={{ letterSpacing: 0 }}>{Core.calendarDateLabel(h.date, true)}</Text></Text></View>
+            <View style={[a.schedItem, { borderLeftColor: "#b45309", backgroundColor: "#fff7ed" }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={a.schedTime}>All day</Text>
+                <Text style={[a.schedTitle, { color: "#9a3412" }]}>{h.name} — Holiday (Off)</Text>
+                <Text style={[st.muted, { fontSize: 13 }]}>No classes, practicals, or PT scheduled.</Text>
+              </View>
+            </View>
+          </View>
+        );
         return (
           <View key={i.id}>
+            {before.map(holView)}
             {showWeek ? (
               <View style={a.weekHead}><Text style={a.weekHeadText}>Week {i.week} · <Text style={{ fontWeight: "500" }}>{weekRanges.get(i.week)!.full}</Text></Text><Text style={a.weekHeadSub}>{wk.filter((x) => x.done).length} of {wk.length} completed</Text></View>
             ) : null}
@@ -545,6 +574,7 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
                 <Text style={[a.schedTitle, i.done && a.schedDone]}>{i.title}</Text>
                 <View style={st.row}>
                   <Chip label={typeInfo(i.type).label} />
+                  {i.instructor ? <Text style={[st.muted, { fontSize: 13, marginRight: 6, fontWeight: "600" }]}>Instructor: {i.instructor}</Text> : null}
                   {i.location ? <Text style={[st.muted, { fontSize: 13, marginRight: 6 }]}>{i.location}</Text> : null}
                   {i.notes ? <Text style={[st.muted, { fontSize: 13 }]}>{i.notes}</Text> : null}
                 </View>
@@ -559,6 +589,7 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
                 </View> : null}
               </View>
             </View>
+            {after.map(holView)}
           </View>
         );
       })}
@@ -622,6 +653,8 @@ function ScheduleForm({ visible, item, onClose, onSave }: { visible: boolean; it
           </View>
           <Text style={st.label}>Location (optional)</Text>
           <TextInput style={st.input} value={f.location} onChangeText={(v) => set("location", v)} />
+          <Text style={st.label}>Instructor(s) (optional)</Text>
+          <TextInput style={st.input} value={f.instructor || ""} onChangeText={(v) => set("instructor", v)} placeholder="e.g., MPO Kushner, Squad Leaders" placeholderTextColor="#8a96aa" />
           <Text style={st.label}>Linked study unit</Text>
           <ChoiceRow value={f.unitId} onChange={(v) => set("unitId", v)} options={[["", "None"], ...units.map((u) => [u.id, "Unit " + u.number + " · " + u.title] as [string, string])]} />
           <Text style={st.label}>Notes (optional)</Text>

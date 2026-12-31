@@ -18,10 +18,10 @@
     var main = document.getElementById("main");
     main.innerHTML =
       '<div class="page-head"><div><div class="eyebrow">How to Use · 4th Edition · Session 93</div><h1>How to Use Academy Prep</h1>' +
-      '<p>A quick guide for recruits, instructors, and commanders. Everything here is free, works offline after the first visit, and keeps your progress on this device.</p></div>' +
+      '<p>A quick guide for recruits, instructors, and admins. Everything here is free, works offline after the first visit, and keeps your progress on this device.</p></div>' +
       '<div class="page-actions"><a class="btn secondary" href="#/home">Back to Home</a></div></div>' +
       '<nav class="howto-jump" aria-label="How to Use sections">' +
-        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-tele">Tele-Course &amp; Class Video</a><a href="#howto-commanders">For Commanders</a><a href="#howto-it">IT &amp; Source Code</a>' +
+        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-tele">Tele-Course &amp; Class Video</a><a href="#howto-commanders">For Admins</a><a href="#howto-it">IT &amp; Source Code</a>' +
       '</nav>' +
 
       section("howto-start", "Quick Start", "Install on your phone &amp; use offline",
@@ -54,7 +54,8 @@
           '<b><a href="#/practicals">Practical Checklists</a>:</b> step-by-step skills checklists, including Traffic Direction &amp; Foot Pursuit.',
           '<b><a href="#/reference">Reference &amp; Handbook</a>:</b> quick-reference guides and the full Virginia Law Enforcement &amp; Sheriff\'s Office Handbook PDF.',
           '<b><a href=\"#/schedule\">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks.',
-          '<b>Original Standard Routine vs. Commander Schedule:</b> when your commander turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Commander Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
+        '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b> (FCCJA calendar style with the date range, two mini monthly calendars, a Monday–Friday hourly grid, color-coded exam, TO Counseling, demo/practical, class, lunch, and PT/CT blocks with instructor names, notes rows, and holiday days such as <b>New Year\'s Day — Holiday (Off)</b>), <b>Compact Weekly Table</b> (agenda by week and day with times, categories, instructors, focus, and checkboxes), or <b>Daily Briefing Sheet</b> (one page per day with instructors, tele-course / coverage status, linked study units, and notes space). Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>. Schedule blocks can list their <b>Instructor(s)</b>, and block types include TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical. The schedule includes the academy <b>Week 17 (Dec 14 – Dec 18, 2026)</b> traffic block.',
+          '<b>Original Standard Routine vs. Admin Schedule:</b> when your commander turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
         ])) +
 
       section("howto-ct", "For Control Tactics &amp; Instructors", "Control Tactics tab &amp; Instructor Coverage",
@@ -66,22 +67,22 @@
           "Printable instructor forms, including the Practical Competency &amp; 1st/2nd/3rd Attempt Remediation Sheet. Open a form and use <b>Print / Save PDF</b>.",
           'The <b>Control Tactics Handbook PDF</b>: <a href="handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf" target="_blank" rel="noopener">open or download the handbook</a>.'
         ]) +
-        '<h3>Editing Control Tactics in Commander Mode</h3>' +
-        '<p>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in <b>Commander Mode</b>. Tap <b>Admin</b> at the top right, open <a href="#/control-tactics">Control Tactics</a>, and use <b>Edit</b>, <b>Move Up</b>, <b>Move Down</b>, or <b>Delete</b> on an item. Use <b>+ Add Rule / Directive</b> to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. The same controls are available for practical evaluation checklists and individual instructor form items.</p>' +
+        '<h3>Editing Control Tactics in Admin Mode</h3>' +
+        '<p>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in <b>Admin Mode</b>. Tap <b>Admin</b> at the top right, open <a href="#/control-tactics">Control Tactics</a>, and use <b>Edit</b>, <b>Move Up</b>, <b>Move Down</b>, or <b>Delete</b> on an item. Use <b>+ Add Rule / Directive</b> to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. The same controls are available for practical evaluation checklists and individual instructor form items.</p>' +
         '<p>Changes save automatically on the device. <b>Reset to Default Rules</b> at the top of Control Tactics asks for confirmation before restoring the original rules and checklists. To share changes with every recruit, export a <b>Monthly Offline Update Bundle</b> from the monthly updates area; recruits see the updated rules after importing it. Tap <b>Exit Admin</b> at the top right to return to Recruit view.</p>' +
         '<h3>Instructor Coverage (Tele-Course &amp; Class Video)</h3>' +
         '<p>Open <a href="#/tele-course">Tele-Course &amp; Class Video Coverage</a> directly from <b>Academy Pages → Tele-Course</b> at the top of the app. Coverage attached to a class also appears on that class block in <a href="#/schedule">Schedule</a>.</p>') +
 
       section("howto-tele", "For Everyone", "Tele-Course &amp; Class Video Coverage",
-        '<p>When an instructor is unavailable, open <b>Academy Pages → <a href="#/tele-course">Tele-Course</a></b> at the top of the app on your phone or computer. Everyone can view this page without entering Commander Mode. It lists both coverage attached to scheduled classes and standalone sessions. You can also open coverage from the class block itself in <a href="#/schedule">Schedule</a>.</p>' +
+        '<p>When an instructor is unavailable, open <b>Academy Pages → <a href="#/tele-course">Tele-Course</a></b> at the top of the app on your phone or computer. Everyone can view this page without entering Admin Mode. It lists both coverage attached to scheduled classes and standalone sessions. You can also open coverage from the class block itself in <a href="#/schedule">Schedule</a>.</p>' +
         '<h3>Recruits</h3>' + steps([
           'Open <a href="#/tele-course">Academy Pages → Tele-Course</a>, or find the coverage on the class block in <a href="#/schedule">Schedule</a>.',
           'For a live session, tap <b>Join Tele-Course</b> to open the meeting link.',
           'For a class video, tap <b>Watch Class Video</b> to watch the assigned or uploaded video.',
           'When finished, tap <b>Mark Complete</b>. Tap the same button again if you need to mark it incomplete.'
         ]) +
-        '<h3>Instructors &amp; Commanders</h3>' + steps([
-          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a> and tap <b>Enter Commander Mode</b>.',
+        '<h3>Instructors &amp; Admins</h3>' + steps([
+          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a> and tap <b>Enter Admin Mode</b>.',
           'Tap <b>+ Add Live Tele-Course</b> to post a meeting link (Teams, Zoom, Webex, or a county link).',
           'Tap <b>+ Assign / Upload Class Video</b> to assign a built-in academy video, add a hosted video link, or choose <b>Upload video file</b> and upload an .mp4, .webm, or .mov file.',
           'To attach coverage to a specific class block, open <a href="#/schedule">Schedule</a>, choose <b>Instructor Coverage</b> on that block, select Live Tele-Course or Class Video, and save. The class is marked <b>Instructor Unavailable</b>.',
@@ -89,14 +90,14 @@
         ]) +
         '<p>Coverage also appears on Home and Schedule, and assigned class videos appear in Videos. Send coverage to other devices with a <a href="#/updates">Monthly Update Bundle</a>. Uploaded video files are stored on the device where they were uploaded for offline playback.</p>') +
 
-      section("howto-commanders", "For Commanders", "Commander Mode",
+      section("howto-commanders", "For Admins", "Admin Mode",
         steps([
           "Tap <b>Admin</b> at the top right. The first time, set your own Commander PIN on this device; afterwards enter that PIN.",
-          "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or use Exit inside the Commander Console) to return to Recruit view.",
-          'Open the <a href="#/commander">Commander Console</a> to schedule written exams and practicals, set pass thresholds, and record 1st, 2nd, and 3rd attempt retakes.',
+          "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or use Exit inside the Admin Console) to return to Recruit view.",
+          'Open the <a href="#/commander">Admin Console</a> to schedule written exams and practicals, set pass thresholds, and record 1st, 2nd, and 3rd attempt retakes.',
           "<b>Control Tactics:</b> add, edit, reorder, delete, or reset rules, officer directives, and checklists. All changes are included in the Monthly Offline Update Bundle.",
-          "<b>Curriculum &amp; Schedule Order:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>, or edit, add, duplicate, and delete entries in the Commander Custom Schedule.",
-          "<b>Offer Both to Recruits</b> lets recruits switch between the Commander Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
+          "<b>Curriculum &amp; Schedule Order:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>, or edit, add, duplicate, and delete entries in the Admin Custom Schedule.",
+          "<b>Offer Both to Recruits</b> lets recruits switch between the Admin Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
           "<b>Locks:</b> lock or unlock modules for recruits. Everything is unlocked by default.",
           "<b>Session timelapse &amp; holidays:</b> Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Use <b>Auto-Reflow Around Holidays — Preserving Custom Order</b> to move items off holidays, and <b>Undo Holiday Auto-Reflow</b> to reverse it.",
           '<b>Monthly offline updates:</b> export the 30-day update bundle from the <a href="#/updates">Monthly Update</a> center and have recruits import it; bundles are checked with a SHA-256 checksum.'
@@ -146,7 +147,7 @@
     }
     var more = document.querySelector(".more-grid");
     if (more && !more.querySelector('a[href="#/how-to"]')) {
-      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Guide for recruits, instructors, and commanders</small></a>");
+      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Guide for recruits, instructors, and admins</small></a>");
     }
   }
 

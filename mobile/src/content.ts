@@ -13,10 +13,10 @@ export type Unit = { id: string; number: number; title: string; summary: string;
 export type LibraryGroup = { id: string; title: string; entries: { title: string; detail: string; href: string }[] };
 export type RefSection = { id: string; part: string; title: string; intro?: string; rows: string[][] };
 
-export type ItemType = "class" | "pt" | "practical" | "exam" | "reading" | "other";
+export type ItemType = "class" | "pt" | "practical" | "exam" | "reading" | "demo" | "counseling" | "lunch" | "ptct" | "conditioning" | "other";
 export type ScheduleItem = {
   id: string; week: number; day: string; date: string; start: string; end: string;
-  type: ItemType; title: string; unitId: string; location: string; notes: string; done: boolean;
+  type: ItemType; title: string; unitId: string; location: string; notes: string; done: boolean; instructor?: string; category?: string;
 };
 export type Schedule = { format: string; version: number; sessionName: string; note: string; items: ScheduleItem[] };
 
@@ -32,6 +32,11 @@ export const TYPES: { key: ItemType; label: string; color: string }[] = [
   { key: "practical", label: "Practical", color: "#7c3aed" },
   { key: "exam", label: "Written exam", color: "#b45309" },
   { key: "reading", label: "Reading assignment", color: "#475569" },
+  { key: "demo", label: "Demo / Practical", color: "#2e7d32" },
+  { key: "counseling", label: "TO Counseling", color: "#b45309" },
+  { key: "lunch", label: "Lunch", color: "#64748b" },
+  { key: "ptct", label: "PT/CT", color: "#0f766e" },
+  { key: "conditioning", label: "PT Conditioning", color: "#0f766e" },
   { key: "other", label: "Other", color: "#94a3b8" },
 ];
 export const GROUPS: { id: string; title: string; units: string[] }[] = [
@@ -48,7 +53,7 @@ export const GROUPS: { id: string; title: string; units: string[] }[] = [
 export const NOTICE = "Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion";
 
 export const unitById = (id: string): Unit | undefined => units.find((u) => u.id === id);
-export const typeInfo = (t: string) => TYPES.find((x) => x.key === t) ?? TYPES[5];
+export const typeInfo = (t: string) => TYPES.find((x) => x.key === t) ?? TYPES[TYPES.length - 1];
 export const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 export const uid = (p: string) => p + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
 
@@ -75,6 +80,8 @@ export function normalizeItem(raw: unknown): ScheduleItem | null {
     location: typeof r.location === "string" ? r.location : "",
     notes: typeof r.notes === "string" ? r.notes : "",
     done: !!r.done,
+    instructor: typeof r.instructor === "string" ? r.instructor : "",
+    category: typeof r.category === "string" ? r.category : "",
   };
 }
 

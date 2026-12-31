@@ -50,5 +50,23 @@ export const currentSchedule = (s: AppState): Schedule => {
     items.forEach((i, n) => { if (i && Number(i.week) === 1 && i.day === "Wednesday") at = n; });
     items.splice(at + 1, 0, JSON.parse(JSON.stringify(add)));
   }
+  if (Array.isArray(items) && items.some((i) => i && i.id === "tpl-001")) {
+    const list = items as unknown as { id?: string; week?: number; day?: string; date?: string; start?: string; end?: string; notes?: string }[];
+    const tpl = tplItems as unknown as { id: string; day: string; date: string; start: string; end: string; notes: string }[];
+    // Add the academy Week 17 (Dec 14-18, 2026) wall-board schedule to saved sample schedules.
+    if (!list.some((i) => i && String(i.id || "").startsWith("tpl-w17-"))) {
+      const w17 = tpl.filter((i) => String(i.id).startsWith("tpl-w17-"));
+      const at = list.findIndex((i) => i && Number(i.week) >= 22);
+      list.splice(at < 0 ? list.length : at, 0, ...JSON.parse(JSON.stringify(w17)));
+    }
+    // Friday, January 1, 2027 is New Year's Day (holiday off): move default Week 22 Friday blocks to Thursday, Dec 31, 2026.
+    list.forEach((i) => {
+      if (!i || (i.id !== "tpl-013" && i.id !== "tpl-014") || Number(i.week) !== 22 || i.day !== "Friday") return;
+      const t = tpl.find((x) => x.id === i.id);
+      if (!t) return;
+      i.day = t.day; i.date = t.date; i.start = t.start; i.end = t.end;
+      if (String(i.notes || "").indexOf("New Year's Day") < 0) i.notes = t.notes;
+    });
+  }
   return sched;
 };

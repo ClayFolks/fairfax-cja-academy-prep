@@ -16,6 +16,10 @@
     { id: "legal", label: "Legal", color: "#1d4e89" },
     { id: "firearms", label: "Firearms / Tactics", color: "#991b1b" },
     { id: "pt", label: "PT / CT", color: "#0f766e" },
+    { id: "demo", label: "Demo / Practical", color: "#2e7d32" },
+    { id: "counseling", label: "TO Counseling", color: "#b45309" },
+    { id: "lunch", label: "Lunch", color: "#64748b" },
+    { id: "conditioning", label: "PT Conditioning", color: "#0f766e" },
     { id: "patrol", label: "Patrol / Traffic", color: "#1e40af" },
     { id: "class", label: "Class", color: "#334155" },
     { id: "reading", label: "Reading", color: "#475569" },
@@ -24,7 +28,7 @@
     { id: "other", label: "Other", color: "#64748b" }
   ];
   var PRESETS = ["#0f172a", "#1d4e89", "#1e40af", "#0f766e", "#166534", "#a16207", "#b45309", "#991b1b", "#be185d", "#7c3aed", "#475569", "#7a5b12"];
-  var TYPE_TO_CAT = { exam: "exam", practical: "practical", pt: "pt", class: "class", reading: "reading", other: "other" };
+  var TYPE_TO_CAT = { exam: "exam", practical: "practical", pt: "pt", class: "class", reading: "reading", other: "other", demo: "demo", counseling: "counseling", lunch: "lunch", ptct: "pt", conditioning: "conditioning" };
 
   var REMINDER_CATEGORIES = [
     ["officer-safety", "Officer Safety", "#991b1b"],
@@ -207,7 +211,7 @@
     var srcItems = useOriginal && H.displaySchedule ? H.displaySchedule().items : H.schedule().items;
     var srcAssess = useOriginal ? C.originalAssessments() : A().assessments;
     srcItems.forEach(function (i) {
-      rows.push({ src: "item", id: i.id, title: i.title, week: i.week, day: i.day, date: C.itemDate(i, A().session), explicitDate: i.date, start: i.start, end: i.end, location: i.location, notes: i.notes, cat: itemCat(i), done: !!i.done, ref: i });
+      rows.push({ src: "item", id: i.id, title: i.title, week: i.week, day: i.day, date: C.itemDate(i, A().session), explicitDate: i.date, start: i.start, end: i.end, location: i.location, notes: i.notes, instructor: i.instructor || "", cat: itemCat(i), done: !!i.done, ref: i });
     });
     var itemKeys = {};
     rows.forEach(function (r) { itemKeys[normTitle(r.title) + "|" + r.date] = true; });
@@ -215,7 +219,7 @@
       if (!a.published && !commander()) return;
       var ad = a.date && C.parseISO(a.date) ? a.date : C.itemDate(a, A().session);
       if (dedupe && itemKeys[normTitle(a.title) + "|" + ad]) return;
-      rows.push({ src: "assessment", id: a.id, title: a.title, week: a.week, day: a.day, date: a.date && C.parseISO(a.date) ? a.date : C.itemDate(a, A().session), explicitDate: a.date, start: a.start, end: a.end, location: a.location, notes: a.notes || "", cat: assessCat(a), done: assessDone(a), kind: a.kind, ref: a, draft: !a.published });
+      rows.push({ src: "assessment", id: a.id, title: a.title, week: a.week, day: a.day, date: a.date && C.parseISO(a.date) ? a.date : C.itemDate(a, A().session), explicitDate: a.date, start: a.start, end: a.end, location: a.location, notes: a.notes || "", instructor: a.instructor || "", cat: assessCat(a), done: assessDone(a), kind: a.kind, ref: a, draft: !a.published });
     });
     rows.sort(function (x, y) {
       if (x.date && y.date && x.date !== y.date) return x.date < y.date ? -1 : 1;
@@ -249,7 +253,7 @@
     var html = '<div class="card bday-card"><div class="section-head"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Recruit birthdays</div><h2 style="margin-top:2px">Birthday reminders</h2></div>' +
       (commander() ? '<a class="btn small secondary" href="#/commander/birthdays">Manage roster</a>' : "") + "</div>";
     if (!total) {
-      html += '<div class="muted-box">No recruit birthdays entered yet. ' + (commander() ? 'Add recruits or bulk-import the roster from a spreadsheet in <a href="#/commander/birthdays">Commander Mode → Birthdays</a>.' : "The Academy Commander adds or imports the recruit roster; upcoming birthdays will appear here.") + "</div>";
+      html += '<div class="muted-box">No recruit birthdays entered yet. ' + (commander() ? 'Add recruits or bulk-import the roster from a spreadsheet in <a href="#/commander/birthdays">Admin Mode → Birthdays</a>.' : "The Academy Commander adds or imports the recruit roster; upcoming birthdays will appear here.") + "</div>";
     } else {
       var show = bk.today.concat(bk.upcoming);
       if (!show.length) html += '<p class="muted" style="margin:0">No birthdays today or in the next 14 days. ' + total + " recruit" + (total === 1 ? "" : "s") + " on the roster.</p>";
@@ -323,7 +327,7 @@
   }
   function openMore() {
     var active = currentRoute();
-    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Commander Console", commander() ? "Commander Mode is on" : "Commander PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
+    var items = [["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
     var root = document.getElementById("moreRoot");
     root.innerHTML = '<div class="more-backdrop" data-action="more-close"><div class="more-sheet" role="dialog" aria-modal="true" aria-label="More pages"><div class="section-head"><h2>More pages</h2><button type="button" class="btn secondary small" data-action="more-close">Close</button></div><div class="more-grid">' +
       items.map(function (i) { return '<a href="#/' + i[0] + '" data-action="more-link"' + (i[0] === active ? ' aria-current="page"' : "") + ">" + i[1] + "<small>" + i[2] + "</small></a>"; }).join("") + "</div></div></div>";
@@ -332,7 +336,7 @@
 
   /* ---------------- Commander gate ---------------- */
   function commanderGate(title) {
-    return H.pageHead("Instructor / Commander", title, "Commander Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Commander Mode requires the Commander PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Commander PIN</button></div></div>';
+    return H.pageHead("Instructor / Admin", title, "Admin Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
   }
 
   /* ---------------- Commander: schedule editor ---------------- */
@@ -414,7 +418,7 @@
     H.openModal("<h2>" + heading + '</h2><form id="edForm" data-src="' + (isA ? "assessment" : "item") + '" data-id="' + (obj ? esc(obj.id) : "") + '"><div class="form-grid">' +
       '<label class="field full">Title<input type="text" name="title" required maxlength="160" value="' + esc(x.title) + '"></label>' +
       (isA ? '<label class="field">Kind<select name="kind"><option value="written"' + (x.kind !== "practical" ? " selected" : "") + '>Written exam</option><option value="practical"' + (x.kind === "practical" ? " selected" : "") + ">Practical</option></select></label>"
-        : '<label class="field">Type<select name="type">' + [["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["other", "Other"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === x.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>") +
+        : '<label class="field">Type<select name="type">' + [["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["demo", "Demo / Practical"], ["counseling", "TO Counseling"], ["lunch", "Lunch"], ["ptct", "PT/CT"], ["conditioning", "PT Conditioning"], ["other", "Other"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === x.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>") +
       '<label class="field">Category (color)<select name="category">' + catOptions(cat) + "</select></label>" +
       '<label class="field">Status<select name="done"><option value="upcoming"' + (!done ? " selected" : "") + '>Upcoming (yet to be done)</option><option value="done"' + (done ? " selected" : "") + ">Done (completed)</option></select></label>" +
       '<label class="field">Date<input type="date" name="date" value="' + esc(x.date || "") + '"></label>' +
@@ -423,6 +427,7 @@
       '<label class="field">Start<input type="time" name="start" value="' + esc(x.start || "") + '"></label>' +
       '<label class="field">End<input type="time" name="end" value="' + esc(x.end || "") + '"></label>' +
       '<label class="field">Location<input type="text" name="location" maxlength="120" value="' + esc(x.location || "") + '"></label>' +
+      '<label class="field">Instructor(s)<input type="text" name="instructor" maxlength="120" placeholder="e.g., MPO Kushner, Squad Leaders" value="' + esc(x.instructor || "") + '"></label>' +
       (isA ? '<label class="field">Pass threshold (%)<input type="number" name="passThreshold" min="1" max="100" value="' + esc(x.passThreshold || A().retakeRules[x.kind === "practical" ? "practical" : "written"].passThreshold) + '"></label><label class="field"><span><input type="checkbox" name="published"' + (x.published !== false ? " checked" : "") + "> Publish to recruits</span></label>" : "") +
       '<label class="field full">Notes<textarea name="notes" maxlength="600">' + esc(x.notes || "") + "</textarea></label>" +
       '</div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>');
@@ -441,21 +446,217 @@
       '<form id="catAddForm" class="form-grid" style="margin-top:16px"><label class="field">New custom category<input type="text" name="label" maxlength="40" placeholder="e.g., EVOC, Inspections, Graduation"></label><label class="field">Color<input type="color" name="color" value="#1d4e89"></label><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add category</button></div></form></div>';
   }
 
-  /* ---------------- Printable schedule sheet ---------------- */
-  var printFilter = { status: "all", week: "all" };
+  /* ---------------- Printable schedule sheets (3 formats) ---------------- */
+  var printFilter = { status: "all", week: "all", format: "wall", ink: "color" };
+  var PRINT_FORMATS = [
+    ["wall", "Academy Wall Board Grid", "Outlook / FCCJA calendar style: date range, two mini calendars, Monday–Friday hourly grid, color-coded blocks with instructors, and notes rows."],
+    ["compact", "Compact Weekly Table", "Structured agenda grouped by week and day with times, categories, instructors, focus areas, and completion checkboxes."],
+    ["daily", "Daily Briefing Sheet", "One expanded sheet per day with instructors, tele-course / coverage status, linked study units, and notes space."]
+  ];
+  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function longDate(isoDate) { var d = C.parseISO(isoDate); return d ? MONTH_FULL[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear() : isoDate; }
+  function printStamp() {
+    var n = new Date();
+    var h = n.getHours(), mi = n.getMinutes();
+    return (n.getMonth() + 1) + "/" + n.getDate() + "/" + n.getFullYear() + " " + (h % 12 || 12) + ":" + (mi < 10 ? "0" : "") + mi + " " + (h < 12 ? "AM" : "PM");
+  }
+  function toMin(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+  function hourLabel(h) { var x = h % 24; if (x === 0) return "12 AM"; if (x === 12) return "12 PM"; if (x === 7) return "7 AM"; return String(x > 12 ? x - 12 : x); }
+  function fmt12(t) { var m = toMin(t); if (m == null) return t || ""; var h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + ":" + (mm < 10 ? "0" : "") + mm + (h >= 12 ? " PM" : " AM"); }
+  function typeName(r) {
+    var t = r.ref && r.ref.type;
+    var map = { exam: "Exam", practical: "Practical", pt: "PT / CT", class: "Class", reading: "Reading", demo: "Demo / Practical", counseling: "TO Counseling", lunch: "Lunch", ptct: "PT/CT", conditioning: "PT Conditioning", other: "Other" };
+    if (r.src === "assessment") return r.kind === "practical" ? "Practical" : "Written exam";
+    return map[t] || catLabelSafe(r.cat);
+  }
+  function catLabelSafe(id) { var c = catById(id); return c ? c.label : "Other"; }
+  function unitOf(r) { var id = r.ref && r.ref.unitId; if (!id || !H.data || !H.data().units) return null; return H.data().units.filter(function (u) { return u.id === id; })[0] || null; }
+  function coverageOf(r) {
+    var list = (V().coverage || []);
+    return list.filter(function (c) { return c && (c.itemId === r.id || (c.date && c.date === r.date && c.title && c.title === r.title)); })[0] || null;
+  }
+  function coverageText(c) {
+    if (!c) return "In-person (no tele-course / class video posted)";
+    var kind = c.mode === "video" || c.kind === "video" || c.type === "video" ? "Class Video" : "Live Tele-Course";
+    return "Instructor Unavailable · " + kind + (c.title ? ": " + c.title : "");
+  }
+  function weekDays(week, rows) {
+    var range = C.scheduleWeekRange(week, H.schedule().items, A().session);
+    var mon = C.mondayOf(range.start);
+    var out = [];
+    for (var d = 0; d < 5; d++) {
+      var date = C.addDays(mon, d);
+      var dayRows = rows.filter(function (r) { return Number(r.week) === Number(week) && r.day === C.DAYS[d]; }).sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+      if (!dayRows.length) {
+        var any = rows.filter(function (r) { return Number(r.week) === Number(week) && r.day === C.DAYS[d]; })[0];
+        if (any) date = any.date;
+      } else {
+        var dd = C.scheduleDayDate({ week: week, day: C.DAYS[d], date: dayRows[0].explicitDate || "" }, H.schedule().items, A().session);
+        if (dd) date = dd;
+      }
+      out.push({ day: C.DAYS[d], date: date, rows: dayRows, holiday: C.closureOn(date, A()) });
+    }
+    return { range: range, mon: mon, days: out };
+  }
+  function miniCal(year, month, hiStart, hiEnd) {
+    var first = new Date(Date.UTC(year, month, 1));
+    var startDow = first.getUTCDay();
+    var dim = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    var html = '<div class="wb-mini"><div class="wb-mini-title">' + MONTH_FULL[month] + " " + year + '</div><table><thead><tr><th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th></tr></thead><tbody><tr>';
+    var cell = 0;
+    for (var i = 0; i < startDow; i++) { html += "<td></td>"; cell++; }
+    for (var d = 1; d <= dim; d++) {
+      if (cell === 7) { html += "</tr><tr>"; cell = 0; }
+      var iso = year + "-" + (month + 1 < 10 ? "0" : "") + (month + 1) + "-" + (d < 10 ? "0" : "") + d;
+      var cls = (hiStart && iso >= hiStart && iso <= hiEnd) ? ' class="wb-hi"' : "";
+      html += "<td" + cls + ">" + d + "</td>";
+      cell++;
+    }
+    while (cell < 7) { html += "<td></td>"; cell++; }
+    html += "</tr></tbody></table></div>";
+    return html;
+  }
+  function wbKind(r) {
+    var t = (r.ref && r.ref.type) || "";
+    var title = String(r.title || "").toLowerCase();
+    if (t === "lunch" || r.cat === "lunch" || /^lunch\b/.test(title)) return "lunch";
+    if (t === "counseling" || r.cat === "counseling" || /counsel/.test(title)) return "exam";
+    if (r.src === "assessment" || t === "exam" || r.cat === "exam" || /\bexam\b|\bquiz\b/.test(title)) return "exam";
+    if (t === "demo" || t === "practical" || r.cat === "demo" || r.cat === "practical" || /demo|practical/.test(title)) return "demo";
+    if (t === "pt" || t === "ptct" || t === "conditioning" || r.cat === "pt" || r.cat === "conditioning" || /^pt\b|physical training|conditioning/.test(title)) return "pt";
+    return "class";
+  }
+  function wallBoard(week, rows, pageNo) {
+    var info = weekDays(week, rows);
+    var mon = info.mon, fri = C.addDays(mon, 4);
+    var startD = C.parseISO(mon);
+    var m1 = { y: startD.getUTCFullYear(), m: startD.getUTCMonth() };
+    var m2 = m1.m === 11 ? { y: m1.y + 1, m: 0 } : { y: m1.y, m: m1.m + 1 };
+    var railStart = 7 * 60, railEnd = 16 * 60;
+    info.days.forEach(function (d) { d.rows.forEach(function (r) { var e = toMin(r.end); if (e != null && e > railEnd) railEnd = Math.ceil(e / 60) * 60; var s = toMin(r.start); if (s != null && s < railStart) railStart = Math.floor(s / 60) * 60; }); });
+    var hours = (railEnd - railStart) / 60;
+    var html = '<section class="wb-page" data-week="' + esc(week) + '"><div class="wb-header"><div class="wb-range"><div>' + esc(longDate(mon)) + ' -</div><div>' + esc(longDate(fri)) + '</div></div><div class="wb-minis">' +
+      miniCal(m1.y, m1.m, mon, fri) + miniCal(m2.y, m2.m, mon, fri) + '</div></div>';
+    var rowPx = Math.max(26, Math.min(62, Math.floor(560 / hours)));
+    html += '<div class="wb-grid" style="--hours:' + hours + ';--row:' + rowPx + 'px"><div class="wb-corner"></div>';
+    info.days.forEach(function (d, i) {
+      var dn = C.parseISO(d.date);
+      html += '<div class="wb-dayhead' + (d.holiday ? " is-holiday" : "") + '"><div class="wb-dayname">' + esc(d.day.toUpperCase()) + '</div><div class="wb-daynum">' + (dn ? dn.getUTCDate() : "") + "</div>" +
+        (i === 0 ? '<div class="wb-weekbadge">Week ' + esc(week) + "</div>" : "") + "</div>";
+    });
+    html += '<div class="wb-rail">';
+    for (var h = 0; h < hours; h++) html += '<div class="wb-hour" style="top:' + (h / hours * 100) + '%">' + hourLabel(railStart / 60 + h) + "</div>";
+    html += "</div>";
+    info.days.forEach(function (d) {
+      html += '<div class="wb-col' + (d.holiday ? " is-holiday" : "") + '">';
+      for (var g = 1; g < hours; g++) html += '<div class="wb-line" style="top:' + (g / hours * 100) + '%"></div>';
+      if (d.holiday && !d.rows.length) {
+        html += '<div class="wb-holiday"><div class="wb-holiday-name">' + esc(d.holiday.name) + '</div><div class="wb-holiday-off">Holiday (Off)</div><div class="wb-holiday-sub">No classes, practicals, or PT scheduled</div></div>';
+      }
+      // Lay overlapping blocks side by side.
+      var placed = d.rows.map(function (r) { var s = toMin(r.start); var e = toMin(r.end); if (s == null) s = railStart; if (e == null || e <= s) e = s + 30; return { r: r, s: s, e: e }; });
+      placed.forEach(function (p, idx) {
+        var overlap = placed.filter(function (q) { return q.s < p.e && p.s < q.e; });
+        p.n = overlap.length; p.k = overlap.indexOf(p);
+      });
+      placed.forEach(function (p) {
+        var r = p.r, kind = wbKind(r);
+        var top = (p.s - railStart) / (railEnd - railStart) * 100;
+        var hgt = (p.e - p.s) / (railEnd - railStart) * 100;
+        var w = 100 / p.n;
+        var short = (p.e - p.s) <= 30;
+        html += '<div class="wb-ev wb-' + kind + (short ? " wb-short" : "") + '" style="top:calc(' + top + '% + 2px);height:calc(' + hgt + '% - 4px);left:calc(' + (p.k * w) + '% + 3px);width:calc(' + w + '% - 6px)">' +
+          '<div class="wb-ev-title">' + esc(r.title) + (kind === "lunch" ? ' <span class="wb-recur" title="Recurring">↻</span>' : "") + "</div>" +
+          (r.instructor ? '<div class="wb-ev-inst">' + esc(r.instructor) + "</div>" : "") +
+          (d.holiday ? '<div class="wb-ev-inst">(' + esc(d.holiday.name) + " — Holiday Off; verify)</div>" : "") + "</div>";
+      });
+      html += "</div>";
+    });
+    html += "</div>";
+    html += '<div class="wb-notes">';
+    for (var n = 0; n < 4; n++) html += '<div class="wb-note-row"><span></span><span></span><span></span><span></span><span></span></div>';
+    html += "</div>";
+    html += '<div class="wb-foot"><span>Fairfax County Criminal Justice Academy</span><span>' + pageNo + "</span><span>" + esc(printStamp()) + "</span></div></section>";
+    return html;
+  }
+  function compactTable(weeks, rows) {
+    var sess = A().session;
+    var html = '<div class="print-sheet" id="printSheet"><div class="print-head"><img src="icons/icon-192.png" alt=""><div><div class="sub">Fairfax County Criminal Justice Academy</div><h1>Compact Weekly Schedule</h1><div>' + esc(sess.name || "") + "</div></div></div>" +
+      '<div class="print-meta"><span><b>Showing:</b> ' + (printFilter.week !== "all" ? "Week " + esc(printFilter.week) : "All weeks") + "</span><span><b>Entries:</b> " + rows.length + "</span><span><b>Printed:</b> " + esc(printStamp()) + "</span></div>";
+    if (!rows.length) html += '<div class="muted-box">No schedule entries match this selection.</div>';
+    weeks.forEach(function (w) {
+      var info = weekDays(w, rows);
+      html += '<section class="print-week"><h2>Week ' + esc(w) + "<span>" + esc(longDate(info.mon)) + " – " + esc(longDate(C.addDays(info.mon, 4))) + "</span></h2>";
+      info.days.forEach(function (d) {
+        if (!d.rows.length && !d.holiday) return;
+        html += '<h3 class="cw-day' + (d.holiday ? " is-holiday" : "") + '">' + esc(d.day) + " · " + esc(longDate(d.date)) + (d.holiday ? ' <span class="cw-holiday-tag">' + esc(d.holiday.name) + " — Holiday (Off)</span>" : "") + "</h3>";
+        if (d.holiday && !d.rows.length) { html += '<div class="cw-holiday-row">' + esc(d.holiday.name) + " — Holiday (Off) · No classes, practicals, or PT scheduled.</div>"; return; }
+        html += '<table class="print-table cw-table"><thead><tr><th class="cw-chk">✓</th><th>Time</th><th>Category</th><th>Title</th><th>Instructor(s)</th><th>Focus / Notes</th></tr></thead><tbody>';
+        d.rows.forEach(function (r) {
+          html += '<tr class="' + (r.done ? "is-done" : "") + '"><td class="cw-chk"><span class="cw-box">' + (r.done ? "✓" : "") + '</span></td><td class="print-date">' + esc(fmt12(r.start) || "—") + (r.end ? " – " + esc(fmt12(r.end)) : "") + '</td><td class="cat-cell" style="--c:' + esc(catColor(r.cat)) + '">' + esc(typeName(r)) + "</td><td><b>" + esc(r.title) + "</b>" + (r.location ? '<div class="muted small">' + esc(r.location) + "</div>" : "") + "</td><td>" + esc(r.instructor || "") + "</td><td>" + esc(r.notes || "") + "</td></tr>";
+        });
+        html += "</tbody></table>";
+      });
+      html += "</section>";
+    });
+    html += '<div class="print-foot"><span>Fairfax County Criminal Justice Academy · Compact Weekly Table</span><span>Printed ' + esc(printStamp()) + "</span></div></div>";
+    return html;
+  }
+  function dailySheets(weeks, rows) {
+    var html = '<div class="print-sheet daily-sheet" id="printSheet">';
+    var count = 0;
+    weeks.forEach(function (w) {
+      var info = weekDays(w, rows);
+      info.days.forEach(function (d) {
+        if (!d.rows.length && !d.holiday) return;
+        count++;
+        html += '<section class="db-page"><div class="print-head"><img src="icons/icon-192.png" alt=""><div><div class="sub">Fairfax County Criminal Justice Academy · Daily Briefing Sheet</div><h1>' + esc(d.day) + ", " + esc(longDate(d.date)) + "</h1><div>Week " + esc(w) + " · " + esc(A().session.name || "") + "</div></div></div>";
+        if (d.holiday) html += '<div class="cw-holiday-row db-holiday">' + esc(d.holiday.name) + " — Holiday (Off)" + (d.rows.length ? "" : " · No classes, practicals, or PT scheduled.") + "</div>";
+        d.rows.forEach(function (r) {
+          var u = unitOf(r);
+          var cov = coverageOf(r);
+          html += '<div class="db-block" style="--c:' + esc(catColor(r.cat)) + '"><div class="db-time">' + esc(fmt12(r.start) || "—") + (r.end ? "<br>" + esc(fmt12(r.end)) : "") + '</div><div class="db-main"><div class="db-title">' + esc(r.title) + ' <span class="chip">' + esc(typeName(r)) + "</span>" + (r.done ? ' <span class="status-pill done">Done</span>' : "") + "</div>" +
+            '<div class="db-meta"><span><b>Instructor(s):</b> ' + esc(r.instructor || "—") + "</span>" + (r.location ? "<span><b>Location:</b> " + esc(r.location) + "</span>" : "") + "</div>" +
+            '<div class="db-meta"><span><b>Tele-Course / Coverage:</b> ' + esc(coverageText(cov)) + "</span></div>" +
+            '<div class="db-meta"><span><b>Linked study unit:</b> ' + (u ? "Unit " + esc(u.number) + " · " + esc(u.title) : "—") + "</span></div>" +
+            (r.notes ? '<div class="db-meta"><span><b>Focus / Notes:</b> ' + esc(r.notes) + "</span></div>" : "") +
+            "</div></div>";
+        });
+        html += '<div class="db-notes"><div><b>Instructor notes</b><div class="db-lines"></div></div><div><b>Recruit notes</b><div class="db-lines"></div></div></div>';
+        html += '<div class="wb-foot"><span>Fairfax County Criminal Justice Academy</span><span>' + count + "</span><span>" + esc(printStamp()) + "</span></div></section>";
+      });
+    });
+    if (!count) html += '<div class="muted-box">No schedule entries match this selection.</div>';
+    html += "</div>";
+    return html;
+  }
   function viewPrintSchedule() {
     var rows = allRows(true);
     var weeks = [];
     rows.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
+    H.schedule().items.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
     weeks.sort(function (a, b) { return a - b; });
+    if (printFilter.week === "all" && printFilter.format === "wall") printFilter.week = weeks.indexOf(17) >= 0 ? "17" : String(weeks[0] || "all");
     var main = H.main();
-    main.innerHTML = H.pageHead("Bulletin Board Printout", "Print schedule sheet", "A clean, color-coded US Letter schedule sheet for posting for recruits. Choose what to include, then print or save as PDF.",
-      '<button class="btn gold" data-action="print-now">Print / Save PDF</button><a class="btn secondary" href="#/schedule">Back to schedule</a>') .replace('class="page-head"', 'class="page-head print-controls"') +
-      '<div class="card print-controls" style="margin-bottom:16px"><div class="toolbar" style="margin:0"><label class="field">Include<select id="prStatus"><option value="all">All items</option><option value="upcoming"' + (printFilter.status === "upcoming" ? " selected" : "") + '>Upcoming only</option><option value="done"' + (printFilter.status === "done" ? " selected" : "") + '>Completed only</option></select></label>' +
-      '<label class="field">Week<select id="prWeek"><option value="all">All weeks</option>' + weeks.map(function (w) { return '<option value="' + w + '"' + (String(printFilter.week) === String(w) ? " selected" : "") + ">Week " + w + "</option>"; }).join("") + '</select></label><div class="field" style="justify-content:flex-end"><button class="btn" data-action="print-now">Print Schedule Sheet</button></div></div></div>' +
-      '<div id="printSheetWrap"></div>';
+    main.innerHTML = H.pageHead("Printable Schedule Sheets", "Print schedule sheets", "Choose a printable format: the Academy Wall Board Grid (FCCJA calendar style), the Compact Weekly Table, or the Daily Briefing Sheet. Pick a week or all weeks, choose color or ink-saver black &amp; white, preview, then print or save as PDF.",
+      '<button class="btn gold" data-action="print-now">Print / Save PDF</button><a class="btn secondary" href="#/schedule">Back to schedule</a>').replace('class="page-head"', 'class="page-head print-controls"') +
+      '<div class="card print-controls" style="margin-bottom:16px"><div class="print-format-grid" role="radiogroup" aria-label="Print format">' + PRINT_FORMATS.map(function (f) {
+        return '<label class="print-format' + (printFilter.format === f[0] ? " on" : "") + '"><input type="radio" name="prFormat" value="' + f[0] + '"' + (printFilter.format === f[0] ? " checked" : "") + "><b>" + f[1] + "</b><small>" + f[2] + "</small></label>";
+      }).join("") + '</div><div class="toolbar" style="margin:12px 0 0"><label class="field">Weeks<select id="prWeek"><option value="all"' + (printFilter.week === "all" ? " selected" : "") + '>All weeks</option>' + weeks.map(function (w) { return '<option value="' + w + '"' + (String(printFilter.week) === String(w) ? " selected" : "") + ">Week " + w + " (" + esc(C.scheduleWeekRange(w, H.schedule().items, A().session).short) + ")</option>"; }).join("") + '</select></label>' +
+      '<label class="field">Color<select id="prInk"><option value="color">Color</option><option value="bw"' + (printFilter.ink === "bw" ? " selected" : "") + '>Ink-saver black &amp; white</option></select></label>' +
+      '<label class="field">Include<select id="prStatus"><option value="all">All items</option><option value="upcoming"' + (printFilter.status === "upcoming" ? " selected" : "") + '>Upcoming only</option><option value="done"' + (printFilter.status === "done" ? " selected" : "") + '>Completed only</option></select></label>' +
+      '<div class="field" style="justify-content:flex-end"><button class="btn" data-action="print-now">Print / Save PDF</button></div></div></div>' +
+      '<div class="print-preview-label print-controls muted small">Live preview</div><div id="printSheetWrap"></div>';
+    Array.prototype.forEach.call(main.querySelectorAll('input[name="prFormat"]'), function (el) {
+      el.addEventListener("change", function (e) {
+        printFilter.format = e.target.value;
+        Array.prototype.forEach.call(main.querySelectorAll(".print-format"), function (l) { l.classList.toggle("on", l.querySelector("input").checked); });
+        renderPrintSheet();
+      });
+    });
     document.getElementById("prStatus").addEventListener("change", function (e) { printFilter.status = e.target.value; renderPrintSheet(); });
     document.getElementById("prWeek").addEventListener("change", function (e) { printFilter.week = e.target.value; renderPrintSheet(); });
+    document.getElementById("prInk").addEventListener("change", function (e) { printFilter.ink = e.target.value; renderPrintSheet(); });
     renderPrintSheet();
   }
   function renderPrintSheet() {
@@ -467,27 +668,21 @@
       if (printFilter.week !== "all" && String(r.week) !== String(printFilter.week)) return false;
       return true;
     });
-    var sess = A().session;
-    var filterLabel = (printFilter.status === "all" ? "All items" : printFilter.status === "upcoming" ? "Upcoming only" : "Completed only") + (printFilter.week !== "all" ? " · Week " + printFilter.week : " · All weeks");
-    var used = categories().filter(function (c) { return rows.some(function (r) { return r.cat === c.id; }); });
-    var html = '<div class="print-sheet" id="printSheet"><div class="print-head"><img src="icons/icon-192.png" alt=""><div><div class="sub">Fairfax County Criminal Justice Academy</div><h1>Recruit Session Schedule</h1><div>' + esc(sess.name || H.schedule().sessionName || "") + "</div></div></div>" +
-      '<div class="print-meta"><span><b>Session:</b> ' + esc(C.fmtDate(sess.startDate)) + " – " + esc(C.fmtDate(C.sessionEnd(sess))) + "</span><span><b>Showing:</b> " + esc(filterLabel) + "</span><span><b>Entries:</b> " + rows.length + "</span><span><b>Printed:</b> " + esc(C.fmtDate(today())) + "</span></div>" +
-      '<div class="print-legend"><b style="font-size:.82rem">Legend:</b>' + used.map(function (c) { return '<span><i style="--c:' + esc(c.color) + '"></i>' + esc(c.label) + "</span>"; }).join("") + '<span><span class="status-pill done">Done</span></span><span><span class="status-pill upcoming">Upcoming</span></span></div>';
-    if (!rows.length) html += '<div class="muted-box">No schedule entries match this selection.</div>';
-    var curWeek = null;
-    rows.forEach(function (r) {
-      if (r.week !== curWeek) {
-        if (curWeek !== null) html += "</tbody></table></section>";
-        curWeek = r.week;
-        var wk = rows.filter(function (x) { return x.week === r.week; });
-        var wkStart = C.addDays(C.mondayOf(sess.startDate), (r.week - 1) * 7);
-        html += '<section class="print-week"><h2>Week ' + esc(r.week) + "<span>Week of " + esc(C.fmtDate(wkStart)) + " · " + wk.length + ' entries</span></h2><table class="print-table"><thead><tr><th>Day / Date</th><th>Time</th><th>Category</th><th>Title</th><th>Location</th><th>Status</th></tr></thead><tbody>';
-      }
-      html += '<tr class="' + (r.done ? "is-done" : "") + '"><td>' + esc(r.day) + '<div class="muted small print-date">' + esc(shortDate(r.date)) + '</div></td><td class="print-date">' + esc(r.start || "—") + (r.end ? "–" + esc(r.end) : "") + '</td><td class="cat-cell" style="--c:' + esc(catColor(r.cat)) + '">' + badge(r.cat) + '</td><td><b>' + esc(r.title) + "</b>" + (r.notes ? '<div class="muted small">' + esc(r.notes) + "</div>" : "") + "</td><td>" + esc(r.location || "") + "</td><td>" + statusPill(r.done) + "</td></tr>";
-    });
-    if (curWeek !== null) html += "</tbody></table></section>";
-    html += '<div class="print-foot"><span>Fairfax County Criminal Justice Academy · Academy Prep schedule sheet</span><span>Post for recruits · Verify changes with the Academy Commander</span></div></div>';
+    var weeks = [];
+    rows.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
+    if (printFilter.week !== "all" && weeks.indexOf(Number(printFilter.week)) < 0 && weeks.indexOf(printFilter.week) < 0) weeks.push(Number(printFilter.week) || printFilter.week);
+    weeks.sort(function (a, b) { return a - b; });
+    var html;
+    if (printFilter.format === "wall") {
+      html = '<div class="wb-wrap' + (printFilter.ink === "bw" ? " ink-bw" : "") + '" id="printSheet">' + weeks.map(function (w, i) { return wallBoard(w, rows.filter(function (r) { return Number(r.week) === Number(w); }), i + 1); }).join("") + "</div>";
+    } else if (printFilter.format === "daily") {
+      html = dailySheets(weeks, rows);
+    } else {
+      html = compactTable(weeks, rows);
+    }
     wrap.innerHTML = html;
+    wrap.classList.toggle("ink-bw", printFilter.ink === "bw");
+    document.body.classList.toggle("print-landscape", printFilter.format === "wall");
   }
 
   /* ---------------- Commander: birthdays ---------------- */
@@ -985,7 +1180,7 @@
       }
       if (!r.a || r.a === "overview") {
         var ov = main.querySelector(".cmd-tabs");
-        if (ov) ov.insertAdjacentHTML("afterend", '<div class="section-card"><div class="section-head"><h2>4th Edition commander tools</h2></div><div class="btn-row">' + EXTRA_TABS.map(function (t) { return '<a class="btn secondary small" href="#/commander/' + t[0] + '">' + t[1] + "</a>"; }).join("") + '<a class="btn secondary small" href="#/print-schedule">Print Schedule Sheet</a></div></div>' + birthdayCard(true));
+        if (ov) ov.insertAdjacentHTML("afterend", '<div class="section-card"><div class="section-head"><h2>4th Edition admin tools</h2></div><div class="btn-row">' + EXTRA_TABS.map(function (t) { return '<a class="btn secondary small" href="#/commander/' + t[0] + '">' + t[1] + "</a>"; }).join("") + '<a class="btn secondary small" href="#/print-schedule">Print Schedule Sheet</a></div></div>' + birthdayCard(true));
       }
     }
   }
@@ -1133,7 +1328,7 @@
         var items = H.schedule().items;
         var it = id ? items.filter(function (i) { return i.id === id; })[0] : null;
         if (!it) { it = { id: uid("item"), unitId: "" }; items.push(it); }
-        it.title = title; it.week = week; it.day = fd.get("day"); it.date = fd.get("date") || ""; it.start = fd.get("start") || ""; it.end = fd.get("end") || ""; it.type = fd.get("type") || "other"; it.location = fd.get("location") || ""; it.notes = fd.get("notes") || ""; it.done = done; it.category = fd.get("category");
+        it.title = title; it.week = week; it.day = fd.get("day"); it.date = fd.get("date") || ""; it.start = fd.get("start") || ""; it.end = fd.get("end") || ""; it.type = fd.get("type") || "other"; it.location = fd.get("location") || ""; it.instructor = String(fd.get("instructor") || "").trim(); it.notes = fd.get("notes") || ""; it.done = done; it.category = fd.get("category");
       } else {
         var ex = id ? A().assessments.filter(function (a) { return a.id === id; })[0] : null;
         var obj = C.normalizeAssessment({ id: ex ? ex.id : uid("as"), kind: fd.get("kind"), title: title, week: week, day: fd.get("day"), date: fd.get("date") || "", start: fd.get("start"), end: fd.get("end"), location: fd.get("location"), passThreshold: fd.get("passThreshold"), checklistId: ex ? ex.checklistId : "", unitId: ex ? ex.unitId : "", published: !!fd.get("published"), attempts: ex ? ex.attempts : undefined, done: done, category: fd.get("category"), notes: fd.get("notes") || "" });
@@ -1236,7 +1431,7 @@
       '<span class="routine-badge ' + (sum.hasEdits ? "edited" : "same") + '" id="routineSummary">' + esc(sum.label) + "</span></div>";
     if (showPills) {
       html += '<div class="routine-pills" role="tablist" aria-label="Routine selector">' +
-        '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "custom" ? " on" : "") + '" aria-selected="' + (view === "custom") + '" data-action="rt-view" data-id="custom">' + (cmd ? "Commander Custom Order" : "Commander Schedule") + "</button>" +
+        '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "custom" ? " on" : "") + '" aria-selected="' + (view === "custom") + '" data-action="rt-view" data-id="custom">' + (cmd ? "Admin Custom Order" : "Admin Schedule") + "</button>" +
         '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "original" ? " on" : "") + '" aria-selected="' + (view === "original") + '" data-action="rt-view" data-id="original">' + (cmd ? "Original Standard Routine" : "Original Routine") + "</button></div>";
     } else {
       html += '<p class="muted small" style="margin:6px 0 0">Your Commander selected this routine for recruits.</p>';
@@ -1318,7 +1513,7 @@
     H.openModal("<h2>" + (e ? "Edit sequence, week, day &amp; time" : "Add " + (addKind === "practical" ? "practical" : addKind === "exam" ? "exam" : "class")) + '</h2><form id="rtForm" data-key="' + esc(key || "") + '" data-kind="' + esc(addKind || "") + '"><div class="form-grid">' +
       '<label class="field full">Title<input type="text" name="title" required maxlength="160" value="' + esc(o.title) + '"></label>' +
       (isA ? '<label class="field">Type<select name="kind"><option value="written"' + (o.kind !== "practical" ? " selected" : "") + '>Written exam</option><option value="practical"' + (o.kind === "practical" ? " selected" : "") + ">Practical</option></select></label>"
-        : '<label class="field">Type<select name="type">' + [["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["other", "Other"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === o.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>") +
+        : '<label class="field">Type<select name="type">' + [["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["demo", "Demo / Practical"], ["counseling", "TO Counseling"], ["lunch", "Lunch"], ["ptct", "PT/CT"], ["conditioning", "PT Conditioning"], ["other", "Other"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === o.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>") +
       '<label class="field">Phase<select name="phase"><option value="deputy"' + (phase === "deputy" ? " selected" : "") + '>Deputy School (weeks 1–' + (A().session.deputySchoolWeeks || 4) + ')</option><option value="joint"' + (phase === "joint" ? " selected" : "") + ">Joint School</option></select></label>" +
       '<label class="field">Week<select name="week">' + weeks.map(function (n) { return '<option value="' + n + '"' + (Number(o.week) === n ? " selected" : "") + ">Week " + n + " · " + phaseLabel(n) + "</option>"; }).join("") + "</select></label>" +
       '<label class="field">Day<select name="day">' + C.DAYS.map(function (d) { return "<option" + (d === o.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></label>" +

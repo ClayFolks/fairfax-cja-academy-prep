@@ -323,7 +323,7 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
       </View>
       <View style={[st.row, { gap: 8, marginTop: 8 }]}>
         <Button title="Exam & practical schedule" kind="secondary" small onPress={() => open({ screen: "assessments" })} />
-        {commander ? <Button title="Commander Console" small onPress={() => open({ screen: "commander" })} /> : null}
+        {commander ? <Button title="Admin Console" small onPress={() => open({ screen: "commander" })} /> : null}
       </View>
     </Card>
   );
@@ -342,7 +342,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
   if (!commander) {
     return (
       <View>
-        <PageHead eyebrow="Instructor / Commander" title="Commander Console" desc="Commander Mode is locked." />
+        <PageHead eyebrow="Instructor / Commander" title="Admin Console" desc="Commander Mode is locked." />
         <Card>
           {!Core.pinIsSet(ac) ? (
             <>
@@ -351,7 +351,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
               <Field label="New Commander PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
               <Field label="Confirm PIN" value={pin2} onChange={setPin2} keyboard="numeric" secure />
               {err ? <Text style={{ color: C.bad }}>{err}</Text> : null}
-              <Button title="Save PIN and open Commander Mode" onPress={() => {
+              <Button title="Save PIN and open Admin Mode" onPress={() => {
                 const p = pin.trim();
                 if (!/^\d{4,12}$/.test(p)) { setErr("PIN must be 4–12 digits."); return; }
                 if (p !== pin2.trim()) { setErr("PINs do not match."); return; }
@@ -364,7 +364,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
               <Text style={st.h3}>Enter the Commander PIN</Text>
               <Field label="Commander PIN" value={pin} onChange={setPin} keyboard="numeric" secure />
               {err ? <Text style={{ color: C.bad }}>{err}</Text> : null}
-              <Button title="Unlock Commander Mode" onPress={() => {
+              <Button title="Unlock Admin Mode" onPress={() => {
                 const p = pin.trim();
                 if (Core.checkPin(ac, p)) {
                   if (String(ac.pin).indexOf("sha256:") !== 0) mutate((a) => { Core.setPin(a, p); });
@@ -379,7 +379,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
   }
   return (
     <View>
-      <PageHead eyebrow="Instructor / Commander Mode" title="Commander Console" desc="Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse." />
+      <PageHead eyebrow="Instructor / Commander Mode" title="Admin Console" desc="Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse." />
       <View style={[st.row, { gap: 6, marginBottom: 10 }]}>
         {CMD_TABS.map(([k, label]) => (
           <Pressable key={k} onPress={() => setTab(k)} style={[m.choice, tab === k && m.choiceOn]}><Text style={[m.choiceText, tab === k && { color: "#fff" }]}>{label}</Text></Pressable>
@@ -421,7 +421,7 @@ function Overview({ ac, state, setCommander }: { ac: Academy; state: AppState; s
       <Card>
         <Text style={st.h3}>Demo controls</Text>
         <Text style={st.muted}>Exit Commander Mode to see exactly what recruits see, including locks and the monthly update gate.</Text>
-        <Button title="Exit Commander Mode (Recruit view)" kind="secondary" onPress={() => setCommander(false)} style={{ marginTop: 8, alignSelf: "flex-start" }} />
+        <Button title="Exit Admin (Recruit view)" kind="secondary" onPress={() => setCommander(false)} style={{ marginTop: 8, alignSelf: "flex-start" }} />
       </Card>
     </View>
   );
@@ -805,8 +805,8 @@ function CmdSettings({ ac, mutate, setCommander }: { ac: Academy; mutate: Mutate
       <Card>
         <Text style={st.h3}>Session</Text>
         <View style={[st.row, { gap: 8 }]}>
-          <Button title="Exit Commander Mode" kind="secondary" small onPress={() => setCommander(false)} />
-          <Button title="Reset commander data to defaults" kind="secondary" small onPress={() => Alert.alert("Reset", "Reset locks, assessments, session, closures, and update status to defaults?", [{ text: "Cancel" }, { text: "Reset", style: "destructive", onPress: () => mutate((a, _s, p) => { const d = Core.defaultAcademy(); a.locks = {}; a.session = d.session; a.customClosures = []; a.assessments = d.assessments; a.retakeRules = d.retakeRules; a.checklistDone = {}; a.update = d.update; a.simulateOverdue = false; }) }])} />
+          <Button title="Exit Admin" kind="secondary" small onPress={() => setCommander(false)} />
+          <Button title="Reset admin data to defaults" kind="secondary" small onPress={() => Alert.alert("Reset", "Reset locks, assessments, session, closures, and update status to defaults?", [{ text: "Cancel" }, { text: "Reset", style: "destructive", onPress: () => mutate((a, _s, p) => { const d = Core.defaultAcademy(); a.locks = {}; a.session = d.session; a.customClosures = []; a.assessments = d.assessments; a.retakeRules = d.retakeRules; a.checklistDone = {}; a.update = d.update; a.simulateOverdue = false; }) }])} />
         </View>
         <Text style={[st.muted, { marginTop: 6 }]}>{Core.pinIsSet(ac) ? "A Commander PIN is saved on this device." : "No Commander PIN is saved on this device yet."}</Text>
       </Card>
@@ -915,7 +915,7 @@ export function RoutinePanel({ state, update, commander, order }: { state: AppSt
       <Text style={[st.muted, { fontSize: 13, marginBottom: 8 }]}>{sum.label}</Text>
       {showPills ? (
         <View style={st.row}>
-          <Pill id="custom" label={commander ? "Commander Custom Order" : "Commander Schedule"} />
+          <Pill id="custom" label={commander ? "Admin Custom Order" : "Admin Schedule"} />
           <Pill id="original" label={commander ? "Original Standard Routine" : "Original Routine"} />
         </View>
       ) : <Text style={st.muted}>Your Commander selected this routine for recruits.</Text>}
@@ -1187,7 +1187,7 @@ export function ControlTacticsScreen({ state, update, commander }: { state: AppS
       <PageHead eyebrow="Control Tactics Instructors" title="Control Tactics" desc="Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and instructor forms." />
       {commander ? (
         <Card style={{ borderColor: C.gold, backgroundColor: "#fffdf5" }}>
-          <Text style={st.h2}>Commander Mode · Edit Control Tactics</Text>
+          <Text style={st.h2}>Admin Mode · Edit Control Tactics</Text>
           <Button small kind="danger" title="Reset to Default Rules" onPress={() => confirmAction("Reset to Default Rules", "Reset all Control Tactics rules, officer directives, and checklist items to the original defaults? Custom rules and edits will be removed. Instructor documents and links will be kept.", "Reset", () => mutate((c) => Core.ctReset(c)))} style={{ alignSelf: "flex-start", marginBottom: 8 }} />
           <Text style={st.muted}>Add, edit, reorder, or delete rules, officer directives, and checklists. Changes are saved on this device and included in the Monthly Offline Update Bundle.</Text>
           <View style={[st.row, { marginTop: 8 }]}>
@@ -1505,7 +1505,7 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
       ) : (
         <Card>
           <Text style={st.muted}>Instructors & Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</Text>
-          <Button small kind="secondary" title="Enter Commander Mode" onPress={() => open({ screen: "commander", id: "tele-course" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
+          <Button small kind="secondary" title="Enter Admin Mode" onPress={() => open({ screen: "commander", id: "tele-course" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
         </Card>
       )}
       {commander && editing ? (

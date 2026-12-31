@@ -208,7 +208,7 @@
       sessionStructureHtml() +
       capacityBar(t) +
       (t.overflow ? '<div class="alert bad" id="overflowWarn"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse.</div>') +
-      (hard.length ? '<div class="alert warn" id="conflictSummary"><b>' + hard.length + " holiday/weekend/window conflict" + (hard.length === 1 ? "" : "s") + " detected.</b> " + (commander() ? '<a href="#/commander/holidays">Review suggestions in Commander Mode</a>' : "The Academy Commander reviews and applies schedule changes.") + "<ul>" + hard.slice(0, 6).map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.title) + " — " + esc(c.reasons.join("; ")) + "</li>"; }).join("") + (hard.length > 6 ? "<li>…and " + (hard.length - 6) + " more</li>" : "") + "</ul></div>" : '<div class="alert ok">No holiday or weekend conflicts on the schedule.</div>') +
+      (hard.length ? '<div class="alert warn" id="conflictSummary"><b>' + hard.length + " holiday/weekend/window conflict" + (hard.length === 1 ? "" : "s") + " detected.</b> " + (commander() ? '<a href="#/commander/holidays">Review suggestions in Admin Mode</a>' : "The Academy Commander reviews and applies schedule changes.") + "<ul>" + hard.slice(0, 6).map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.title) + " — " + esc(c.reasons.join("; ")) + "</li>"; }).join("") + (hard.length > 6 ? "<li>…and " + (hard.length - 6) + " more</li>" : "") + "</ul></div>" : '<div class="alert ok">No holiday or weekend conflicts on the schedule.</div>') +
       sessionHolidaysHtml() +
       "</div>";
   }
@@ -225,20 +225,20 @@
   }
 
   /* ---------------- Commander console ---------------- */
-  var CMD_TABS = [["overview", "Overview"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Commander Settings"]];
+  var CMD_TABS = [["overview", "Overview"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Admin Settings"]];
 
   function openPinModal() {
     if (!C.pinIsSet(A())) {
-      H.openModal('<h2>Commander Mode</h2><p class="muted">Set a Commander PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Commander Console.</p><form id="pinForm"><label class="field">New Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Commander Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Set a Commander PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">New Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Admin Mode</button></div></form>');
     } else {
-      H.openModal('<h2>Commander Mode</h2><p class="muted">Enter the Commander PIN to open the Instructor / Commander Console.</p><form id="pinForm"><label class="field">Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Commander Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Enter the Commander PIN to open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Admin Mode</button></div></form>');
     }
     var i = document.getElementById("pinInput"); if (i) i.focus();
   }
 
   function viewCommander(tab) {
     if (!commander()) {
-      H.main().innerHTML = H.pageHead("Instructor / Commander", "Commander Console", "Commander Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Commander Mode requires the Commander PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Commander PIN</button></div></div>';
+      H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Commander Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
       setTimeout(openPinModal, 50);
       return;
     }
@@ -251,7 +251,7 @@
     else if (cmdTab === "holidays") body = cmdHolidays();
     else if (cmdTab === "timelapse") body = cmdTimelapse();
     else body = cmdSettings();
-    H.main().innerHTML = H.pageHead("Instructor / Commander Mode", "Commander Console", "Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse.") +
+    H.main().innerHTML = H.pageHead("Instructor / Admin Mode", "Admin Console", "Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse.") +
       '<div class="tabs cmd-tabs" role="tablist">' + CMD_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (t[0] === cmdTab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join("") + "</div>" + body;
   }
 
@@ -263,7 +263,7 @@
     var s = status();
     return '<div class="stat-row"><div class="stat"><b>' + A().assessments.length + '</b><span>Scheduled exams &amp; practicals</span></div><div class="stat"><b>' + lockedCount + '</b><span>Active locks</span></div><div class="stat"><b>' + conflicts.length + '</b><span>Holiday / window conflicts</span></div><div class="stat"><b>' + esc(s.label) + '</b><span>Monthly update status</span></div></div>' +
       '<div class="grid grid-2"><div class="card"><h3>Session timelapse</h3>' + capacityBar(t) + (t.overflow ? '<div class="alert bad"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse (' + esc(C.fmtDate(t.start)) + " → " + esc(C.fmtDate(t.end)) + ").</div>") + '<a class="btn secondary small" href="#/commander/timelapse">Open Session Timelapse Manager</a></div>' +
-      '<div class="card"><h3>Demo controls</h3><p class="muted small">Switch to Recruit view to see exactly what recruits see, including locks and the monthly update gate.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-recruit-view">Preview Recruit view (stay unlocked)</button><button class="btn secondary" data-action="cmd-exit">Exit Commander Mode</button></div>' +
+      '<div class="card"><h3>Demo controls</h3><p class="muted small">Switch to Recruit view to see exactly what recruits see, including locks and the monthly update gate.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-recruit-view">Preview Recruit view (stay unlocked)</button><button class="btn secondary" data-action="cmd-exit">Exit Admin</button></div>' +
       '<p class="muted small" style="margin-top:12px">Quick demo: lock a unit in Lock / Unlock, schedule a 2nd or 3rd attempt in Exams &amp; Retakes, apply a holiday suggestion in Holidays &amp; Conflicts, then generate a monthly bundle in Monthly Updates.</p></div></div>';
   }
 
@@ -414,7 +414,7 @@
 
   function cmdSettings() {
     return '<div class="grid grid-2"><div class="card"><h3>Commander PIN</h3><p class="muted small">The Commander PIN is stored on this device. Change it here whenever you need a new one.</p><form id="pinChangeForm"><label class="field">New PIN (4–12 digits)<input type="password" inputmode="numeric" name="pin" maxlength="12" autocomplete="off"></label><label class="field">Confirm new PIN<input type="password" inputmode="numeric" name="pin2" maxlength="12" autocomplete="off"></label><div class="btn-row"><button class="btn" type="submit">Change PIN</button></div></form></div>' +
-      '<div class="card"><h3>Session</h3><p class="muted small">Commander Mode stays active in this browser tab until you exit.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-exit">Exit Commander Mode</button><button class="btn secondary" data-action="cmd-reset-academy">Reset commander data to defaults</button></div></div></div>';
+      '<div class="card"><h3>Session</h3><p class="muted small">Commander Mode stays active in this browser tab until you exit.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-exit">Exit Admin</button><button class="btn secondary" data-action="cmd-reset-academy">Reset admin data to defaults</button></div></div></div>';
   }
 
   /* ---------------- Events ---------------- */
@@ -653,7 +653,7 @@
           '<a class="feature" href="#/practicals"><h3>Practical Checklists</h3><p>Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists linked to practical assessments.</p></a>' +
           '<a class="feature" href="#/assessments"><h3>Exam &amp; Practical Schedule</h3><p>Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows.</p></a>' +
           '<a class="feature" href="#/updates"><h3>Monthly Offline Update</h3><p>30-day update status, countdown, and monthly update bundle import.</p></a>' +
-          '<a class="feature" href="#/commander"><h3>Commander Console</h3><p>Instructor / Commander Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse.</p></a>');
+          '<a class="feature" href="#/commander"><h3>Admin Console</h3><p>Instructor / Admin Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse.</p></a>');
       }
     }
     if (route.name === "study") {
@@ -700,7 +700,7 @@
       });
     }
     if (route.name === "settings") {
-      main.insertAdjacentHTML("beforeend", '<div class="card" style="margin-top:16px"><h2>Commander Mode</h2><p class="muted">Instructors and commanders manage exam scheduling, retakes, locks, monthly updates, and the session timelapse.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-open">' + (commander() ? "Open Commander Console" : "Enter Commander Mode") + "</button></div></div>");
+      main.insertAdjacentHTML("beforeend", '<div class="card" style="margin-top:16px"><h2>Admin Mode</h2><p class="muted">Instructors and commanders manage exam scheduling, retakes, locks, monthly updates, and the session timelapse.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-open">' + (commander() ? "Open Admin Console" : "Enter Admin Mode") + "</button></div></div>");
     }
   }
 

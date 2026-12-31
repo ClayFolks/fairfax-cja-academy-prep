@@ -8,7 +8,7 @@
   var HANDBOOK_PDF = "handbook/Virginia_Law_Enforcement_and_Sheriffs_Office_Handbook.pdf";
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var TYPES = [
-    ["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["other", "Other"]
+    ["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["demo", "Demo / Practical"], ["counseling", "TO Counseling"], ["lunch", "Lunch"], ["ptct", "PT/CT"], ["conditioning", "PT Conditioning"], ["other", "Other"]
   ];
   var GROUPS = [
     { id: "constitutional", title: "Constitutional Law, Miranda & Invocation", units: ["civil-criminal", "constitutional-amendments", "miranda", "edwards-invocation"] },
@@ -123,7 +123,29 @@
     if (!state.schedule) {
       state.schedule = JSON.parse(JSON.stringify(DATA.template));
       save();
-    } else if (Array.isArray(state.schedule.items) && state.schedule.items.some(function (i) { return i && i.id === "tpl-001"; }) && !state.schedule.items.some(function (i) { return i && i.id === "tpl-087"; })) {
+    }
+    if (state.schedule && Array.isArray(state.schedule.items) && state.schedule.items.some(function (i) { return i && i.id === "tpl-001"; })) {
+      var items0 = state.schedule.items;
+      var changed0 = false;
+      // Add the academy Week 17 (Dec 14-18, 2026) wall-board schedule to saved sample schedules.
+      if (!items0.some(function (i) { return i && String(i.id).indexOf("tpl-w17-") === 0; })) {
+        var w17 = (DATA.template.items || []).filter(function (i) { return String(i.id).indexOf("tpl-w17-") === 0; });
+        var at0 = items0.findIndex(function (i) { return i && Number(i.week) >= 22; });
+        items0.splice.apply(items0, [at0 < 0 ? items0.length : at0, 0].concat(JSON.parse(JSON.stringify(w17))));
+        changed0 = true;
+      }
+      // Friday, January 1, 2027 is New Year's Day (holiday off): move default Week 22 Friday blocks to Thursday, Dec 31, 2026.
+      items0.forEach(function (i) {
+        if (!i || (i.id !== "tpl-013" && i.id !== "tpl-014") || Number(i.week) !== 22 || i.day !== "Friday") return;
+        var t = (DATA.template.items || []).filter(function (x) { return x.id === i.id; })[0];
+        if (!t) return;
+        i.day = t.day; i.date = t.date; i.start = t.start; i.end = t.end;
+        if (String(i.notes || "").indexOf("New Year's Day") < 0) i.notes = t.notes;
+        changed0 = true;
+      });
+      if (changed0) save();
+    }
+    if (state.schedule && Array.isArray(state.schedule.items) && state.schedule.items.some(function (i) { return i && i.id === "tpl-001"; }) && !state.schedule.items.some(function (i) { return i && i.id === "tpl-087"; })) {
       // Saved sample schedule from the earlier release: add the Dec 30, 2026 practical from the updated template.
       var add = (DATA.template.items || []).filter(function (i) { return i.id === "tpl-087"; })[0];
       if (add) {
@@ -153,6 +175,7 @@
       unitId: raw.unitId && unitById(raw.unitId) ? String(raw.unitId) : "",
       location: typeof raw.location === "string" ? raw.location : "",
       notes: typeof raw.notes === "string" ? raw.notes : "",
+      instructor: typeof raw.instructor === "string" ? raw.instructor : "",
       done: !!raw.done,
       category: typeof raw.category === "string" ? raw.category : "",
       order: Number(raw.order) > 0 ? Number(raw.order) : undefined,
@@ -404,14 +427,30 @@
     if (!items.length) { list.innerHTML = '<div class="card empty">No schedule items match these filters.</div>'; return; }
     var html = "";
     var curWeek = null, curDay = null;
+    var holidayRows = function (week, fromIdx, toIdx) {
+      if (!C || !state.academy) return "";
+      var out = "";
+      var mon = C.mondayOf(C.scheduleWeekRange(week, s.items, session).start);
+      for (var d = fromIdx; d < toIdx; d++) {
+        var date = C.addDays(mon, d);
+        var hol = C.closureOn(date, state.academy);
+        if (!hol) continue;
+        if (s.items.some(function (x) { return Number(x.week) === Number(week) && x.day === DAYS[d]; })) continue;
+        out += '<div class="day-head holiday-day" data-date="' + esc(date) + '"><span>' + esc(DAYS[d]) + '</span> <span class="day-date">· ' + esc(C.calendarDateLabel(date, true)) + '</span></div>' +
+          '<div class="sched-item sched-holiday" data-holiday="' + esc(date) + '"><div class="sched-time">All day</div><div class="sched-main"><div class="sched-title">' + esc(hol.name) + ' — Holiday (Off)</div><div class="sched-sub"><span class="chip holiday-chip">Holiday · No classes</span><span>' + esc(hol.scope || "") + '</span></div></div></div>';
+      }
+      return out;
+    };
     items.forEach(function (i) {
       if (i.week !== curWeek) {
-        if (curWeek !== null) html += "</section>";
+        if (curWeek !== null) html += holidayRows(curWeek, curDay ? DAYS.indexOf(curDay) + 1 : 0, 5) + "</section>";
         curWeek = i.week; curDay = null;
         var wk = s.items.filter(function (x) { return x.week === i.week; });
         html += '<section class="week-block" data-week="' + esc(i.week) + '"><div class="week-head"><h2>Week ' + esc(i.week) + (C ? ' <span class="week-dates">· ' + esc(C.scheduleWeekRange(i.week, s.items, session).full) + "</span>" : "") + '</h2><span class="muted small">' + wk.filter(function (x) { return x.done; }).length + " of " + wk.length + " completed</span></div>";
       }
       if (i.day !== curDay) {
+        var prevIdx = curDay ? DAYS.indexOf(curDay) + 1 : 0;
+        if (DAYS.indexOf(i.day) > prevIdx) html += holidayRows(i.week, prevIdx, Math.min(5, DAYS.indexOf(i.day)));
         curDay = i.day;
         curDayDate = C ? C.scheduleDayDate(i, s.items, session) : "";
         html += '<div class="day-head"' + (C ? ' data-date="' + esc(curDayDate) + '"' : "") + '><span>' + esc(i.day) + "</span>" +
@@ -422,12 +461,12 @@
         '<input type="checkbox" data-action="sched-toggle" data-id="' + esc(i.id) + '"' + (i.done ? " checked" : "") + ' aria-label="Mark ' + esc(i.title) + ' completed">' +
         '<div class="sched-time">' + esc(i.start || "—") + (i.end ? "–" + esc(i.end) : "") + (i.date && (!C || i.date !== curDayDate) ? '<div class="muted small sched-override-date">' + (C && C.parseISO(i.date) ? "Custom date: " + esc(C.calendarDateLabel(C.itemDate(i, session), true)) : esc(i.date)) + "</div>" : "") + "</div>" +
         '<div class="sched-main"><div class="sched-title">' + esc(i.title) + '</div><div class="sched-sub"><span class="chip">' + esc(typeLabel(i.type)) + "</span>" +
-        (i.location ? "<span>" + esc(i.location) + "</span>" : "") + (i.notes ? "<span>" + esc(i.notes) + "</span>" : "") +
+        (i.instructor ? '<span class="sched-instructor">Instructor: ' + esc(i.instructor) + '</span>' : '') + (i.location ? "<span>" + esc(i.location) + "</span>" : "") + (i.notes ? "<span>" + esc(i.notes) + "</span>" : "") +
         (u ? '<a href="#/unit/' + esc(u.id) + '">Study: Unit ' + u.number + " · " + esc(u.title) + "</a>" : "") + "</div></div>" +
         '<div class="sched-actions btn-row"><button class="btn secondary small" data-action="sched-edit" data-id="' + esc(i.id) + '">Edit</button><button class="btn danger small" data-action="sched-delete" data-id="' + esc(i.id) + '">Delete</button></div>' +
         "</div>";
     });
-    if (curWeek !== null) html += "</section>";
+    if (curWeek !== null) html += holidayRows(curWeek, curDay ? DAYS.indexOf(curDay) + 1 : 0, 5) + "</section>";
     list.innerHTML = html;
   }
 
@@ -450,6 +489,7 @@
       '<label class="field">Start<input type="time" name="start" value="' + esc(it.start) + '"></label>' +
       '<label class="field">End<input type="time" name="end" value="' + esc(it.end) + '"></label>' +
       '<label class="field">Location (optional)<input type="text" name="location" maxlength="120" value="' + esc(it.location) + '"></label>' +
+      '<label class="field">Instructor(s) (optional)<input type="text" name="instructor" maxlength="120" placeholder="e.g., MPO Kushner, Squad Leaders" value="' + esc(it.instructor || "") + '"></label>' +
       '<label class="field">Linked study unit<select name="unitId"><option value="">None</option>' + DATA.units.map(function (u) { return '<option value="' + esc(u.id) + '"' + (u.id === it.unitId ? " selected" : "") + ">Unit " + u.number + " · " + esc(u.title) + "</option>"; }).join("") + "</select></label>" +
       '<label class="field full">Notes (optional)<textarea name="notes" maxlength="600">' + esc(it.notes) + "</textarea></label>" +
       '</div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save item</button></div></form>');
@@ -861,7 +901,7 @@
       var s = schedule();
       var id = f.getAttribute("data-id");
       var existing = id ? s.items.filter(function (i) { return i.id === id; })[0] : null;
-      var raw = { id: id || uid("item"), title: fd.get("title"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date"), start: fd.get("start"), end: fd.get("end"), type: fd.get("type"), unitId: fd.get("unitId"), location: fd.get("location"), notes: fd.get("notes"), done: existing ? existing.done : false, category: existing ? existing.category : "" };
+      var raw = { id: id || uid("item"), title: fd.get("title"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date"), start: fd.get("start"), end: fd.get("end"), type: fd.get("type"), unitId: fd.get("unitId"), location: fd.get("location"), notes: fd.get("notes"), instructor: fd.get("instructor") || "", done: existing ? existing.done : false, category: existing ? existing.category : "" };
       var clean = normalizeItem(raw);
       if (!clean) { toast("Enter a title."); return; }
       if (existing) s.items = s.items.map(function (i) { return i.id === id ? clean : i; }); else s.items.push(clean);

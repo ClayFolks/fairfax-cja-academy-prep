@@ -36,6 +36,8 @@ export const LOCK_LABEL: string;
 export const BUNDLE_FORMAT: string;
 export function parseISO(s: string): Date | null;
 export function addDays(s: string, n: number): string;
+export function mondayOf(s: string): string;
+export function closureOn(date: string, academy: Academy): { date: string; name: string; scope: string; halfDay: boolean } | null;
 export function todayISO(now?: number): string;
 export function fmtDate(s: string): string;
 export function allClosures(a: Academy): Closure[];
