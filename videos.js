@@ -48,7 +48,7 @@
     var terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return list().filter(function (v) {
       if (category !== "all" && v.category !== category) return false;
-      var text = (v.title + " " + label(v) + " " + v.categoryLabel + " " + v.id + (v.number < 10 ? " 0" + v.number : "")).toLowerCase();
+      var text = (v.title + " " + (v.subtitle || "") + " " + label(v) + " " + v.categoryLabel + " " + v.id + (v.number < 10 ? " 0" + v.number : "")).toLowerCase();
       return terms.every(function (t) { return text.indexOf(t) >= 0; });
     });
   }
@@ -111,7 +111,8 @@
       '<video id="academyVideo" controls playsinline preload="metadata" aria-label="' + esc(v.title) + '" width="' + v.width + '" height="' + v.height + '" src="' + esc(v.file) + '">Your browser does not support embedded video.</video></div>' +
       '<div id="videoError" role="alert" hidden></div>' +
       '<div class="video-details"><div class="video-badges"><span class="chip navy">' + esc(label(v)) + '</span><span class="chip">Duration ' + esc(v.durationLabel) + '</span><span class="chip">' + esc(v.sizeLabel) + '</span><span class="chip" id="videoOffline" hidden></span></div>' +
-      '<h2 id="videoTitle">' + esc(v.title) + '</h2>' +
+      '<h2 id="videoTitle">' + esc(v.category === "class" ? label(v) + ": " + v.title : v.title) + '</h2>' +
+      (v.subtitle ? '<p class="muted small video-subtitle">' + esc(v.subtitle) + '</p>' : "") +
       '<div class="video-controls"><div class="btn-row"><button type="button" class="btn secondary" id="videoPrev" data-video-action="prev">← Previous Video</button><button type="button" class="btn secondary" id="videoNext" data-video-action="next">Next Video →</button></div>' +
       '<button type="button" class="btn gold" id="videoWatchedToggle" data-video-action="watched" data-value="' + esc(v.id) + '"></button></div></div>';
     var player = document.getElementById("academyVideo");
@@ -173,7 +174,8 @@
       return '<div class="video-card' + (active ? " active" : "") + (w[v.id] ? " watched" : "") + '" data-video-card="' + esc(v.id) + '">' +
         '<button type="button" class="video-card-main" data-video-action="select" data-value="' + esc(v.id) + '"' + (active ? ' aria-current="true"' : "") + ">" +
         '<span class="video-thumb" aria-hidden="true"><span>' + (v.category === "extra" ? "▶" : (v.number < 10 ? "0" : "") + v.number) + "</span></span>" +
-        '<span class="video-card-copy"><span class="video-card-category">' + esc(label(v)) + '</span><span class="video-card-title">' + esc(v.title) + '</span>' +
+        '<span class="video-card-copy"><span class="video-card-category">' + esc(label(v)) + '</span><span class="video-card-title">' + esc(v.category === "class" ? label(v) + ": " + v.title : v.title) + '</span>' +
+        (v.subtitle ? '<span class="muted small video-subtitle">' + esc(v.subtitle) + '</span>' : "") +
         '<span class="video-badges"><span class="chip">' + esc(v.durationLabel) + '</span><span class="chip">' + esc(v.sizeLabel) + "</span>" +
         (active ? '<span class="chip gold">Selected</span>' : "") + "</span></span></button>" +
         '<button type="button" class="video-check' + (w[v.id] ? " checked" : "") + '" data-video-action="watched" data-value="' + esc(v.id) + '" aria-pressed="' + !!w[v.id] + '" aria-label="' + esc((w[v.id] ? "Mark as unwatched: " : "Mark as watched: ") + v.title) + '" title="' + (w[v.id] ? "Watched" : "Mark as watched") + '">✓</button></div>';

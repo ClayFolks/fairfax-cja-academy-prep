@@ -133,6 +133,27 @@ def discover(source: Path, progress: Path):
             extras.append((p, {"id": slug, "category": "extra", "categoryLabel": "Exam Review" if kind == "Exam" else "Practical", "number": len(extras) + 1, "title": clean_title(title, p.name)}))
     for p, item in extras:
         items[item["id"]] = (p, item)
+    class_codes = {}
+    if progress.is_file():
+        for line in progress.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^Class video\s+(\d+)\s+-\s+", line, re.I)
+            if m:
+                code = re.search(r"DCJS\s+CMTS\s+(\d+(?:\.\d+)*)", line, re.I)
+                if code:
+                    class_codes[int(m.group(1))] = "DCJS CMTS " + code.group(1)
+    for src, item in items.values():
+        if item["category"] != "class":
+            continue
+        subtitle = class_codes.get(item["number"])
+        if not subtitle:
+            sidecar = source / f"{item['id']}.json"
+            if sidecar.is_file():
+                kicker = str(json.loads(sidecar.read_text(encoding="utf-8")).get("kicker", ""))
+                code = re.search(r"DCJS\s+CMTS\s+(\d+(?:\.\d+)*)", kicker, re.I)
+                if code:
+                    subtitle = "DCJS CMTS " + code.group(1)
+        if subtitle:
+            item["subtitle"] = subtitle
     return list(items.values())
 
 

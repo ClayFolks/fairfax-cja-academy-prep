@@ -25,6 +25,14 @@ function videoLabel(v: AcademyVideo): string {
   return v.categoryLabel;
 }
 
+function videoSubtitle(v: AcademyVideo): string {
+  return "subtitle" in v && typeof v.subtitle === "string" ? v.subtitle : "";
+}
+
+function videoTitle(v: AcademyVideo): string {
+  return v.category === "class" ? videoLabel(v) + ": " + v.title : v.title;
+}
+
 function Player({ video, onEnded }: { video: AcademyVideo; onEnded: () => void }) {
   const { width, height } = useWindowDimensions();
   const bundled = videoAssets[video.id];
@@ -98,7 +106,7 @@ export function VideosScreen({ onSelect }: { onSelect?: () => void }) {
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return videos.filter((v) => {
       if (category !== "all" && v.category !== category) return false;
-      const text = [v.title, videoLabel(v), v.categoryLabel, v.id].join(" ").toLowerCase();
+      const text = [v.title, videoSubtitle(v), videoLabel(v), v.categoryLabel, v.id].join(" ").toLowerCase();
       return terms.every((term) => text.includes(term));
     });
   }, [category, query]);
@@ -122,7 +130,8 @@ export function VideosScreen({ onSelect }: { onSelect?: () => void }) {
             <Chip label={current.durationLabel} />
             <Chip label={current.sizeLabel} />
           </View>
-          <Text style={[st.h2, { marginTop: 8 }]}>{current.title}</Text>
+          <Text style={[st.h2, { marginTop: 8 }]}>{videoTitle(current)}</Text>
+          {videoSubtitle(current) ? <Text style={st.muted}>{videoSubtitle(current)}</Text> : null}
           <View style={s.controls}>
             <Button small kind="secondary" title="← Previous Video" disabled={index <= 0} onPress={() => open(sequence[index - 1].id)} />
             <Button small kind="secondary" title="Next Video →" disabled={index < 0 || index >= sequence.length - 1} onPress={() => open(sequence[index + 1].id)} />
@@ -180,7 +189,8 @@ export function VideosScreen({ onSelect }: { onSelect?: () => void }) {
                     <View style={s.thumb}><Text style={s.thumbText}>{v.category === "extra" ? "▶" : String(v.number).padStart(2, "0")}</Text></View>
                     <View style={{ flex: 1 }}>
                       <Text style={s.category}>{videoLabel(v)}</Text>
-                      <Text style={st.h3}>{v.title}</Text>
+                      <Text style={st.h3}>{videoTitle(v)}</Text>
+                      {videoSubtitle(v) ? <Text style={[st.muted, { fontSize: 12 }]}>{videoSubtitle(v)}</Text> : null}
                       <View style={s.badges}>
                         <Chip label={v.durationLabel} />
                         <Chip label={v.sizeLabel} />
