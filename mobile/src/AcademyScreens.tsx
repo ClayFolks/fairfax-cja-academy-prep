@@ -13,13 +13,13 @@ import * as Core from "./academy-core.js";
 import type { Academy, Assessment, AttemptRecord, Bundle, Conflict, ScheduleLike, CTRule, CTFormItem, CTRulesData } from "./academy-core.js";
 import { GROUPS, handbook, scheduleTemplate, units, unitById } from "./content";
 import practicalsJson from "./data/practical-checklists.json";
-import { currentSchedule, type AppState } from "./store";
+import { addFieldSheetsToBundle, currentSchedule, receiveFieldSheetsFromBundle, type AppState } from "./store";
 import { Button, C, Card, Chip, PageHead, Progress, Stat, st } from "./ui";
 
 export type Checklist = { id: string; title: string; category: string; unitId: string; summary: string; items: string[] };
 export const practicals = (practicalsJson as unknown as { checklists: Checklist[] }).checklists;
 
-export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics" | "tele-course"; id?: string };
+export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics" | "tele-course" | "sheets"; id?: string };
 type Update = (fn: (p: AppState) => AppState) => void;
 type Props = { state: AppState; update: Update; commander: boolean; setCommander: (v: boolean) => void; open: (n: AcademyNav) => void; exportJson: (filename: string, obj: unknown) => Promise<void>; importJson: () => Promise<unknown | null> };
 
@@ -206,6 +206,7 @@ async function applyBundleText(text: string, update: Update): Promise<string> {
   try { obj = JSON.parse(text); } catch { return "The bundle is not valid JSON."; }
   const v = Core.verifyBundle(obj);
   if (!v.ok) return v.error ?? "Bundle rejected.";
+  try { await receiveFieldSheetsFromBundle(obj); } catch { return "Could not store the sheet files from this update. The update was not applied."; }
   update((p) => {
     const n = clone(p);
     const a = academyOf(n);
@@ -663,6 +664,8 @@ function CmdUpdates({ ac, state, mutate, update, exportJson, importJson }: { ac:
           const bundle = Core.buildBundle(ac, schedOf(state), { changelog: changelog.split("\n").map((s) => s.trim()).filter(Boolean), policyNotes: notes, policyRevision: rev });
           mutate((a) => { a.update.policyNotes = notes; });
           setOut("Bundle " + bundle.bundleVersion + " generated · " + bundle.checksum.slice(0, 27) + "… · expires " + String(bundle.expiresAt ?? ""));
+          try { await addFieldSheetsToBundle(bundle); }
+          catch (e) { Alert.alert("Monthly update", e instanceof Error ? e.message : "Could not include attached sheet files."); return; }
           await exportJson("fccja-monthly-update-" + bundle.bundleVersion + ".json", bundle);
         }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
         {out ? <Text style={[st.muted, { marginTop: 6 }]}>{out}</Text> : null}
@@ -1531,3 +1534,5 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
     </View>
   );
 }
+
+export { FieldSheetsScreen } from "./FieldSheetsScreen";

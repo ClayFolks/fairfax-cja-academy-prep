@@ -31,7 +31,7 @@
     }
     xb.hidden = !commander();
     var pill = document.getElementById("rolePill");
-    if (pill) pill.textContent = commander() ? "Commander view" : "Recruit view";
+    if (pill) pill.textContent = commander() ? "Admin view" : "Recruit view";
   }
 
   /* ---------------- Locks ---------------- */
@@ -74,6 +74,17 @@
     return v;
   }
 
+  function importUpdate(obj) {
+    if (window.FieldSheets && obj && obj.fieldSheetFiles) {
+      window.FieldSheets.importBundle(obj).then(function () { rerender(); }).catch(function () { H.toast("Could not import the update bundle."); });
+      return;
+    }
+    var previousSheets = A().v4 && Array.isArray(A().v4.sheetFiles) ? A().v4.sheetFiles.slice() : [];
+    var result = applyBundleObject(obj);
+    rerender();
+    if (result && result.ok && window.FieldSheets) window.FieldSheets.cleanup(previousSheets);
+  }
+
   function viewUpdates() {
     var s = status();
     var hist = A().update.history || [];
@@ -96,7 +107,7 @@
     H.main().innerHTML = '<div class="card gate" role="alertdialog" aria-labelledby="gateTitle"><div class="lock-ico" aria-hidden="true">⏳</div><h1 id="gateTitle">Mandatory monthly update required</h1>' +
       "<p>The last update was " + esc(C.fmtDate(s.lastUpdateAt)) + " (bundle " + esc(s.bundleVersion) + "). The required 30-day offline update " + (s.simulated ? "is being simulated as overdue" : "was due by " + esc(C.fmtDate(s.nextRequiredUpdateAt))) + ". Import the current monthly update bundle from the Academy Commander to continue.</p>" +
       importPanel("gate") +
-      '<p class="muted small">Commanders can open Commander Mode to generate a bundle or turn off the demo simulation.</p></div>';
+      '<p class="muted small">Commanders can open Admin Mode to generate a bundle or turn off the demo simulation.</p></div>';
   }
 
   /* ---------------- Practical checklists ---------------- */
@@ -153,7 +164,7 @@
         return '<li><label><input type="checkbox" data-check="' + esc(k) + '"' + (done[k] ? " checked" : "") + "> <span>" + esc(it) + "</span></label></li>";
       }).join("") + "</ul>" +
       (u ? '<p style="margin-top:10px">Related study unit: <a href="#/unit/' + esc(u.id) + '">Unit ' + u.number + " · " + esc(u.title) + "</a></p>" : "") + "</div>" +
-      '<h2 style="margin-top:22px">Linked practical assessments &amp; attempts</h2>' + (linked.length ? assessmentTable(linked, false) : '<div class="card empty">No practical assessment is linked to this checklist yet. Commanders can link one in Commander Mode.</div>');
+      '<h2 style="margin-top:22px">Linked practical assessments &amp; attempts</h2>' + (linked.length ? assessmentTable(linked, false) : '<div class="card empty">No practical assessment is linked to this checklist yet. Commanders can link one in Admin Mode.</div>');
   }
 
   function assessmentTable(list, showUnpublished) {
@@ -229,16 +240,16 @@
 
   function openPinModal() {
     if (!C.pinIsSet(A())) {
-      H.openModal('<h2>Admin Mode</h2><p class="muted">Set a Commander PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">New Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Admin Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Set a Admin PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">New Admin PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Admin Mode</button></div></form>');
     } else {
-      H.openModal('<h2>Admin Mode</h2><p class="muted">Enter the Commander PIN to open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">Commander PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Admin Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Enter the Admin PIN to open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">Admin PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Admin Mode</button></div></form>');
     }
     var i = document.getElementById("pinInput"); if (i) i.focus();
   }
 
   function viewCommander(tab) {
     if (!commander()) {
-      H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Commander Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
+      H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Admin Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
       setTimeout(openPinModal, 50);
       return;
     }
@@ -413,8 +424,8 @@
   }
 
   function cmdSettings() {
-    return '<div class="grid grid-2"><div class="card"><h3>Commander PIN</h3><p class="muted small">The Commander PIN is stored on this device. Change it here whenever you need a new one.</p><form id="pinChangeForm"><label class="field">New PIN (4–12 digits)<input type="password" inputmode="numeric" name="pin" maxlength="12" autocomplete="off"></label><label class="field">Confirm new PIN<input type="password" inputmode="numeric" name="pin2" maxlength="12" autocomplete="off"></label><div class="btn-row"><button class="btn" type="submit">Change PIN</button></div></form></div>' +
-      '<div class="card"><h3>Session</h3><p class="muted small">Commander Mode stays active in this browser tab until you exit.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-exit">Exit Admin</button><button class="btn secondary" data-action="cmd-reset-academy">Reset admin data to defaults</button></div></div></div>';
+    return '<div class="grid grid-2"><div class="card"><h3>Admin PIN</h3><p class="muted small">The Admin PIN is stored on this device. Change it here whenever you need a new one.</p><form id="pinChangeForm"><label class="field">New PIN (4–12 digits)<input type="password" inputmode="numeric" name="pin" maxlength="12" autocomplete="off"></label><label class="field">Confirm new PIN<input type="password" inputmode="numeric" name="pin2" maxlength="12" autocomplete="off"></label><div class="btn-row"><button class="btn" type="submit">Change PIN</button></div></form></div>' +
+      '<div class="card"><h3>Session</h3><p class="muted small">Admin Mode stays active in this browser tab until you exit.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-exit">Exit Admin</button><button class="btn secondary" data-action="cmd-reset-academy">Reset admin data to defaults</button></div></div></div>';
   }
 
   /* ---------------- Events ---------------- */
@@ -424,11 +435,11 @@
   function handleAction(action, t, id) {
     if (action.indexOf("cmd-") !== 0 && action.indexOf("as-") !== 0 && action.indexOf("lock-") !== 0 && action.indexOf("upd-") !== 0 && action.indexOf("conflict-") !== 0 && action.indexOf("closure-") !== 0 && action !== "reflow" && action !== "rules-save" && action !== "retake-suggest" && action !== "attempts-auto") return false;
     if (action === "cmd-open") { if (commander()) location.hash = "#/commander"; else openPinModal(); return true; }
-    if (!commander() && action !== "upd-import-file" && action !== "upd-import-paste") { H.toast("Commander Mode required."); return true; }
+    if (!commander() && action !== "upd-import-file" && action !== "upd-import-paste") { H.toast("Admin Mode required."); return true; }
     var a;
     switch (action) {
-      case "cmd-recruit-view": location.hash = "#/home"; H.toast("Showing Recruit view. Commander Mode stays unlocked."); return true;
-      case "cmd-exit": setRole("recruit"); location.hash = "#/home"; rerender(); H.toast("Exited Commander Mode."); return true;
+      case "cmd-recruit-view": location.hash = "#/home"; H.toast("Showing Recruit view. Admin Mode stays unlocked."); return true;
+      case "cmd-exit": setRole("recruit"); location.hash = "#/home"; rerender(); H.toast("Exited Admin Mode."); return true;
       case "cmd-reset-academy":
         if (confirm("Reset commander data (locks, assessments, session, closures, update status) to defaults?")) { H.state().academy = C.defaultAcademy(); H.save(); rerender(); }
         return true;
@@ -488,23 +499,28 @@
         var bf = document.getElementById("bundleForm");
         var changelog = bf ? String(bf.elements.changelog.value || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean) : [];
         var bundle = C.buildBundle(A(), H.schedule(), { changelog: changelog, policyNotes: bf ? bf.elements.policyNotes.value : undefined, policyRevision: bf ? bf.elements.policyRevision.value : undefined });
+        var finishBundle = function (bundle) {
         H.download("fccja-monthly-update-" + bundle.bundleVersion + ".json", bundle);
         var out = document.getElementById("bundleOut");
         if (out) out.innerHTML = "Bundle <b>" + esc(bundle.bundleVersion) + "</b> generated · " + esc(bundle.checksum.slice(0, 27)) + "… · expires " + esc(bundle.expiresAt);
         window.__lastBundle = bundle;
         H.toast("Monthly update bundle downloaded.");
+        };
+        if (window.FieldSheets && bundle.commanderData && Array.isArray(bundle.commanderData.sheetFiles) && bundle.commanderData.sheetFiles.length) {
+          window.FieldSheets.enrichBundle(bundle).then(finishBundle).catch(function () { H.toast("Could not read the attached sheet files. The update bundle was not downloaded."); });
+        } else finishBundle(bundle);
         return true;
       }
       case "upd-simulate": A().simulateOverdue = !A().simulateOverdue; H.save(); rerender(); H.toast(A().simulateOverdue ? "30-day overdue simulation on. Switch to Recruit view to see the gate." : "Overdue simulation off."); return true;
       case "upd-sync": C.approvedSync(A()); H.save(); rerender(); H.toast("Approved offline sync verification recorded. 30-day clock restarted."); return true;
       case "upd-import-file":
-        H.pickFile(function (obj) { applyBundleObject(obj); rerender(); });
+        H.pickFile(function (obj) { importUpdate(obj); });
         return true;
       case "upd-import-paste": {
         var ta = document.getElementById(id + "Paste");
         var obj = null;
         try { obj = JSON.parse(ta ? ta.value : ""); } catch (e) { H.toast("The pasted text is not valid JSON."); return true; }
-        applyBundleObject(obj); rerender(); return true;
+        importUpdate(obj); return true;
       }
       case "conflict-apply": {
         var key = id;
@@ -535,12 +551,12 @@
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Commander PIN saved. Commander Mode is open.");
+        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
         return true;
       }
       if (C.checkPin(A(), pin)) {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Commander Mode unlocked.");
+        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }
@@ -604,7 +620,7 @@
       var p1 = String(fd.get("pin") || ""), p2 = String(fd.get("pin2") || "");
       if (!/^\d{4,12}$/.test(p1)) { H.toast("PIN must be 4–12 digits."); return true; }
       if (p1 !== p2) { H.toast("PINs do not match."); return true; }
-      C.setPin(A(), p1); H.save(); H.toast("Commander PIN changed.");
+      C.setPin(A(), p1); H.save(); H.toast("Admin PIN changed.");
       return true;
     }
     return false;

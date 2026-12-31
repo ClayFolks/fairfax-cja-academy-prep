@@ -463,3 +463,30 @@ details.guide ol { padding-left: 20px; }
 @media print {
   @page { size: letter portrait; margin: 0.35in; }
 }
+
+/* Field sheet tabs and offline attached forms */
+.fs-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; min-width: 0; }
+.fs-tab { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 8px 13px; border: 1px solid var(--line-strong, #c3cbd9); border-radius: 999px; background: #fff; color: var(--navy, #0f172a); text-decoration: none; font-size: .92rem; font-weight: 600; overflow-wrap: anywhere; }
+.fs-tab.on { background: var(--navy, #0f172a); border-color: var(--navy, #0f172a); color: #fff; }
+.fs-count { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #f8f1de; color: #1a1405; font-size: .75rem; text-align: center; }
+.fs-panel { margin-bottom: 16px; min-width: 0; overflow-wrap: anywhere; }
+.fs-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.fs-head > div { flex: 1 1 260px; min-width: 0; }
+.fs-head h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.fs-head p, .fs-empty { margin: 0; }
+.fs-empty { margin-top: 12px; }
+.fs-file { margin-top: 12px; padding: 14px; border: 1px solid var(--line, #d9dee8); border-radius: 10px; background: #fff; min-width: 0; }
+.fs-file h3 { margin: 0 0 4px; }
+.fs-file .btn-row { flex-wrap: wrap; }
+.fs-preview { margin-top: 10px; }
+.fs-preview summary { cursor: pointer; font-weight: 600; }
+.fs-image { display: block; max-width: 100%; max-height: 620px; height: auto; object-fit: contain; margin: 10px auto 0; }
+.fs-pdf { display: block; width: 100%; height: 520px; border: 1px solid var(--line, #d9dee8); border-radius: 8px; margin-top: 10px; }
+#fsUploadForm input[type=file], #csForm input[type=file] { max-width: 100%; width: 100%; box-sizing: border-box; }
+@media (max-width: 600px) {
+ .fs-tabs { gap: 6px; }
+ .fs-tab { padding: 7px 10px; font-size: .85rem; }
+ .fs-head > button { width: 100%; }
+ .fs-pdf { height: 360px; }
+}
+@media print { .fs-tabs, .fs-panel { display: none !important; } }

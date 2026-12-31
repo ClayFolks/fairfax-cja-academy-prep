@@ -21,7 +21,7 @@ import * as Core from "./src/academy-core.js";
 import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
   AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen, RoutinePanel, ControlTacticsScreen, TeleCourseScreen, CoveragePanel, mobileDisplaySchedule, mobileSortSchedule, mobileViewingOriginal, mobileToggleOriginalDone,
-  academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
+  FieldSheetsScreen, academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
 type Tab = "home" | "study" | "videos" | "schedule" | "exams" | "cards" | "reference" | "howto";
@@ -106,6 +106,7 @@ export default function App() {
     else if (nav.academy.screen === "practicals") screen = <PracticalsScreen {...ap} id={nav.academy.id} />;
     else if (nav.academy.screen === "assessments") screen = <AssessmentsScreen {...ap} />;
     else if (nav.academy.screen === "tele-course") screen = <TeleCourseScreen state={state} update={update} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} openSchedule={() => setNav({ tab: "schedule" })} />;
+    else if (nav.academy.screen === "sheets") screen = <FieldSheetsScreen state={state} update={update} commander={commander} onAdmin={() => setNav({ tab: "home", academy: { screen: "commander" } })} />;
     else if (nav.academy.screen === "control-tactics") screen = <ControlTacticsScreen state={state} update={update} commander={commander} />;
     else screen = <UpdatesScreen {...ap} />;
   }
@@ -130,7 +131,7 @@ export default function App() {
           <Image source={require("./assets/icon.png")} style={a.logo} />
           <View style={{ flex: 1 }}>
             <Text style={a.brand}>Fairfax County CJA</Text>
-            <Text style={a.brandSub}>{commander ? "COMMANDER MODE" : "ACADEMY PREP"} · 4TH EDITION</Text>
+            <Text style={a.brandSub}>{commander ? "ADMIN MODE" : "ACADEMY PREP"} · 4TH EDITION</Text>
           </View>
           <Pressable onPress={() => setNav({ tab: "home", academy: { screen: "commander" } })} accessibilityRole="button" style={[a.settingsBtn, commander && { backgroundColor: C.gold, borderColor: C.gold }]}>
             <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Admin ✓" : "Admin"}</Text>
@@ -149,6 +150,7 @@ export default function App() {
           <Text style={{ color: "#e2c478", fontSize: 11, fontWeight: "700", letterSpacing: 0.6, marginRight: 4, maxWidth: 76 }}>ACADEMY PAGES</Text>
           {([
             { n: { tab: "home", academy: { screen: "tele-course" } }, label: "Tele-Course" },
+            { n: { tab: "home", academy: { screen: "sheets" } }, label: "Field Sheets" },
             { n: { tab: "home", academy: { screen: "control-tactics" } }, label: "Control Tactics" },
             { n: { tab: "home", academy: { screen: "practicals" } }, label: "Practical Checklists" },
             { n: { tab: "home", academy: { screen: "assessments" } }, label: "Exam & Practical Dates" },
@@ -231,6 +233,7 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
       </Card>
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
+        <Item><Link n={{ tab: "home", academy: { screen: "sheets" } }}>Field Sheets</Link>: view EPO, ECO, TDO, and other forms offline. In Admin Mode, use <B>Upload Sheet (PDF / Image)</B> to attach actual EPO, ECO, TDO, or other sheets, and <B>+ Add Sheet Tab</B> to add tabs for other agency forms.</Item>
         <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
         <H3>Editing Control Tactics in Admin Mode</H3>
         <Item>Commanders can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in Admin Mode. Tap <B>Admin</B> at the top right, open <Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>, and use Edit, Move Up, Move Down, or Delete. Use + Add Rule / Directive to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. Practical evaluation checklists and individual instructor form items are also editable.</Item>
@@ -297,6 +300,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
+    { n: { tab: "home", academy: { screen: "sheets" } }, title: "Field Sheets", desc: "EPO, ECO, TDO, and other agency forms, with files available offline." },
     { n: { tab: "home", academy: { screen: "tele-course" } }, title: "Tele-Course", desc: "Join a live tele-course or watch an assigned or uploaded class video when an instructor is unavailable." },
     { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },
     { n: { tab: "home", academy: { screen: "commander" } }, title: "Admin Console", desc: "Instructor / Admin Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },

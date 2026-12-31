@@ -1009,6 +1009,7 @@
     };
     if (!payload.commanderData) payload.commanderData = {};
     payload.commanderData.controlTactics = ctSnapshot(payload.commanderData.controlTactics);
+    payload.commanderData.sheetFiles = Array.isArray(payload.commanderData.sheetFiles) ? payload.commanderData.sheetFiles : [];
     payload.controlTacticsRules = ctCopy(payload.commanderData.controlTactics);
     delete payload.commanderData.__norm;
     payload.checksum = "sha256:" + sha256(canonical(payload));
@@ -1060,7 +1061,18 @@
     }
     if (Array.isArray(bundle.customClosures)) academy.customClosures = JSON.parse(JSON.stringify(bundle.customClosures));
     if (bundle.retakeRules) academy.retakeRules = JSON.parse(JSON.stringify(bundle.retakeRules));
-    if (bundle.commanderData && typeof bundle.commanderData === "object") academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
+    if (bundle.commanderData && typeof bundle.commanderData === "object") {
+      var previousV4 = academy.v4 || {};
+      academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
+      // Older monthly bundles predate field sheet attachments.
+      if (!Array.isArray(bundle.commanderData.sheetFiles) && Array.isArray(previousV4.sheetFiles)) {
+        academy.v4.sheetFiles = JSON.parse(JSON.stringify(previousV4.sheetFiles));
+        if (!Array.isArray(academy.v4.customSheets)) academy.v4.customSheets = [];
+        (Array.isArray(previousV4.customSheets) ? previousV4.customSheets : []).forEach(function (old) {
+          if (academy.v4.sheetFiles.some(function (f) { return f.sheetId === old.id; }) && !academy.v4.customSheets.some(function (c) { return c.id === old.id; })) academy.v4.customSheets.push(JSON.parse(JSON.stringify(old)));
+        });
+      }
+    }
     if (bundle.controlTacticsRules && typeof bundle.controlTacticsRules === "object" && Array.isArray(bundle.controlTacticsRules.ruleItems)) {
       if (!academy.v4 || typeof academy.v4 !== "object") academy.v4 = {};
       academy.v4.controlTactics = ctSnapshot(bundle.controlTacticsRules);

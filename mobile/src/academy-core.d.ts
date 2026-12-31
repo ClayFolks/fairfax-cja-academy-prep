@@ -98,3 +98,5 @@ export function ctFormLine(item: CTFormItem): string;
 export function ctSetFormItems(c: CTRulesData, id: string, list: CTFormItem[]): void;
 export function ctReset(c: CTRulesData): void;
 export function ctValidSection(s: string): boolean;
+
+export function canonical(obj: unknown): string;

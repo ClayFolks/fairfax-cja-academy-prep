@@ -115,3 +115,16 @@ export function shuffle<T>(arr: T[]): T[] {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+
+export type CustomFieldSheet = { id: string; tabName?: string; title: string; subtitle?: string; body: string; url?: string };
+export type FieldSheetFile = { id: string; sheetId: string; name: string; type: string; size: number; uploadedAt: string; label?: string };
+export type FieldSheetData = { customSheets: CustomFieldSheet[]; sheetFiles: FieldSheetFile[] };
+export const FIELD_SHEETS: { id: string; title: string; subtitle: string; desc: string }[] = [
+  { id: "epo", title: "EPO", subtitle: "Emergency Protective Order", desc: "Virginia §§ 16.1-253.4 and 19.2-152.8 quick-sheet, expiration rule, service and VCIN checklist." },
+  { id: "eco", title: "ECO", subtitle: "Emergency Custody Order", desc: "Virginia § 37.2-808 quick-sheet, 8-hour custody period, evaluation, and transport checklist." },
+  { id: "tdo", title: "TDO", subtitle: "Temporary Detention Order", desc: "Virginia § 37.2-809 quick-sheet, CSB pre-screening, execution window, and custody transfer." },
+  { id: "tow", title: "Tow Sheet", subtitle: "Vehicle Tow / Impound Report", desc: "Vehicle information, VIN and plate, tow company, reason for tow, and inventory checklist." },
+  { id: "csl", title: "Crime Scene Log Sheet", subtitle: "Scene Security Log", desc: "Incident details, perimeter, chronological entry/exit log, and chain-of-custody reminders." },
+  { id: "merrifield", title: "Merrifield Crisis Response Center", subtitle: "Fairfax-Falls Church CSB", desc: "Intake and drop-off checklist, required documents, and weapon security reminders." },
+  { id: "fi", title: "Field Interview & Miranda", subtitle: "FI Notes & Miranda Advisement", desc: "Structured field interview notes and a verbatim Miranda advisement checklist." },
+];

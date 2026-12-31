@@ -137,7 +137,12 @@
     if (Array.isArray(raw.teamsMaterials)) out.teamsMaterials = raw.teamsMaterials.map(normMaterial).filter(Boolean);
     if (Array.isArray(raw.directoryFields)) out.directoryFields = raw.directoryFields.filter(function (f) { return f && f.label; }).map(function (f) { return { id: str(f.id) || uid("df"), label: str(f.label, 60) }; });
     if (Array.isArray(raw.directory)) out.directory = raw.directory.map(normDirectory).filter(Boolean);
-    if (Array.isArray(raw.customSheets)) out.customSheets = raw.customSheets.filter(function (s) { return s && s.title; }).map(function (s) { return { id: str(s.id) || uid("cs"), title: str(s.title, 160), body: str(s.body, 8000), url: safeUrl(s.url) }; });
+    if (Array.isArray(raw.customSheets)) out.customSheets = raw.customSheets.filter(function (s) { return s && s.title; }).map(function (s) {
+      var c = { id: str(s.id) || uid("cs"), title: str(s.title, 160), body: str(s.body, 8000), url: safeUrl(s.url) };
+      if (s.tabName) c.tabName = str(s.tabName, 40);
+      if (s.subtitle) c.subtitle = str(s.subtitle, 200);
+      return c;
+    });
     if (Array.isArray(raw.reminders)) out.reminders = raw.reminders.filter(function (r) { return r && r.text; }).map(function (r) { return { id: str(r.id) || uid("rm"), category: str(r.category, 40) || "officer-safety", text: str(r.text, 400) }; });
     if (Array.isArray(raw.gymSheets)) out.gymSheets = raw.gymSheets.filter(function (g) { return g && g.title; }).map(normGym);
     // Preserve Control Tactics and instructor coverage imported in monthly update bundles.
@@ -905,7 +910,7 @@
     var list = V().directory;
     H.main().innerHTML = H.pageHead("Academy Contacts", "Instructors & supervisors directory", "Phone numbers, email addresses, offices, and contact details for academy instructors and supervisors. Tap a phone number to call or an email address to write.",
       commander() ? '<a class="btn" href="#/commander/directory">Edit directory</a>' : "") +
-      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, false); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Commander adds instructors and supervisors in Commander Mode.</div>');
+      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, false); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Commander adds instructors and supervisors in Admin Mode.</div>');
   }
   function cmdDirectory() {
     var fields = V().directoryFields;
@@ -1003,27 +1008,31 @@
       sec("Waiver / invocation", '<div class="form-lines">' + field(s, "advised", "Time advised", false, "time") + field(s, "response", "Response (waived / invoked silence / invoked counsel)") + area(s, "statement", "Statement summary (use the person's own words where possible)") + "</div>") + DISCLAIMER;
     return "";
   }
+  window.FieldSheets && window.FieldSheets.init({
+    H: function () { return H; }, V: V, admin: commander, sheets: SHEETS, safeUrl: safeUrl,
+    render: function (id) { var y = window.scrollY; viewSheets(id); window.scrollTo(0, y); }
+  });
   function viewSheets(id) {
     var main = H.main();
     if (!id) {
-      main.innerHTML = H.pageHead("Recruit Reference & Practice", "Field sheets & forms", "Necessary sheets for recruits: tow sheet, crime scene log, protective orders, emergency custody and detention, Merrifield Crisis Response Center, and field interview notes. Fill them in on this device and print each sheet individually.",
-        commander() ? '<button class="btn" data-action="cs-add">+ Add custom sheet</button>' : "") +
+      main.innerHTML = H.pageHead("Recruit Reference & Practice", "Field sheets & forms", "Necessary sheets for recruits: tow sheet, crime scene log, protective orders, emergency custody and detention, Merrifield Crisis Response Center, and field interview notes. Fill them in on this device and print each sheet individually.") +
+        window.FieldSheets.tabs("") +
         '<div class="sheet-grid">' + SHEETS.map(function (s) { return '<a class="sheet-tile" href="#/sheets/' + s.id + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(s.sub) + "</div><h3>" + esc(s.title) + "</h3><p>" + esc(s.desc) + '</p><span class="go">Open sheet →</span></a>'; }).join("") +
-        V().customSheets.map(function (c) { return '<a class="sheet-tile" href="#/sheets/' + esc(c.id) + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Commander sheet</div><h3>' + esc(c.title) + "</h3><p>" + esc((c.body || "").slice(0, 140)) + (c.url ? " · Link included" : "") + '</p><span class="go">Open sheet →</span></a>'; }).join("") + "</div>";
+        V().customSheets.map(function (c) { return '<a class="sheet-tile" href="#/sheets/' + esc(encodeURIComponent(c.id)) + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(c.subtitle || "Admin sheet") + "</div><h3>" + esc(c.title) + "</h3><p>" + esc((c.body || "").slice(0, 140)) + (c.url ? " · Link included" : "") + '</p><span class="go">Open sheet →</span></a>'; }).join("") + "</div>";
+      window.FieldSheets.hydrate();
       return;
     }
     var custom = V().customSheets.filter(function (c) { return c.id === id; })[0];
     var known = SHEETS.filter(function (s) { return s.id === id; })[0];
-    if (!custom && !known) { main.innerHTML = '<div class="card empty">Sheet not found. <a href="#/sheets">Back to field sheets</a></div>'; return; }
-    var body = custom ? sheetBanner(custom.title, "Commander sheet") + '<div class="sheet-section">' + String(custom.body || "").split(/\n/).map(function (l) { return l.trim() ? "<p>" + esc(l) + "</p>" : ""; }).join("") + (custom.url ? '<p><a href="' + esc(custom.url) + '" target="_blank" rel="noopener">Open linked document</a></p>' : "") + "</div>" : sheetBody(id);
-    main.innerHTML = '<div class="btn-row sheet-toolbar" style="margin-bottom:14px"><a class="btn secondary" href="#/sheets">← All field sheets</a><button class="btn gold" data-action="print-now">Print Sheet</button>' + (custom ? "" : '<button class="btn secondary" data-action="sheet-clear" data-id="' + esc(id) + '">Clear entries</button>') + (custom && commander() ? '<button class="btn secondary" data-action="cs-edit" data-id="' + esc(id) + '">Edit</button><button class="btn danger" data-action="cs-delete" data-id="' + esc(id) + '">Delete</button>' : "") + "</div>" +
+    if (!custom && !known) { main.innerHTML = '<div class="card empty">Sheet not found. <a href="#/sheets">Back to field sheets</a></div>' + window.FieldSheets.tabs(""); return; }
+    var body = custom ? sheetBanner(custom.title, custom.subtitle || "Admin sheet") + '<div class="sheet-section">' + String(custom.body || "").split(/\n/).map(function (l) { return l.trim() ? "<p>" + esc(l) + "</p>" : ""; }).join("") + (custom.url ? '<p><a href="' + esc(custom.url) + '" target="_blank" rel="noopener">Open linked document</a></p>' : "") + "</div>" : sheetBody(id);
+    main.innerHTML = window.FieldSheets.tabs(id) +
+      '<div class="btn-row sheet-toolbar" style="margin-bottom:14px"><a class="btn secondary" href="#/sheets">← All field sheets</a><button class="btn gold" data-action="print-now">Print Sheet</button>' + (custom ? "" : '<button class="btn secondary" data-action="sheet-clear" data-id="' + esc(id) + '">Clear entries</button>') + (custom && commander() ? '<button class="btn secondary" data-action="cs-edit" data-id="' + esc(id) + '">Edit Sheet Tab</button><button class="btn danger" data-action="cs-delete" data-id="' + esc(id) + '">Delete Sheet Tab</button>' : "") + "</div>" +
+      window.FieldSheets.panel(id) +
       '<div class="sheet-doc" id="sheetDoc">' + body + "</div>";
+    window.FieldSheets.hydrate();
   }
-  function customSheetForm(c) {
-    var x = c || { title: "", body: "", url: "" };
-    H.openModal("<h2>" + (c ? "Edit custom sheet" : "Add custom agency sheet") + '</h2><form id="csForm" data-id="' + (c ? esc(c.id) : "") + '"><div class="form-grid"><label class="field full">Sheet title<input type="text" name="title" required maxlength="160" value="' + esc(x.title) + '"></label>' +
-      '<label class="field full">Sheet content (one line per item)<textarea name="body" rows="8" maxlength="8000">' + esc(x.body) + '</textarea></label><label class="field full">Link to document (optional)<input type="url" name="url" value="' + esc(x.url) + '" placeholder="https://…"></label></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">Save</button></div></form>');
-  }
+  function customSheetForm(c) { window.FieldSheets.customForm(c); }
 
   /* ---------------- Legal courses ---------------- */
   var legalTab = "all";
@@ -1104,7 +1113,7 @@
     H.openModal('<h2>Edit reminder</h2><form id="rmEditForm" data-id="' + esc(r.id) + '"><div class="form-grid"><label class="field">Category<select name="category">' + REMINDER_CATEGORIES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === r.category ? " selected" : "") + ">" + esc(c[1]) + "</option>"; }).join("") + '</select></label><label class="field full">Reminder text<textarea name="text" maxlength="400" required>' + esc(r.text) + '</textarea></label></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">Save</button></div></form>');
   }
   function cmdCustomSheets() {
-    return '<div class="section-card"><div class="section-head"><h2>Commander custom sheets</h2><button class="btn" data-action="cs-add">+ Add custom sheet</button></div><p class="muted small">Custom agency sheets and links appear on the Field Sheets page for recruits.</p>' +
+    return '<div class="section-card"><div class="section-head"><h2>Admin custom sheets</h2><button class="btn" data-action="cs-add">+ Add Sheet Tab</button></div><p class="muted small">Custom agency sheets and links appear on the Field Sheets page for recruits.</p>' +
       (V().customSheets.length ? V().customSheets.map(function (c) { return '<div class="teams-item"><div class="grow"><b>' + esc(c.title) + '</b><div class="muted small">' + esc((c.body || "").slice(0, 160)) + '</div></div><div class="btn-row"><a class="btn small secondary" href="#/sheets/' + esc(c.id) + '">Open</a><button class="btn small secondary" data-action="cs-edit" data-id="' + esc(c.id) + '">Edit</button><button class="btn small danger" data-action="cs-delete" data-id="' + esc(c.id) + '">Delete</button></div></div>'; }).join("") : '<div class="muted-box">No custom sheets yet.</div>') + "</div>";
   }
 
@@ -1224,6 +1233,7 @@
     if (!t) return false;
     var action = t.getAttribute("data-action");
     var id = t.getAttribute("data-id") || "";
+    if ((action === "cs-delete" || action.indexOf("fs-") === 0) && window.FieldSheets) return window.FieldSheets.action(action, id);
     if (action === "more-open") { openMore(); return true; }
     if (action === "more-close") { if (e.target === t || t.tagName === "BUTTON") closeMore(); return true; }
     if (action === "more-link") { closeMore(); return true; }
@@ -1251,7 +1261,7 @@
     // commander-only actions
     var cmdActions = ["ed-", "col-", "bd-", "tl-", "tm-", "dir-", "df-", "rm-", "cs-", "gym-edit", "gym-delete"];
     if (!cmdActions.some(function (p) { return action.indexOf(p) === 0; })) return false;
-    if (!commander()) { toast("Commander Mode required."); return true; }
+    if (!commander()) { toast("Admin Mode required."); return true; }
     var row, x;
     if (action === "ed-add") { var k = t.getAttribute("data-kind"); editorForm(k === "item" ? "item" : "assessment", k, null); return true; }
     if (action === "ed-edit") { row = findRow(id); if (row.obj) editorForm(row.src, null, row.obj); return true; }
@@ -1312,11 +1322,12 @@
   function onSubmit(e) {
     var f = e.target;
     if (!f || !f.id) return false;
+    if (f.id === "csForm" || f.id === "fsUploadForm") { e.preventDefault(); window.FieldSheets.submit(f); return true; }
     var fd = new FormData(f);
     var ids = ["edForm", "catAddForm", "bdForm", "tlForm", "tlEditForm", "tmForm", "dirForm", "dfForm", "rmForm", "rmEditForm", "csForm", "gymForm", "gymEditForm", "ptLogForm"];
     if (ids.indexOf(f.id) < 0) return false;
     e.preventDefault();
-    if (f.id !== "ptLogForm" && f.id !== "gymForm" && !commander()) { toast("Commander Mode required."); return true; }
+    if (f.id !== "ptLogForm" && f.id !== "gymForm" && !commander()) { toast("Admin Mode required."); return true; }
     var x;
     if (f.id === "edForm") {
       var src = f.getAttribute("data-src"), id = f.getAttribute("data-id");
@@ -1387,14 +1398,6 @@
       var rem = { id: rid || uid("rm"), category: fd.get("category") || "officer-safety", text: text.slice(0, 400) };
       if (rid) V().reminders = V().reminders.map(function (y) { return y.id === rid ? rem : y; }); else V().reminders.push(rem);
       save(); H.closeModal(); H.route(); toast("Reminder saved."); return true;
-    }
-    if (f.id === "csForm") {
-      var cid = f.getAttribute("data-id");
-      var ct = String(fd.get("title") || "").trim();
-      if (!ct) { toast("Enter a sheet title."); return true; }
-      var cs = { id: cid || uid("cs"), title: ct.slice(0, 160), body: String(fd.get("body") || "").slice(0, 8000), url: safeUrl(fd.get("url")) };
-      if (cid) V().customSheets = V().customSheets.map(function (y) { return y.id === cid ? cs : y; }); else V().customSheets.push(cs);
-      save(); H.closeModal(); if (!cid) location.hash = "#/sheets"; H.route(); toast("Custom sheet saved."); return true;
     }
     if (f.id === "gymForm" || f.id === "gymEditForm") {
       var gid = f.getAttribute("data-id");
@@ -1553,7 +1556,7 @@
       refreshAll(); return true;
     }
     if (action.indexOf("rt-") !== 0) return false;
-    if (!commander()) { toast("Commander Mode required."); return true; }
+    if (!commander()) { toast("Admin Mode required."); return true; }
     if (action === "rt-reset") {
       if (confirm("Reset the Commander Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.")) { C.resetCustomToOriginal(customSched(), A(), template()); refreshAll(); toast("Custom Schedule reset to the Original Standard Routine."); }
       return true;
@@ -1584,7 +1587,7 @@
   }
   function routineSubmit(f) {
     if (!f || f.id !== "rtForm") return false;
-    if (!commander()) { toast("Commander Mode required."); return true; }
+    if (!commander()) { toast("Admin Mode required."); return true; }
     var fd = new FormData(f);
     var key = f.getAttribute("data-key");
     var fields = { title: fd.get("title"), phase: fd.get("phase"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date") || "", start: fd.get("start") || "", end: fd.get("end") || "", position: fd.get("position") };

@@ -50,7 +50,7 @@
     window.scrollTo(0, y);
   }
   function commitCT(change, message) {
-    if (!commander()) { toast("Commander Mode required."); return false; }
+    if (!commander()) { toast("Admin Mode required."); return false; }
     var before = JSON.parse(JSON.stringify(ct()));
     var next = JSON.parse(JSON.stringify(before));
     change(next);
@@ -123,7 +123,7 @@
         '<div class="card">' + formSheetHtml(f) + "</div>";
       return;
     }
-    var html = H.pageHead("Control Tactics Instructors", "Control Tactics", "Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and printable instructor forms." + (commander() ? " Commander Mode: add, edit, reorder, delete, or reset rules, officer directives, and checklists." : "")) +
+    var html = H.pageHead("Control Tactics Instructors", "Control Tactics", "Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and printable instructor forms." + (commander() ? " Admin Mode: add, edit, reorder, delete, or reset rules, officer directives, and checklists." : "")) +
       commanderBar() +
       '<div class="card ct-handbook" id="ctHandbookCard"><div class="ct-handbook-row"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Handbook</div><h2 style="margin:4px 0">Control Tactics Handbook</h2><p class="muted small" style="margin:0">Fairfax County Criminal Justice Academy — Control Tactics Handbook: sterile mat safety rules, Virginia use-of-force standards, handcuffing, weapon retention, ground defense, and printable instructor forms.</p></div>' +
       '<div class="btn-row"><a class="btn gold" id="ctHandbookOpen" href="' + HANDBOOK + '" target="_blank" rel="noopener">Open PDF</a><a class="btn secondary" id="ctHandbookDownload" href="' + HANDBOOK + '" download="Fairfax_CJA_Control_Tactics_Handbook.pdf">Download PDF</a></div></div>' +
@@ -292,7 +292,7 @@
         '<a class="btn secondary" href="#/schedule">Attach to a class in Schedule</a></div>' +
         '<p class="muted small">New entries here are standalone. To attach coverage to a specific class block, open Schedule and choose <b>Instructor Coverage</b> on that block. Share coverage with other devices through <a href="#/updates">Monthly Update Bundles</a>.</p></section>';
     } else {
-      html += '<section class="tele-unlock"><p>Instructors &amp; Commanders: enter Commander Mode to post a Live Tele-Course link or upload a class video.</p>' +
+      html += '<section class="tele-unlock"><p>Instructors &amp; Commanders: enter Admin Mode to post a Live Tele-Course link or upload a class video.</p>' +
         '<button type="button" class="btn small secondary" data-action="cmd-open">Enter Admin Mode</button></section>';
     }
     if (!list.length) {
@@ -390,7 +390,7 @@
     if (action === "cov-watch") { watchVideo(id); return true; }
     if (action.indexOf("ct-") === 0 || action.indexOf("cov-") === 0) {
       if (action === "cov-attend") return false;
-      if (!commander()) { toast("Commander Mode required."); return true; }
+      if (!commander()) { toast("Admin Mode required."); return true; }
     } else return false;
     var x;
     if (action === "ct-rule-add") { ruleForm(null, id); return true; }
@@ -473,7 +473,7 @@
   function onSubmit(fm) {
     if (!fm || !fm.id) return false;
     if (["ctRuleForm", "ctDocForm", "ctFormEdit", "covForm"].indexOf(fm.id) < 0) return false;
-    if (!commander()) { toast("Commander Mode required."); return true; }
+    if (!commander()) { toast("Admin Mode required."); return true; }
     var fd = new FormData(fm);
     var id = fm.getAttribute("data-id");
     if (fm.id === "ctRuleForm") {
