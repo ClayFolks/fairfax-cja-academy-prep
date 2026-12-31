@@ -176,6 +176,8 @@
     if (x.custom && typeof x.custom === "object") Object.keys(x.custom).forEach(function (k) { custom[k] = str(x.custom[k], 200); });
     var entry = { id: str(x.id) || uid("dir"), name: name, rank: str(x.rank || x.title, 120), division: str(x.division || x.subject, 120), phone: str(x.phone, 40), email: str(x.email, 120), office: str(x.office || x.room, 80), custom: custom, example: !!x.example };
     if (x.notes) entry.notes = str(x.notes, 1000);
+    var ta = C.normalizeTabAccess(x.tabAccess);
+    entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : ta;
     return entry;
   }
   function normGym(g) {
@@ -304,7 +306,7 @@
     H.openModal('<h2>All recruit reminders</h2><p class="muted small">' + lib.length + ' reminders across officer safety, gun safety, cruiser checks, appearance, and traffic stops.</p>' +
       REMINDER_CATEGORIES.map(function (c) {
         var items = lib.filter(function (r) { return r.category === c[0]; });
-        return '<h3 style="margin-top:14px"><span class="cat-badge" style="--c:' + c[2] + '">' + esc(c[1]) + "</span></h3><ul>" + items.map(function (r) { return "<li>" + esc(r.text) + (r.builtin ? "" : ' <span class="muted small">(added by Commander)</span>') + "</li>"; }).join("") + "</ul>";
+        return '<h3 style="margin-top:14px"><span class="cat-badge" style="--c:' + c[2] + '">' + esc(c[1]) + "</span></h3><ul>" + items.map(function (r) { return "<li>" + esc(r.text) + (r.builtin ? "" : ' <span class="muted small">(added by Admin)</span>') + "</li>"; }).join("") + "</ul>";
       }).join("") + '<div class="modal-actions"><button type="button" class="btn" data-action="modal-close">Close</button></div>');
   }
 
@@ -698,7 +700,7 @@
   function cmdBirthdays() {
     var list = V().birthdays.slice().sort(function (a, b) { return a.month - b.month || a.day - b.day || a.name.localeCompare(b.name); });
     return '<div class="grid grid-2" style="margin-bottom:16px">' + birthdayCard(false) +
-      '<div class="card"><div class="section-head"><h2>Bulk import roster</h2></div><p class="muted small">Paste or upload a CSV or JSON roster exported from a commander spreadsheet. CSV format: <code>Name,MM-DD,Squad</code> (one recruit per line; a header row is optional). JSON: <code>[{"name":"…","birthday":"MM-DD","squad":"…"}]</code>.</p>' +
+      '<div class="card"><div class="section-head"><h2>Bulk import roster</h2></div><p class="muted small">Paste or upload a CSV or JSON roster exported from an admin spreadsheet. CSV format: <code>Name,MM-DD,Squad</code> (one recruit per line; a header row is optional). JSON: <code>[{"name":"…","birthday":"MM-DD","squad":"…"}]</code>.</p>' +
       '<label class="field">Paste roster<textarea id="bdPaste" rows="5" placeholder="Name,MM-DD,Squad"></textarea></label>' +
       '<div class="btn-row"><button class="btn" data-action="bd-import-paste">Import pasted roster</button><button class="btn secondary" data-action="bd-import-file">Upload CSV / JSON file</button><button class="btn secondary" data-action="bd-export">Export roster (JSON)</button></div></div></div>' +
       '<div class="section-card"><div class="section-head"><h2>Recruit roster (' + list.length + ')</h2><button class="btn" data-action="bd-add">+ Add recruit</button></div>' +
@@ -1125,7 +1127,7 @@
     var body = document.getElementById("ptBody");
     if (ptTab === "gym") {
       var sheets = V().gymSheets;
-      body.innerHTML = '<div class="section-card"><div class="section-head"><div><h2>Academy PT / CT &amp; gym sheets</h2><p class="muted small" style="margin:4px 0 0">Ready for Academy Gym Sheets — Commanders or recruits can add or import official PT/CT sheets below.</p></div></div>' +
+      body.innerHTML = '<div class="section-card"><div class="section-head"><div><h2>Academy PT / CT &amp; gym sheets</h2><p class="muted small" style="margin:4px 0 0">Ready for Academy Gym Sheets — Admins or recruits can add or import official PT/CT sheets below.</p></div></div>' +
         (sheets.length ? sheets.map(function (g) { return '<div class="workout-card" id="gym-' + esc(g.id) + '"><div class="section-head"><div><h3 style="margin:0">' + esc(g.title) + '</h3><div class="muted small">' + esc(g.focus || "") + (g.date ? " · " + esc(g.date) : "") + '</div></div><div class="btn-row"><button class="btn small secondary" data-action="gym-print" data-id="' + esc(g.id) + '">Print workout card</button>' + (commander() ? '<button class="btn small secondary" data-action="gym-edit" data-id="' + esc(g.id) + '">Edit</button><button class="btn small danger" data-action="gym-delete" data-id="' + esc(g.id) + '">Delete</button>' : "") + "</div></div>" +
           String(g.body || "").split(/\n/).map(function (l) { return l.trim() ? "<div>" + esc(l) + "</div>" : ""; }).join("") + (g.link ? '<p style="margin:6px 0 0"><a href="' + esc(g.link) + '" target="_blank" rel="noopener">Open linked sheet (PDF)</a></p>' : "") + "</div>"; }).join("") : '<div class="muted-box">No gym sheets added yet.</div>') + "</div>" +
         '<div class="section-card"><h2>Add / import gym sheet</h2><form id="gymForm"><div class="form-grid"><label class="field">Title<input type="text" name="title" required maxlength="160" placeholder="e.g., Week 2 PT circuit"></label><label class="field">Focus area<input type="text" name="focus" maxlength="120" placeholder="e.g., Upper body & core"></label><label class="field">Date (optional)<input type="date" name="date"></label><label class="field">PDF / sheet link (optional)<input type="url" name="link" placeholder="https://…"></label>' +
@@ -1198,7 +1200,7 @@
           '<a class="card feature" href="#/athletic-trainer"><h3>Athletic Trainer</h3><p>Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching routines, and recovery guides.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/pt"><h3>PT / CT &amp; Gym</h3><p>Academy gym sheets, home conditioning progressions, and your personal PT log.</p><span class="go">Open →</span></a>' +
           '<a class="card feature" href="#/directory"><h3>Instructors &amp; Supervisors</h3><p>Directory with phone, email, office, and Admin-defined contact fields.</p><span class="go">Open →</span></a>' +
-          '<a class="card feature" href="#/teams"><h3>Teams Materials</h3><p>Course materials and channel links shared by commanders from Microsoft Teams.</p><span class="go">Open →</span></a>');
+          '<a class="card feature" href="#/teams"><h3>Teams Materials</h3><p>Course materials and channel links shared by admins from Microsoft Teams.</p><span class="go">Open →</span></a>');
       }
       // color next-on-schedule card
       var nextTitle = main.querySelector(".card .chip");
@@ -1331,6 +1333,7 @@
     if (action === "tl-edit") { x = V().teamsLinks.filter(function (m) { return m.id === id; })[0]; if (x) linkForm(x); return true; }
     if (action === "tl-delete") { if (confirm("Delete this Teams link?")) { V().teamsLinks = V().teamsLinks.filter(function (m) { return m.id !== id; }); save(); H.route(); } return true; }
     if (action.indexOf("dir-") === 0 && !commander()) { toast("Admin Mode required."); return true; }
+    if ((action.indexOf("dir-") === 0 || action === "df-delete") && window.StaffAccess && !window.StaffAccess.canAdminTab("directory")) { toast("View-only for " + window.StaffAccess.actingName() + " — Directory & Staff Access is managed by authorized staff."); return true; }
     if (action === "dir-add") { directoryForm(null); return true; }
     if (action === "dir-edit") { x = V().directory.filter(function (d) { return d.id === id; })[0]; if (x) directoryForm(x); return true; }
     if (action === "dir-delete") { if (confirm("Delete this staff member from the directory?")) { V().directory = V().directory.filter(function (d) { return d.id !== id; }); save(); H.route(); } return true; }
@@ -1445,6 +1448,10 @@
         if (!existingField) { existingField = { id: uid("df"), label: newLabel }; V().directoryFields.push(existingField); }
         d.custom[existingField.id] = newValue;
       }
+      var accessBoxes = f.querySelectorAll('input[name="tabAccess"]');
+      if (accessBoxes.length) d.tabAccess = C.normalizeTabAccess(Array.prototype.filter.call(accessBoxes, function (b) { return b.checked; }).map(function (b) { return b.value; })) || [];
+      else if (previous && Array.isArray(previous.tabAccess)) d.tabAccess = previous.tabAccess.slice();
+      else if (!did) d.tabAccess = [];
       if (did) V().directory = V().directory.map(function (y) { return y.id === did ? d : y; }); else V().directory.push(d);
       save(); H.closeModal(); H.route(); toast("Staff member saved."); return true;
     }

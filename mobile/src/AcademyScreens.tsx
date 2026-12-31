@@ -15,6 +15,9 @@ import { GROUPS, handbook, scheduleTemplate, units, unitById } from "./content";
 import practicalsJson from "./data/practical-checklists.json";
 import { addFieldSheetsToBundle, currentSchedule, receiveFieldSheetsFromBundle, type AppState } from "./store";
 import { Button, C, Card, Chip, PageHead, Progress, Stat, st } from "./ui";
+import { canAdminTab, setActingStaff, useActingStaff, type TabKey } from "./staff-access";
+import { ActingAsBar, ViewOnlyNotice } from "./StaffAccessUI";
+import { directoryData } from "./store";
 
 export type Checklist = { id: string; title: string; category: string; unitId: string; summary: string; items: string[] };
 export const practicals = (practicalsJson as unknown as { checklists: Checklist[] }).checklists;
@@ -333,11 +336,12 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
 /* ---------------- Commander console ---------------- */
 const CMD_TABS: [string, string][] = [["overview", "Overview"], ["order", "Curriculum & Schedule Order"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Settings"]];
 
-export function CommanderScreen({ state, update, commander, setCommander, exportJson, importJson }: Props) {
+export function CommanderScreen({ state, update, commander, setCommander, exportJson, importJson, open }: Props) {
   const [pin, setPin] = useState("");
   const [pin2, setPin2] = useState("");
   const [err, setErr] = useState("");
   const [tab, setTab] = useState("overview");
+  useActingStaff();
   const ac = academyOf(state);
   const mutate = (fn: (a: Academy, sched: ScheduleLike, p: AppState) => void) => update((p) => { const n = clone(p); const a = academyOf(n); const s = schedOf(n); fn(a, s, n); n.academy = a; n.schedule = s as unknown as AppState["schedule"]; return n; });
   if (!commander) {
@@ -357,7 +361,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
                 if (!/^\d{4,12}$/.test(p)) { setErr("PIN must be 4–12 digits."); return; }
                 if (p !== pin2.trim()) { setErr("PINs do not match."); return; }
                 mutate((a) => { Core.setPin(a, p); });
-                setCommander(true); setErr(""); setPin(""); setPin2("");
+                setCommander(true); setActingStaff(""); setErr(""); setPin(""); setPin2("");
               }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
             </>
           ) : (
@@ -369,7 +373,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
                 const p = pin.trim();
                 if (Core.checkPin(ac, p)) {
                   if (String(ac.pin).indexOf("sha256:") !== 0) mutate((a) => { Core.setPin(a, p); });
-                  setCommander(true); setErr(""); setPin("");
+                  setCommander(true); setActingStaff(""); setErr(""); setPin("");
                 } else setErr("Incorrect PIN.");
               }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
             </>
@@ -386,14 +390,15 @@ export function CommanderScreen({ state, update, commander, setCommander, export
           <Pressable key={k} onPress={() => setTab(k)} style={[m.choice, tab === k && m.choiceOn]}><Text style={[m.choiceText, tab === k && { color: "#fff" }]}>{label}</Text></Pressable>
         ))}
       </View>
-      {tab === "overview" ? <Overview ac={ac} state={state} setCommander={setCommander} /> : null}
-      {tab === "assessments" ? <CmdAssessments ac={ac} mutate={mutate} /> : null}
-      {tab === "locks" ? <CmdLocks ac={ac} state={state} mutate={mutate} /> : null}
-      {tab === "updates" ? <CmdUpdates ac={ac} state={state} mutate={mutate} update={update} exportJson={exportJson} importJson={importJson} /> : null}
-      {tab === "holidays" ? <CmdHolidays ac={ac} state={state} mutate={mutate} /> : null}
-      {tab === "timelapse" ? <CmdTimelapse ac={ac} state={state} mutate={mutate} /> : null}
-      {tab === "order" ? <><RoutinePanel state={state} update={update} commander={commander} order /><CurriculumOrderPanel state={state} update={update} /></> : null}
-      {tab === "settings" ? <CmdSettings ac={ac} mutate={mutate} setCommander={setCommander} /> : null}
+      <ActingAsBar state={state} />
+      {tab === "overview" ? <><Overview ac={ac} state={state} setCommander={setCommander} /><StaffAccessSummaryCard state={state} openDirectory={() => open({ screen: "directory" })} /></> : null}
+      {tab === "assessments" ? (canAdminTab(state, commander, "exams") ? <CmdAssessments ac={ac} mutate={mutate} /> : <ViewOnlyNotice state={state} tab="exams" />) : null}
+      {tab === "locks" ? (canAdminTab(state, commander, "locks") ? <CmdLocks ac={ac} state={state} mutate={mutate} /> : <ViewOnlyNotice state={state} tab="locks" />) : null}
+      {tab === "updates" ? (canAdminTab(state, commander, "updates") ? <CmdUpdates ac={ac} state={state} mutate={mutate} update={update} exportJson={exportJson} importJson={importJson} /> : <ViewOnlyNotice state={state} tab="updates" />) : null}
+      {tab === "holidays" ? (canAdminTab(state, commander, "schedule") ? <CmdHolidays ac={ac} state={state} mutate={mutate} /> : <ViewOnlyNotice state={state} tab="schedule" />) : null}
+      {tab === "timelapse" ? (canAdminTab(state, commander, "schedule") ? <CmdTimelapse ac={ac} state={state} mutate={mutate} /> : <ViewOnlyNotice state={state} tab="schedule" />) : null}
+      {tab === "order" ? (canAdminTab(state, commander, "schedule") ? <><RoutinePanel state={state} update={update} commander={commander} order /><CurriculumOrderPanel state={state} update={update} /></> : <ViewOnlyNotice state={state} tab="schedule" />) : null}
+      {tab === "settings" ? (canAdminTab(state, commander, "updates") ? <CmdSettings ac={ac} mutate={mutate} setCommander={setCommander} /> : <><ViewOnlyNotice state={state} tab="updates" /><Button title="Exit Admin" kind="secondary" small onPress={() => { setCommander(false); setActingStaff(""); }} /></>) : null}
     </View>
   );
 }
@@ -422,7 +427,7 @@ function Overview({ ac, state, setCommander }: { ac: Academy; state: AppState; s
       <Card>
         <Text style={st.h3}>Demo controls</Text>
         <Text style={st.muted}>Exit Admin Mode to see exactly what recruits see, including locks and the monthly update gate.</Text>
-        <Button title="Exit Admin (Recruit view)" kind="secondary" onPress={() => setCommander(false)} style={{ marginTop: 8, alignSelf: "flex-start" }} />
+        <Button title="Exit Admin (Recruit view)" kind="secondary" onPress={() => { setCommander(false); setActingStaff(""); }} style={{ marginTop: 8, alignSelf: "flex-start" }} />
       </Card>
     </View>
   );
@@ -808,7 +813,7 @@ function CmdSettings({ ac, mutate, setCommander }: { ac: Academy; mutate: Mutate
       <Card>
         <Text style={st.h3}>Session</Text>
         <View style={[st.row, { gap: 8 }]}>
-          <Button title="Exit Admin" kind="secondary" small onPress={() => setCommander(false)} />
+          <Button title="Exit Admin" kind="secondary" small onPress={() => { setCommander(false); setActingStaff(""); }} />
           <Button title="Reset admin data to defaults" kind="secondary" small onPress={() => Alert.alert("Reset", "Reset locks, assessments, session, closures, and update status to defaults?", [{ text: "Cancel" }, { text: "Reset", style: "destructive", onPress: () => mutate((a, _s, p) => { const d = Core.defaultAcademy(); a.locks = {}; a.session = d.session; a.customClosures = []; a.assessments = d.assessments; a.retakeRules = d.retakeRules; a.checklistDone = {}; a.update = d.update; a.simulateOverdue = false; }) }])} />
         </View>
         <Text style={[st.muted, { marginTop: 6 }]}>{Core.pinIsSet(ac) ? "An Admin PIN is saved on this device." : "No Admin PIN is saved on this device yet."}</Text>
@@ -895,7 +900,8 @@ export function mobileViewingOriginal(state: AppState, commander: boolean): bool
 }
 export function mobileToggleOriginalDone(a: Academy, id: string, done: boolean) { RC.originalDoneMap(a)["item:" + id] = done; }
 
-export function RoutinePanel({ state, update, commander, order }: { state: AppState; update: Update; commander: boolean; order?: boolean }) {
+export function RoutinePanel({ state, update, commander, order, canEdit }: { state: AppState; update: Update; commander: boolean; order?: boolean; canEdit?: boolean }) {
+  const editable = commander && canEdit !== false;
   const [, force] = useState(0);
   const ac = academyOf(state);
   const r = RC.routineOf(ac);
@@ -923,7 +929,7 @@ export function RoutinePanel({ state, update, commander, order }: { state: AppSt
         </View>
       ) : <Text style={st.muted}>Your Admin selected this routine for recruits.</Text>}
       {view === "original" ? <Text style={[st.muted, { fontSize: 13, marginTop: 6 }]}>The Original Standard Routine is the built-in academy sequence. It is kept unchanged{commander ? "; edits and reordering always apply to the Admin Custom Schedule." : " and is read-only."}</Text> : null}
-      {commander ? (
+      {editable ? (
         <View style={{ marginTop: 10 }}>
           <View style={[st.row, { alignItems: "center" }]}>
             <Switch value={r.offerBothRoutines} onValueChange={(v) => mutate((a) => RC.setOfferBoth(a, v))} accessibilityLabel="Offer Both to Recruits" />
@@ -1073,7 +1079,9 @@ async function openControlTacticsHandbook() {
 
 type CTDraft = { id: string | null; section: string; index: number; title: string; body: string; citation: string };
 
-export function ControlTacticsScreen({ state, update, commander }: { state: AppState; update: Update; commander: boolean }) {
+export function ControlTacticsScreen({ state, update, commander: adminUnlocked }: { state: AppState; update: Update; commander: boolean }) {
+  useActingStaff();
+  const commander = canAdminTab(state, adminUnlocked, "controlTactics");
   const ac = academyOf(state);
   const ct = ctOf(ac);
   const [large, setLarge] = useState<number | null>(null);
@@ -1084,7 +1092,7 @@ export function ControlTacticsScreen({ state, update, commander }: { state: AppS
     if (!commander) return;
     update((p) => { const n = clone(p); const a = academyOf(n); fn(ctOf(a)); n.academy = a; return n; });
   };
-  if (!commander && Core.locked(ac, "control-tactics")) return <LockedCard what="Control Tactics" />;
+  if (!adminUnlocked && Core.locked(ac, "control-tactics")) return <LockedCard what="Control Tactics" />;
 
   const confirmAction = (title: string, message: string, label: string, action: () => void) => {
     if (!commander) return;
@@ -1188,6 +1196,8 @@ export function ControlTacticsScreen({ state, update, commander }: { state: AppS
   return (
     <View>
       <PageHead eyebrow="Control Tactics Instructors" title="Control Tactics" desc="Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and instructor forms." />
+      {adminUnlocked ? <ActingAsBar state={state} /> : null}
+      {adminUnlocked && !commander ? <ViewOnlyNotice state={state} tab="controlTactics" /> : null}
       {commander ? (
         <Card style={{ borderColor: C.gold, backgroundColor: "#fffdf5" }}>
           <Text style={st.h2}>Admin Mode · Edit Control Tactics</Text>
@@ -1476,10 +1486,12 @@ function CoverageEditor({ entry, itemId, onClose, onSave, initialMode }: { entry
 }
 
 /* ---------------- Dedicated Tele-Course screen ---------------- */
-export function TeleCourseScreen({ state, update, commander, open, openSchedule }: { state: AppState; update: Update; commander: boolean; open: (n: AcademyNav) => void; openSchedule: () => void }) {
+export function TeleCourseScreen({ state, update, commander: adminUnlocked, open, openSchedule }: { state: AppState; update: Update; commander: boolean; open: (n: AcademyNav) => void; openSchedule: () => void }) {
   type Editing = { key: number; entry: CoverageEntry | null; mode: "tele" | "video" };
   const [editing, setEditing] = useState<Editing | null>(null);
   const list = coverageOf(academyOf(state));
+  useActingStaff();
+  const commander = canAdminTab(state, adminUnlocked, "teleCourse");
   const items = currentSchedule(state).items;
   const mutate = (fn: (l: CoverageEntry[]) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(coverageOf(a)); n.academy = a; return n; });
   const begin = (entry: CoverageEntry | null, mode: "tele" | "video") => setEditing({ key: Date.now(), entry, mode });
@@ -1497,6 +1509,8 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
   return (
     <View>
       <PageHead eyebrow="Academy Pages · Instructor Coverage" title="Tele-Course & Class Video Coverage" desc="When an instructor is unavailable, join a live tele-course here or watch an assigned or uploaded class video in class." />
+      {adminUnlocked ? <ActingAsBar state={state} /> : null}
+      {adminUnlocked && !commander ? <ViewOnlyNotice state={state} tab="teleCourse" /> : null}
       {commander ? (
         <Card>
           <View style={{ gap: 8 }}>
@@ -1505,12 +1519,12 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
             <Button kind="secondary" title="Attach to a class in Schedule" onPress={openSchedule} />
           </View>
         </Card>
-      ) : (
+      ) : !adminUnlocked ? (
         <Card>
           <Text style={st.muted}>Instructors & Admins: enter Admin Mode to post a Live Tele-Course link or upload a class video.</Text>
           <Button small kind="secondary" title="Enter Admin Mode" onPress={() => open({ screen: "commander", id: "tele-course" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
         </Card>
-      )}
+      ) : null}
       {commander && editing ? (
         <CoverageEditor key={editing.key} entry={editing.entry} itemId={editing.entry?.itemId ?? ""} initialMode={editing.mode} onClose={() => setEditing(null)} onSave={(e) => {
           mutate((l) => { const i = l.findIndex((x) => x.id === e.id); if (i >= 0) l[i] = e; else l.push(e); });
@@ -1520,7 +1534,7 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
       {!list.length ? (
         <Card>
           <Text style={st.h2}>No tele-courses or class videos yet</Text>
-          <Text style={st.muted}>When an instructor or commander posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</Text>
+          <Text style={st.muted}>When an instructor or admin posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</Text>
           <Button small kind="secondary" title="Open Monthly Update" onPress={() => open({ screen: "updates" })} style={{ alignSelf: "flex-start", marginTop: 8 }} />
         </Card>
       ) : (
@@ -1537,3 +1551,12 @@ export function TeleCourseScreen({ state, update, commander, open, openSchedule 
 
 export { FieldSheetsScreen } from "./FieldSheetsScreen";
 export { AthleticTrainerScreen, DirectoryScreen } from "./AthleticTrainerScreen";
+
+function StaffAccessSummaryCard({ state, openDirectory }: { state: AppState; openDirectory: () => void }) {
+  const list = directoryData(state);
+  return <Card>
+    <Text style={st.h3}>Staff Tab Access</Text>
+    <Text style={st.muted}>Assign which tabs each of the {list.length} staff members can manage: Schedule & Holidays, Exams & Attempts, Course Locks & Content, Control Tactics, Field Sheets & MSR, Tele-Course & Videos, Athletic Trainer, Directory & Staff Access, and Monthly Offline Updates. Use Acting as to operate or test Admin Mode as a staff member.</Text>
+    <Button small title="Manage Staff Tab Access" onPress={openDirectory} style={{ marginTop: 8, alignSelf: "flex-start" }} />
+  </Card>;
+}

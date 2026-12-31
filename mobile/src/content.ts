@@ -615,5 +615,5 @@ import * as AthleticTrainerContentImport from "./athletic-trainer-data.js";
 export const AthleticTrainerContent = AthleticTrainerContentImport;
 export type { ATData, ATItem } from "./athletic-trainer-data.js";
 import { defaultDirectory as getDefaultDirectory } from "./academy-core.js";
-export type DirectoryEntry = { id: string; name: string; rank: string; division: string; phone: string; email: string; office: string; custom: Record<string, string>; example: boolean; notes?: string };
+export type DirectoryEntry = { id: string; name: string; rank: string; division: string; phone: string; email: string; office: string; custom: Record<string, string>; example: boolean; notes?: string; tabAccess?: string[] };
 export const DEFAULT_DIRECTORY: DirectoryEntry[] = getDefaultDirectory();

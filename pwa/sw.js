@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v15";
+const CACHE = "fccja-academy-prep-v16";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -16,6 +16,7 @@ const ASSETS = [
   "./features.js",
   "./control-tactics.js",
   "./howto.js",
+  "./staff-access.js",
   "./features.css",
   "./videos.js",
   "./videos.css",

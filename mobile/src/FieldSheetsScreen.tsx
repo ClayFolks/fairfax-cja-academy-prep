@@ -5,15 +5,19 @@ import * as Sharing from "expo-sharing";
 import { FIELD_SHEETS, type FieldSheetFile } from "./content";
 import { fieldSheetData, fieldSheetUri, pickFieldSheetFiles, removeFieldSheetFiles, updateFieldSheets, type AppState } from "./store";
 import { Button, C, Card, PageHead, st } from "./ui";
+import { canAdminTab, useActingStaff } from "./staff-access";
+import { ActingAsBar, ViewOnlyNotice } from "./StaffAccessUI";
 import { MedicalStatusReport } from "./MedicalStatusReport";
 
 type Draft = { id?: string; tabName: string; title: string; subtitle: string; body: string; url: string };
 type FileDraft = { sheetId: string; replace?: FieldSheetFile; label: string };
 
-export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSheet = "epo" }: {
+export function FieldSheetsScreen({ state, update, commander: adminUnlocked, onAdmin, initialSheet = "epo" }: {
   initialSheet?: string;
   state: AppState; update: (fn: (p: AppState) => AppState) => void; commander: boolean; onAdmin: () => void;
 }) {
+  useActingStaff();
+  const commander = canAdminTab(state, adminUnlocked, "sheets");
   const data = fieldSheetData(state);
   const [selected, setSelected] = useState(initialSheet);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -95,6 +99,8 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
   return (
     <View>
       <PageHead eyebrow="Recruit Reference & Practice" title="Field sheets & forms" desc="EPO, ECO, TDO, MSR (Medical Status Report), and other agency forms. Attached files are stored offline on this device." />
+      {adminUnlocked ? <ActingAsBar state={state} /> : null}
+      {adminUnlocked && !commander ? <ViewOnlyNotice state={state} tab="sheets" /> : null}
       <View style={[st.row, { gap: 8, marginBottom: 14 }]}>
         {all.map((s) => (
           <Pressable key={s.id} accessibilityRole="tab" accessibilityState={{ selected: s.id === active.id }} onPress={() => setSelected(s.id)}
@@ -151,7 +157,7 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
             })} />
           </View>
         ) : null}
-        {!commander ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
+        {!adminUnlocked ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
       </Card>
       {active.id === "msr" ? <MedicalStatusReport /> : null}
           </> : null}
@@ -175,7 +181,7 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
             })} />
           </View>
         ) : null}
-        {!commander ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
+        {!adminUnlocked ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
       </Card>
       <Card>
         <Text style={st.h2}>Uploaded Sheets — {active.label}</Text>

@@ -291,9 +291,70 @@
     ["couch", "Ms. Couch", "Academy Scheduling & Exams", "Civilian Staff", []],
     ["august", "Anna M. August, MS, LAT, ATC, CSCS", "Athletic Trainer & Director of Injury Care and Prevention", "Injury Care Clinic", ["anna"]]
   ];
+
+  /* ---------------- Staff Tab Access Permissions ---------------- */
+  var TAB_ACCESS_AREAS = [
+    { key: "schedule", label: "Schedule & Holidays", desc: "Edit schedule blocks, holidays, curriculum order, and print sheets" },
+    { key: "exams", label: "Exams & Attempts", desc: "Schedule written and practical exams and 2nd & 3rd attempts" },
+    { key: "locks", label: "Course Locks & Content", desc: "Lock or unlock units, modules, exams, and study materials" },
+    { key: "controlTactics", label: "Control Tactics", desc: "Add, edit, reorder, or delete rules, directives, checklists, and forms" },
+    { key: "sheets", label: "Field Sheets & MSR", desc: "Upload EPO, ECO, TDO, and MSR PDFs or images and add or edit custom sheet tabs" },
+    { key: "teleCourse", label: "Tele-Course & Videos", desc: "Manage live tele-course links and class coverage videos" },
+    { key: "athleticTrainer", label: "Athletic Trainer", desc: "Edit Injury Care Clinic hours and contact, stretching and recovery guides, and handouts" },
+    { key: "directory", label: "Directory & Staff Access", desc: "Add, edit, or delete staff and manage staff tab access permissions" },
+    { key: "updates", label: "Monthly Offline Updates", desc: "Export, import, or publish monthly offline update bundles and admin settings" }
+  ];
+  var TAB_ACCESS_KEYS = TAB_ACCESS_AREAS.map(function (a) { return a.key; });
+  var TAB_ACCESS_PRESETS = [
+    { id: "full", label: "Full Admin", access: TAB_ACCESS_KEYS.slice() },
+    { id: "instructor", label: "Instructor", access: ["schedule", "controlTactics", "sheets", "teleCourse"] },
+    { id: "scheduling", label: "Scheduling & Exams", access: ["schedule", "exams", "locks", "sheets", "directory"] },
+    { id: "athletic", label: "Athletic Trainer", access: ["athleticTrainer", "sheets"] },
+    { id: "view", label: "View Only", access: [] }
+  ];
+  var STAFF_DEFAULT_PRESET = { kim: "full", bowers: "full", couch: "scheduling", august: "athletic" };
+  function tabAccessPreset(id) {
+    var p = TAB_ACCESS_PRESETS.filter(function (x) { return x.id === id; })[0];
+    return p ? p.access.slice() : [];
+  }
+  function normalizeTabAccess(list) {
+    if (!Array.isArray(list)) return null;
+    return TAB_ACCESS_KEYS.filter(function (k) { return list.indexOf(k) >= 0; });
+  }
+  function staffKeyOf(entry) {
+    for (var i = 0; i < DIRECTORY_STAFF.length; i++) if (directoryMatches(entry, DIRECTORY_STAFF[i])) return DIRECTORY_STAFF[i][0];
+    return "";
+  }
+  function defaultTabAccessFor(entry) {
+    var key = staffKeyOf(entry);
+    if (!key) return [];
+    return tabAccessPreset(STAFF_DEFAULT_PRESET[key] || "instructor");
+  }
+  function backfillTabAccess(v) {
+    if (!v || !Array.isArray(v.directory)) return v;
+    v.directory.forEach(function (d) {
+      if (!d || typeof d !== "object") return;
+      var norm = normalizeTabAccess(d.tabAccess);
+      d.tabAccess = norm === null ? defaultTabAccessFor(d) : norm;
+    });
+    return v;
+  }
+  function tabAccessLabel(key) {
+    var a = TAB_ACCESS_AREAS.filter(function (x) { return x.key === key; })[0];
+    return a ? a.label : key;
+  }
+  function isFullTabAccess(list) {
+    var n = normalizeTabAccess(list) || [];
+    return n.length === TAB_ACCESS_KEYS.length;
+  }
+  function matchingPreset(list) {
+    var n = (normalizeTabAccess(list) || []).join(",");
+    var p = TAB_ACCESS_PRESETS.filter(function (x) { return x.access.join(",") === n; })[0];
+    return p ? p.id : "custom";
+  }
   function defaultDirectory() {
     return DIRECTORY_STAFF.map(function (s) {
-      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false };
+      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
     });
   }
   function directoryTokens(name) {
@@ -313,7 +374,7 @@
   var NEW_DIRECTORY_STAFF = ["depoto", "mulhorn", "skowronski", "lascola"];
   function migrateDirectory(v) {
     if (!v || typeof v !== "object") v = {};
-    if (v.directoryStaffVersion === 2 && Array.isArray(v.directory)) return v;
+    if (v.directoryStaffVersion === 2 && Array.isArray(v.directory)) return backfillTabAccess(v);
     var defs = defaultDirectory();
     var oldExamples = {
       "dir-ex-1": "Example — Academy Commander",
@@ -371,6 +432,7 @@
       }
     });
     v.directory = list;
+    backfillTabAccess(v);
     v.directoryStaffVersion = 2;
     if (!Array.isArray(v.directoryFields)) v.directoryFields = [];
     list.forEach(function (d) {
@@ -1562,6 +1624,7 @@
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
     CT_RULE_SECTIONS: CT_RULE_SECTIONS, ctRules: ctRules, ctCommitRules: ctCommitRules, ctFormItems: ctFormItems, ctFormLine: ctFormLine, ctSetFormItems: ctSetFormItems, ctReset: ctReset, ctValidSection: ctValidSection,
     defaultDirectory: defaultDirectory, migrateDirectory: migrateDirectory,
+    TAB_ACCESS_AREAS: TAB_ACCESS_AREAS, TAB_ACCESS_KEYS: TAB_ACCESS_KEYS, TAB_ACCESS_PRESETS: TAB_ACCESS_PRESETS, tabAccessPreset: tabAccessPreset, normalizeTabAccess: normalizeTabAccess, defaultTabAccessFor: defaultTabAccessFor, backfillTabAccess: backfillTabAccess, tabAccessLabel: tabAccessLabel, isFullTabAccess: isFullTabAccess, matchingPreset: matchingPreset, staffKeyOf: staffKeyOf,
     defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
     itemDate: itemDate, calendarDateLabel: calendarDateLabel, scheduleWeekRange: scheduleWeekRange, scheduleDayDate: scheduleDayDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,

@@ -5,9 +5,13 @@ import * as Sharing from "expo-sharing";
 import { AthleticTrainerContent as D, type FieldSheetFile, type DirectoryEntry, type ATData, type ATItem } from "./content";
 import { athleticTrainerData, directoryData, fieldSheetData, fieldSheetUri, pickFieldSheetFiles, removeFieldSheetFiles, saveAthleticTrainerData, saveDirectoryData, updateFieldSheets, type AppState } from "./store";
 import { Button, C, Card, PageHead, st } from "./ui";
+import { TAB_ACCESS_AREAS, TAB_ACCESS_PRESETS, accessBadges, canAdminTab, matchingPreset, staffAccess, tabAccessPreset, type TabKey } from "./staff-access";
+import { ActingAsBar, ViewOnlyNotice } from "./StaffAccessUI";
+import { useActingStaff } from "./staff-access";
 
 type Props = { state: AppState; update: (fn: (p: AppState) => AppState) => void; commander: boolean; openMSR: () => void };
 const HANDOUTS = "athletic-trainer-handouts";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const newId = (prefix: string) => prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 const dial = (p: string) => { void Linking.openURL("tel:" + p.split(/x|ext/i)[0].replace(/[^\d+]/g, "")).catch(() => Alert.alert("Phone", p)); };
 
@@ -26,7 +30,9 @@ function confirm(title: string, message: string, label: string, run: () => void)
   Alert.alert(title, message, [{ text: "Cancel", style: "cancel" }, { text: label, style: "destructive", onPress: run }]);
 }
 
-export function AthleticTrainerScreen({ state, update, commander, openMSR }: Props) {
+export function AthleticTrainerScreen({ state, update, commander: adminUnlocked, openMSR }: Props) {
+  useActingStaff();
+  const commander = canAdminTab(state, adminUnlocked, "athleticTrainer");
   const d = athleticTrainerData(state), c = d.clinic;
   const [clinic, setClinic] = useState<ATData["clinic"] | null>(null);
   const [item, setItem] = useState<ATItem | null>(null);
@@ -105,6 +111,8 @@ export function AthleticTrainerScreen({ state, update, commander, openMSR }: Pro
 
   return <View>
     <PageHead eyebrow="Academy Pages · Injury Care & Prevention" title="Athletic Trainer" desc="Warm up, stretch after training, and find injury care and recovery resources. Available offline to all recruits and staff." />
+    {adminUnlocked ? <ActingAsBar state={state} /> : null}
+    {adminUnlocked && !commander ? <ViewOnlyNotice state={state} tab="athleticTrainer" /> : null}
     <Button kind="gold" title="Open MSR — Medical Status Report" onPress={openMSR} style={{ marginBottom: 14 }} />
     {commander ? <View style={[st.row, { gap: 8, marginBottom: 14 }]}>
       <Button title="Edit Clinic Details" onPress={() => setClinic({ ...c })} />
@@ -193,18 +201,28 @@ export function AthleticTrainerScreen({ state, update, commander, openMSR }: Pro
 
 export function DirectoryScreen({ state, update, commander, openTrainer }: { state: AppState; update: Props["update"]; commander: boolean; openTrainer: () => void }) {
   const list = directoryData(state);
+  const canManage = canAdminTab(state, commander, "directory");
   const [draft, setDraft] = useState<DirectoryEntry | null>(null);
   const [newField, setNewField] = useState({ label: "", value: "" });
   const fields: [keyof Pick<DirectoryEntry, "name" | "rank" | "division" | "phone" | "email" | "office">, string, number][] = [
     ["name", "Name / Rank", 120], ["division", "Agency", 120], ["rank", "Role / Subjects", 120],
     ["phone", "Phone", 40], ["email", "Email", 120], ["office", "Office / Room", 80]
   ];
+  const draftAccess: TabKey[] = draft ? staffAccess(draft) : [];
+  const setAccess = (access: TabKey[]) => setDraft(p => p ? { ...p, tabAccess: access } : p);
+  const openDraft = (d: DirectoryEntry) => { setNewField({ label: "", value: "" }); setDraft({ ...d, custom: { ...d.custom }, tabAccess: staffAccess(d) }); };
   return <View>
     <PageHead eyebrow="Academy Pages · Academy Contacts" title="Instructors & Supervisors Directory" desc="Contact details for academy instructors, supervisors, and staff." />
-    {commander ? <Button title="+ Add Staff" kind="gold" style={{ marginBottom: 14 }} onPress={() => { setNewField({ label: "", value: "" }); setDraft({ id: newId("dir"), name: "", rank: "", division: "", phone: "", email: "", office: "", notes: "", custom: {}, example: false }); }} /> : <Text style={[st.muted, { marginBottom: 12 }]}>Admins can add or edit staff in Admin Mode.</Text>}
+    {commander ? <ActingAsBar state={state} /> : null}
+    {commander && !canManage ? <ViewOnlyNotice state={state} tab="directory" /> : null}
+    {canManage ? <Button title="+ Add Staff" kind="gold" style={{ marginBottom: 14 }} onPress={() => openDraft({ id: newId("dir"), name: "", rank: "", division: "", phone: "", email: "", office: "", notes: "", custom: {}, example: false, tabAccess: tabAccessPreset("instructor") })} /> : !commander ? <Text style={[st.muted, { marginBottom: 12 }]}>Admins can add or edit staff in Admin Mode.</Text> : null}
     {list.map(p => <Card key={p.id}>
       <Text style={st.h2}>{p.name}</Text>
       <Text style={st.body}>{[p.rank, p.division].filter(Boolean).join(" · ")}</Text>
+      <View style={[st.row, { gap: 6, marginTop: 8, alignItems: "center" }]} accessibilityLabel={"Tab access for " + p.name}>
+        <Text style={{ fontSize: 11, fontWeight: "700", color: C.slate, letterSpacing: 0.4 }}>TAB ACCESS:</Text>
+        {accessBadges(p).map(b => <View key={b.label} style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1, backgroundColor: b.tone === "full" ? "#fdf3d3" : b.tone === "view" ? "#f1f5f9" : "#e8eef7", borderColor: b.tone === "full" ? "#e6cf7a" : "#c7d5ea" }}><Text style={{ fontSize: 12, fontWeight: "600", color: b.tone === "full" ? "#6b4e00" : "#1e3a5f" }}>{b.label}</Text></View>)}
+      </View>
       {p.phone ? <Text style={[st.body, { marginTop: 8 }]}>Phone: {p.phone}</Text> : null}
       {p.email ? <Text style={st.body}>Email: {p.email}</Text> : null}
       {p.office ? <Text style={st.body}>Office: {p.office}</Text> : null}
@@ -214,23 +232,23 @@ export function DirectoryScreen({ state, update, commander, openTrainer }: { sta
         {p.phone ? <Button small kind="secondary" title="Call" onPress={() => dial(p.phone)} /> : null}
         {p.email ? <Button small kind="secondary" title="Email" onPress={() => { void Linking.openURL("mailto:" + p.email).catch(() => Alert.alert("Email", p.email)); }} /> : null}
         {(p.id === "dir-staff-august" || /Anna.*August/i.test(p.name)) ? <Button small kind="secondary" title="Athletic Trainer" onPress={openTrainer} /> : null}
-        {commander ? <>
-          <Button small title="Edit" onPress={() => { setNewField({ label: "", value: "" }); setDraft({ ...p, custom: { ...p.custom } }); }} />
+        {canManage ? <>
+          <Button small title="Edit" onPress={() => openDraft(p)} />
           <Button small kind="danger" title="Delete" onPress={() => confirm("Delete directory entry?", p.name, "Delete", () => update(s => saveDirectoryData(s, directoryData(s).filter(x => x.id !== p.id))))} />
         </> : null}
       </View>
     </Card>)}
     {!list.length ? <Card><Text style={st.muted}>The directory is empty.</Text></Card> : null}
-    {commander && draft ? <Editor title={list.some(p => p.id === draft.id) ? "Edit Staff" : "Add Staff"} onClose={() => setDraft(null)} onSave={() => {
+    {canManage && draft ? <Editor title={list.some(p => p.id === draft.id) ? "Edit Staff" : "Add Staff"} onClose={() => setDraft(null)} onSave={() => {
       if (!draft.name.trim()) { Alert.alert("Directory", "Enter a name."); return; }
-      if (draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) { Alert.alert("Directory", "Enter a valid email address."); return; }
+      if (draft.email.trim() && !EMAIL_RE.test(draft.email.trim())) { Alert.alert("Directory", "Enter a valid email address."); return; }
       const label = newField.label.trim().slice(0, 60), value = newField.value.trim().slice(0, 200);
       if (!label && value) { Alert.alert("Directory", "Enter a label for the new custom field."); return; }
       const fieldId = newId("df");
       update(s => {
         const cur = directoryData(s);
         const customFields = directoryFields(s).slice();
-        const next = { ...draft, name: draft.name.trim(), notes: (draft.notes || "").trim(), custom: { ...draft.custom }, example: false };
+        const next = { ...draft, name: draft.name.trim(), notes: (draft.notes || "").trim(), custom: { ...draft.custom }, example: false, tabAccess: staffAccess(draft) };
         if (label) {
           let field = customFields.find(f => f.label.toLowerCase() === label.toLowerCase());
           if (!field) { field = { id: fieldId, label }; customFields.push(field); }
@@ -246,6 +264,20 @@ export function DirectoryScreen({ state, update, commander, openTrainer }: { sta
       {directoryFields(state).map(f => <Field key={f.id} label={f.label} value={draft.custom[f.id] || ""} maxLength={200} onChange={v => setDraft(p => p ? { ...p, custom: { ...p.custom, [f.id]: v } } : p)} />)}
       <Field label="New custom field (optional)" value={newField.label} maxLength={60} onChange={v => setNewField(p => ({ ...p, label: v }))} />
       <Field label="Custom field value" value={newField.value} maxLength={200} onChange={v => setNewField(p => ({ ...p, value: v }))} />
+      <View style={{ marginTop: 16, borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 12 }}>
+        <Text style={st.h3}>Tab Access Permissions</Text>
+        <Text style={[st.muted, { fontSize: 13 }]}>Choose a role preset, then fine-tune individual tabs. These permissions apply when Admin Mode is used with Acting as set to this staff member.</Text>
+        <View style={[st.row, { gap: 6, marginTop: 8 }]}>
+          {TAB_ACCESS_PRESETS.map(pr => <Button key={pr.id} small kind={matchingPreset(draftAccess) === pr.id ? "primary" : "secondary"} title={pr.label} onPress={() => setAccess(tabAccessPreset(pr.id))} />)}
+        </View>
+        {TAB_ACCESS_AREAS.map(area => {
+          const on = draftAccess.indexOf(area.key) >= 0;
+          return <Pressable key={area.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={area.label} onPress={() => setAccess(on ? draftAccess.filter(k => k !== area.key) : TAB_ACCESS_AREAS.map(x => x.key).filter(k => k === area.key || draftAccess.indexOf(k) >= 0))} style={{ flexDirection: "row", gap: 10, alignItems: "flex-start", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: "#eef2f7" }}>
+            <View style={{ width: 22, height: 22, borderRadius: 4, borderWidth: 2, borderColor: on ? C.navy : C.lineStrong, backgroundColor: on ? C.navy : "#fff", alignItems: "center", justifyContent: "center" }}>{on ? <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14 }}>✓</Text> : null}</View>
+            <View style={{ flex: 1 }}><Text style={{ fontWeight: "700", color: C.navy }}>{area.label}</Text><Text style={[st.muted, { fontSize: 12 }]}>{area.desc}</Text></View>
+          </Pressable>;
+        })}
+      </View>
     </Editor> : null}
   </View>;
 }

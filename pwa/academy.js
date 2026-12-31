@@ -551,12 +551,12 @@
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
         return true;
       }
       if (C.checkPin(A(), pin)) {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }
@@ -716,7 +716,7 @@
       });
     }
     if (route.name === "settings") {
-      main.insertAdjacentHTML("beforeend", '<div class="card" style="margin-top:16px"><h2>Admin Mode</h2><p class="muted">Instructors and commanders manage exam scheduling, retakes, locks, monthly updates, and the session timelapse.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-open">' + (commander() ? "Open Admin Console" : "Enter Admin Mode") + "</button></div></div>");
+      main.insertAdjacentHTML("beforeend", '<div class="card" style="margin-top:16px"><h2>Admin Mode</h2><p class="muted">Instructors and admins manage exam scheduling, retakes, locks, monthly updates, and the session timelapse.</p><div class="btn-row"><button class="btn secondary" data-action="cmd-open">' + (commander() ? "Open Admin Console" : "Enter Admin Mode") + "</button></div></div>");
     }
   }
 

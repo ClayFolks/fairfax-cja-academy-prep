@@ -606,3 +606,25 @@ details.guide ol { padding-left: 20px; }
   .fs-reference:not([open]) { display: none !important; }
   .fs-reference { border: 0; margin: 0; }
 }
+
+/* Staff Tab Access */
+.admin-acting-bar { background: #fff8e6; border-bottom: 2px solid var(--gold, #c9a227); }
+.admin-acting-inner { max-width: 1180px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: #1f2937; }
+.acting-as { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.acting-as select { max-width: 340px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font: inherit; }
+.staff-access-card .acting-as { margin-top: 6px; flex-wrap: wrap; }
+.staff-access-notice { display: flex; gap: 8px; align-items: flex-start; background: #f1f5f9; border: 1px solid #cbd5e1; border-left: 4px solid #64748b; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; color: #334155; }
+.access-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.access-label { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .04em; }
+.access-pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e8eef7; color: #1e3a5f; border: 1px solid #c7d5ea; }
+.access-pill.full { background: #fdf3d3; color: #6b4e00; border-color: #e6cf7a; }
+.access-pill.view { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+.tab-access-fieldset { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; margin-top: 6px; }
+.tab-access-fieldset legend { font-weight: 700; padding: 0 6px; }
+.preset-row { margin: 6px 0 10px; flex-wrap: wrap; }
+.tab-access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.tab-access-option { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+.tab-access-option input { margin-top: 3px; }
+.tab-access-option small { display: block; color: #64748b; font-size: 12px; }
+[data-access-hidden] { display: none !important; }
+@media print { .admin-acting-bar, .staff-access-notice { display: none !important; } }

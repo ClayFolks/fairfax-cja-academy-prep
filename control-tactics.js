@@ -292,12 +292,12 @@
         '<a class="btn secondary" href="#/schedule">Attach to a class in Schedule</a></div>' +
         '<p class="muted small">New entries here are standalone. To attach coverage to a specific class block, open Schedule and choose <b>Instructor Coverage</b> on that block. Share coverage with other devices through <a href="#/updates">Monthly Update Bundles</a>.</p></section>';
     } else {
-      html += '<section class="tele-unlock"><p>Instructors &amp; Commanders: enter Admin Mode to post a Live Tele-Course link or upload a class video.</p>' +
+      html += '<section class="tele-unlock"><p>Instructors &amp; Admins: enter Admin Mode to post a Live Tele-Course link or upload a class video.</p>' +
         '<button type="button" class="btn small secondary" data-action="cmd-open">Enter Admin Mode</button></section>';
     }
     if (!list.length) {
       html += '<section class="card empty tele-empty"><h2>No tele-courses or class videos yet</h2>' +
-        "<p>When an instructor is unavailable and an instructor or commander posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</p>" +
+        "<p>When an instructor is unavailable and an instructor or admin posts a Live Tele-Course or assigns a Class Video, it will appear here. This includes coverage attached to a class in Schedule and standalone sessions.</p>" +
         '<p>If your commander gave you a Monthly Update Bundle, import it in <a href="#/updates">Monthly Update</a> to see the latest coverage.</p>' +
         '<div class="btn-row tele-empty-actions"><a class="btn secondary" href="#/schedule">Open Schedule</a><a class="btn secondary" href="#/videos">Open Videos</a></div></section>';
     } else {

@@ -58,7 +58,7 @@
           '<b><a href="#/sheets">Field Sheets</a>:</b> switch between EPO, ECO, TDO, <a href="#/sheets/msr">MSR (Medical Status Report)</a>, and the other sheet tabs to preview, open, print, or download attached forms offline. In <b>MSR (Medical Status Report)</b>, review the filing guide, fill in the report (saved only on your device), and use <b>Print / Save MSR PDF</b> for a one-page copy or <b>Clear Form</b> to remove your entries. In Admin Mode, use <b>Upload Sheet (PDF / Image)</b> to attach agency EPO, ECO, TDO, MSR, or other PDF, image, and Word files, and <b>+ Add Sheet Tab</b> to create tabs for additional sheets. Admins can edit or delete custom tabs and replace or delete files. Custom tabs and attachments can be shared in Monthly Offline Update Bundles.',
           '<b><a href=\"#/schedule\">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks.',
         '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b> (FCCJA calendar style with the date range, two mini monthly calendars, a Monday–Friday hourly grid, color-coded exam, TO Counseling, demo/practical, class, lunch, and PT/CT blocks with instructor names, notes rows, and holiday days such as <b>New Year\'s Day — Holiday (Off)</b>), <b>Compact Weekly Table</b> (agenda by week and day with times, categories, instructors, focus, and checkboxes), or <b>Daily Briefing Sheet</b> (one page per day with instructors, tele-course / coverage status, linked study units, and notes space). Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>. Schedule blocks can list their <b>Instructor(s)</b>, and block types include TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical. The schedule includes the academy <b>Week 17 (Dec 14 – Dec 18, 2026)</b> traffic block.',
-          '<b>Original Standard Routine vs. Admin Schedule:</b> when your commander turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
+          '<b>Original Standard Routine vs. Admin Schedule:</b> when your admin turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
         ])) +
 
       section("howto-ct", "For Control Tactics &amp; Instructors", "Control Tactics tab &amp; Instructor Coverage",
@@ -105,6 +105,18 @@
           "<b>Session timelapse &amp; holidays:</b> Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Use <b>Auto-Reflow Around Holidays — Preserving Custom Order</b> to move items off holidays, and <b>Undo Holiday Auto-Reflow</b> to reverse it.",
           '<b>Monthly offline updates:</b> export the 30-day update bundle from the <a href="#/updates">Monthly Update</a> center and have recruits import it; bundles are checked with a SHA-256 checksum.'
         ])) +
+
+      section("howto-staff-access", "For Admins", "Staff Tab Access",
+        '<p>Admins decide which tabs each staff member can manage. The <a href="#/directory">Directory</a> shows a <b>Tab Access</b> line on every staff card.</p>' +
+        steps([
+          'Open <a href="#/directory">Directory</a> in <b>Admin Mode</b> and tap <b>Edit</b> on a staff card (or <b>+ Add Staff</b>).',
+          'Under <b>Tab Access Permissions</b>, pick a role preset: <b>Full Admin</b>, <b>Instructor</b>, <b>Scheduling &amp; Exams</b>, <b>Athletic Trainer</b>, or <b>View Only</b>.',
+          'Fine-tune the nine tab areas with the checkboxes: <b>Schedule &amp; Holidays</b>, <b>Exams &amp; Attempts</b>, <b>Course Locks &amp; Content</b>, <b>Control Tactics</b>, <b>Field Sheets &amp; MSR</b>, <b>Tele-Course &amp; Videos</b>, <b>Athletic Trainer</b>, <b>Directory &amp; Staff Access</b>, and <b>Monthly Offline Updates</b>. Then tap <b>Save Staff</b>.',
+          'To operate or test as a staff member, use the <b>Acting as</b> menu in the Admin Mode bar (or on the Admin Console <b>Staff Tab Access</b> card) and choose that person. Tabs they cannot manage show their content without edit, upload, or delete buttons, plus a note such as “View-only for … is managed by authorized staff.”',
+          'Switch <b>Acting as</b> back to <b>Full Admin (All Tabs)</b> to restore every control. Only Full Admin or staff with <b>Directory &amp; Staff Access</b> can add, edit, or delete staff or change permissions.',
+          'Defaults: Deputy Chief Tonny Kim and Sgt. Bowers are Full Admin; Ms. Couch manages Schedule, Exams, Locks, Field Sheets, and Directory; Anna M. August manages Athletic Trainer and Field Sheets &amp; MSR; sworn Academy instructors manage Schedule, Control Tactics, Field Sheets, and Tele-Course.'
+        ]) +
+        '<p>Staff tab access is saved on this device and travels with Monthly Offline Update Bundles.</p>') +
 
       section("howto-it", "IT &amp; Source Code", "For agency IT",
         '<p>Source code and release files: <a href="' + REPO + '" target="_blank" rel="noopener">github.com/ClayFolks/fairfax-cja-academy-prep</a></p>' +

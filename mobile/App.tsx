@@ -17,6 +17,8 @@ import {
 } from "./src/content";
 import { currentSchedule, emptyState, loadState, migrateAppState, saveState, type AppState } from "./src/store";
 import { Button, C, Card, Chip, CitationLine, PageHead, Progress, Stat, st } from "./src/ui";
+import { canAdminTab, setActingStaff, useActingStaff } from "./src/staff-access";
+import { ActingAsBar, ViewOnlyNotice } from "./src/StaffAccessUI";
 import * as Core from "./src/academy-core.js";
 import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
@@ -113,10 +115,10 @@ export default function App() {
     else screen = <UpdatesScreen {...ap} />;
   }
   else if (nav.settings) screen = <SettingsScreen state={state} update={update} onBack={() => setNav({ tab: "home" })} />;
-  else if (nav.tab === "home") screen = <><CoveragePanel state={state} update={update} commander={commander} home /><HomeScreen state={state} go={go} /></>;
+  else if (nav.tab === "home") screen = <><CoveragePanel state={state} update={update} commander={canAdminTab(state, commander, "teleCourse")} home /><HomeScreen state={state} go={go} /></>;
   else if (nav.tab === "study" && nav.unitId) screen = unitIsLocked(state, commander, nav.unitId) ? <LockedCard what="This study unit" /> : <UnitScreen unitId={nav.unitId} commander={commander} tab={nav.unitTab ?? "notes"} state={state} update={update} go={go} />;
   else if (nav.tab === "study") screen = <StudyScreen state={state} go={go} commander={commander} />;
-  else if (nav.tab === "videos") screen = keyIsLocked(state, commander, "videos") ? <LockedCard what="The Videos Library" /> : <><CoveragePanel state={state} update={update} commander={commander} home /><VideosScreen onSelect={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} /></>;
+  else if (nav.tab === "videos") screen = keyIsLocked(state, commander, "videos") ? <LockedCard what="The Videos Library" /> : <><CoveragePanel state={state} update={update} commander={canAdminTab(state, commander, "teleCourse")} home /><VideosScreen onSelect={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} /></>;
   else if (nav.tab === "schedule") screen = <><SessionPanel state={state} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} /><ScheduleScreen state={state} update={update} go={go}  commander={commander} /></>;
   else if (nav.tab === "exams") screen = keyIsLocked(state, commander, "quizzes") ? <LockedCard what="Practice exams" /> : <ExamScreen key={nav.examUnit ?? "setup"} commander={commander} initialUnit={nav.examUnit} state={state} update={update} go={go} />;
   else if (nav.tab === "cards") screen = keyIsLocked(state, commander, "flashcards") || (nav.deckUnit && (unitIsLocked(state, commander, nav.deckUnit) || keyIsLocked(state, commander, "cards:" + nav.deckUnit))) ? <LockedCard what="Flashcards" /> : <FlashcardScreen key={nav.deckUnit ?? "all"} commander={commander} initialUnit={nav.deckUnit} state={state} update={update} />;
@@ -139,7 +141,7 @@ export default function App() {
             <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Admin ✓" : "Admin"}</Text>
           </Pressable>
           {commander ? (
-            <Pressable onPress={() => { setCommander(false); setNav({ tab: "home" }); }} accessibilityRole="button" accessibilityLabel="Exit Admin and return to Recruit view" style={[a.settingsBtn, { marginLeft: 6, backgroundColor: "#fff" }]}>
+            <Pressable onPress={() => { setCommander(false); setActingStaff(""); setNav({ tab: "home" }); }} accessibilityRole="button" accessibilityLabel="Exit Admin and return to Recruit view" style={[a.settingsBtn, { marginLeft: 6, backgroundColor: "#fff" }]}>
               <Text style={[a.settingsText, { color: C.navy }]}>Exit Admin</Text>
             </Pressable>
           ) : null}
@@ -205,7 +207,7 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
   const Link = ({ n, children }: { n: Nav; children: React.ReactNode }) => <Text style={{ color: "#1d4e89", fontWeight: "700" }} onPress={() => go(n)}>{children}</Text>;
   return (
     <View>
-      <PageHead eyebrow="How to Use · 4th Edition · Session 93" title="How to Use Academy Prep" desc="A quick guide for recruits, instructors, and commanders. Free, works offline, and keeps your progress on this device." />
+      <PageHead eyebrow="How to Use · 4th Edition · Session 93" title="How to Use Academy Prep" desc="A quick guide for recruits, instructors, and admins. Free, works offline, and keeps your progress on this device." />
       <Card>
         <Text style={st.h2}>Quick Start & Offline Install</Text>
         <H3>iPhone / iPad</H3>
@@ -233,7 +235,7 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
         <Item><Link n={{ tab: "reference" }}>Reference & Handbook</Link>: quick-reference guides and the Virginia Law Enforcement & Sheriff's Office Handbook PDF.</Item>
         <Item><Link n={{ tab: "schedule" }}>Schedule</Link>: Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers).</Item>
         <Item><B>Print Schedule Sheets</B> (web app: Schedule → Print Schedule Sheet): three printable formats — Academy Wall Board Grid (FCCJA calendar style with date range, two mini calendars, Monday–Friday hourly grid, color-coded blocks with instructors, notes rows, and holiday days such as New Year's Day — Holiday (Off)), Compact Weekly Table, and Daily Briefing Sheet. Choose one week or all weeks, Color or Ink-saver black & white, then Print / Save PDF. Blocks can list Instructor(s); block types include TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical. Includes the academy Week 17 (Dec 14 – Dec 18, 2026) traffic block.</Item>
-        <Item><B>Original Standard Routine vs. Admin Schedule:</B> when your commander turns on Offer Both to Recruits, the Schedule shows both; switch between them anytime. The Original Standard Routine is always kept unchanged.</Item>
+        <Item><B>Original Standard Routine vs. Admin Schedule:</B> when your admin turns on Offer Both to Recruits, the Schedule shows both; switch between them anytime. The Original Standard Routine is always kept unchanged.</Item>
       </Card>
       <Card>
         <Text style={st.h2}>For Control Tactics & Instructors</Text>
@@ -272,7 +274,17 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
         <Step n={6}>Lock or unlock modules for recruits. Everything is unlocked by default.</Step>
         <Step n={7}>Session timelapse and holidays: Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Auto-Reflow Around Holidays keeps the custom order; Undo reverses it.</Step>
         <Step n={8}>Export the mandatory 30-day offline update bundle from <Link n={{ tab: "home", academy: { screen: "updates" } }}>Monthly Offline Update</Link>; recruits import it, and bundles are checked with a SHA-256 checksum.</Step>
-      </Card>
+            </Card>
+      <Card>
+        <Text style={st.h2}>Staff Tab Access</Text>
+        <Text style={st.body}>Admins decide which tabs each staff member can manage. The <Link n={{ tab: "home", academy: { screen: "directory" } }}>Directory</Link> shows a Tab Access line on every staff card.</Text>
+        <Step n={1}>Open the Directory in Admin Mode and tap <B>Edit</B> on a staff card, or tap <B>+ Add Staff</B>.</Step>
+        <Step n={2}>Under <B>Tab Access Permissions</B>, pick a role preset: Full Admin, Instructor, Scheduling &amp; Exams, Athletic Trainer, or View Only.</Step>
+        <Step n={3}>Fine-tune the nine tab areas: Schedule &amp; Holidays, Exams &amp; Attempts, Course Locks &amp; Content, Control Tactics, Field Sheets &amp; MSR, Tele-Course &amp; Videos, Athletic Trainer, Directory &amp; Staff Access, and Monthly Offline Updates. Then tap <B>Save</B>.</Step>
+        <Step n={4}>To operate or test as a staff member, open the <B>Acting as</B> menu shown in Admin Mode and choose that person. Tabs they cannot manage show their content without edit, upload, or delete buttons, plus a view-only note.</Step>
+        <Step n={5}>Switch <B>Acting as</B> back to <B>Full Admin (All Tabs)</B> to restore every control. Only Full Admin or staff with Directory &amp; Staff Access can add, edit, or delete staff or change permissions.</Step>
+        <Text style={st.body}>Defaults: Deputy Chief Tonny Kim and Sgt. Bowers are Full Admin; Ms. Couch manages Schedule, Exams, Locks, Field Sheets, and Directory; Anna M. August manages Athletic Trainer and Field Sheets &amp; MSR; sworn Academy instructors manage Schedule, Control Tactics, Field Sheets, and Tele-Course. Staff tab access is saved on this device and travels with Monthly Offline Update Bundles.</Text>
+</Card>
       <Card>
         <Text style={st.h2}>IT & Source Code</Text>
         <Text style={st.body}>Source code and release files:</Text>
@@ -295,7 +307,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   const avg = state.attempts.length ? Math.round(state.attempts.reduce((x, y) => x + pct(y.correct, y.total), 0) / state.attempts.length) : null;
   const next = sortItems(sched.items.filter((i) => !i.done))[0];
   const features: { n: Nav; title: string; desc: string }[] = [
-    { n: { tab: "howto" }, title: "How to Use", desc: "Guide for recruits, instructors, and commanders: install, offline study, videos, Control Tactics, and Admin tools." },
+    { n: { tab: "howto" }, title: "How to Use", desc: "Guide for recruits, instructors, and admins: install, offline study, videos, Control Tactics, and Admin tools." },
     { n: { tab: "study" }, title: "Study Materials", desc: "Structured Virginia academy legal units with summaries, key rules, citations, and search." },
     { n: { tab: "videos" }, title: "Videos (" + videoCount + ")", desc: "Legal units, class courses, exam reviews, and practical videos, available offline." },
     { n: { tab: "schedule" }, title: "Schedule Tracker", desc: "Multi-week session template. Add, edit, check off, filter, and import or export JSON schedules." },
@@ -464,6 +476,9 @@ function UnitScreen({ unitId, tab, state, update, go, commander }: ScreenProps &
 
 /* ---------------- Schedule ---------------- */
 function ScheduleScreen({ state, update, go, commander }: ScreenProps & { commander: boolean }) {
+  useActingStaff();
+  const canSchedule = !commander || canAdminTab(state, commander, "schedule");
+  const canTele = canAdminTab(state, commander, "teleCourse");
   const sched = mobileDisplaySchedule(state, commander) as unknown as Schedule;
   const viewingOriginal = mobileViewingOriginal(state, commander);
   const [q, setQ] = useState("");
@@ -500,20 +515,22 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
   const dayDates = new Map<string, string>();
   return (
     <View>
-      <RoutinePanel state={state} update={update} commander={commander} />
-      <CoveragePanel state={state} update={update} commander={commander} />
+      <RoutinePanel state={state} update={update} commander={commander} canEdit={canSchedule} />
+      {commander ? <ActingAsBar state={state} /> : null}
+      {commander && !canSchedule ? <ViewOnlyNotice state={state} tab="schedule" /> : null}
+      <CoveragePanel state={state} update={update} commander={canTele} />
       <PageHead eyebrow="Recruit Schedule & Session Tracker" title="Schedule tracker" desc={"Session: " + (sched.sessionName || "Session schedule") + ". Add, edit, check off, filter, and import or export schedules as JSON so each class can load its own calendar."} />
-      {!viewingOriginal ? <View style={st.row}>
+      {!viewingOriginal && canSchedule ? <View style={st.row}>
         <Button title="Add item" onPress={() => setEditing("new")} style={{ marginRight: 8, marginBottom: 8 }} />
         <Button title="Rename session" kind="secondary" onPress={() => setRenaming(true)} style={{ marginBottom: 8 }} />
       </View> : null}
       <Card>
         <View style={st.row}>
           <Button small title="Export schedule (JSON)" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule.json", sched)} style={{ marginRight: 8, marginBottom: 8 }} />
-          <Button small title="Import schedule (JSON)" kind="secondary" onPress={doImport} style={{ marginRight: 8, marginBottom: 8 }} />
+          {canSchedule ? <Button small title="Import schedule (JSON)" kind="secondary" onPress={doImport} style={{ marginRight: 8, marginBottom: 8 }} /> : null}
           <Button small title="Download blank template" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule-template.json", scheduleTemplate)} style={{ marginRight: 8, marginBottom: 8 }} />
-          <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Admin Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.resetCustomToOriginal(sc, a, scheduleTemplate); n.academy = a; n.schedule = sc; return n; }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
-          <Button small title="Clear all items" kind="danger" onPress={() => Alert.alert("Clear schedule", "Remove all schedule items?", [{ text: "Cancel", style: "cancel" }, { text: "Clear", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: [] })) }])} style={{ marginBottom: 8 }} />
+          {canSchedule ? <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Admin Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.resetCustomToOriginal(sc, a, scheduleTemplate); n.academy = a; n.schedule = sc; return n; }) }])} style={{ marginRight: 8, marginBottom: 8 }} /> : null}
+          {canSchedule ? <Button small title="Clear all items" kind="danger" onPress={() => Alert.alert("Clear schedule", "Remove all schedule items?", [{ text: "Cancel", style: "cancel" }, { text: "Clear", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: [] })) }])} style={{ marginBottom: 8 }} /> : null}
         </View>
         {sched.note ? <Text style={[st.muted, { fontSize: 13, marginTop: 4 }]}>{sched.note}</Text> : null}
       </Card>
@@ -591,13 +608,13 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
                   {i.notes ? <Text style={[st.muted, { fontSize: 13 }]}>{i.notes}</Text> : null}
                 </View>
                 {u ? <Text style={a.link} onPress={() => go({ tab: "study", unitId: u.id })}>Study: Unit {u.number} · {u.title}</Text> : null}
-                <CoveragePanel state={state} update={update} commander={commander} itemId={i.id} />
+                <CoveragePanel state={state} update={update} commander={canTele} itemId={i.id} />
                 {!viewingOriginal ? <View style={[st.row, { marginTop: 8 }]}>
-                  {commander ? <Button small title="▲ Move Up" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, -1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
-                  {commander ? <Button small title="▼ Move Down" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, 1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
-                  {commander ? <Button small title="Duplicate" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.duplicateCurriculumEntry(sc, a, "item:" + i.id); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
-                  <Button small title="Edit" kind="secondary" onPress={() => setEditing(i)} style={{ marginRight: 8 }} />
-                  <Button small title="Delete" kind="danger" onPress={() => Alert.alert("Delete item", 'Delete "' + i.title + '" from the schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: s.items.filter((x) => x.id !== i.id) })) }])} />
+                  {commander && canSchedule ? <Button small title="▲ Move Up" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, -1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
+                  {commander && canSchedule ? <Button small title="▼ Move Down" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, 1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
+                  {commander && canSchedule ? <Button small title="Duplicate" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.duplicateCurriculumEntry(sc, a, "item:" + i.id); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
+                  {canSchedule ? <Button small title="Edit" kind="secondary" onPress={() => setEditing(i)} style={{ marginRight: 8 }} /> : null}
+                  {canSchedule ? <Button small title="Delete" kind="danger" onPress={() => Alert.alert("Delete item", 'Delete "' + i.title + '" from the schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: s.items.filter((x) => x.id !== i.id) })) }])} /> : null}
                 </View> : null}
               </View>
             </View>
