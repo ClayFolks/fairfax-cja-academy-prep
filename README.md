@@ -2,6 +2,8 @@
 
 Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion.
 
+The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff's Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs.
+
 **Live App (Installable PWA):** https://clayfolks.github.io/fairfax-cja-academy-prep/
 **GitHub Repository (IT & Source Code):** https://github.com/ClayFolks/fairfax-cja-academy-prep
 

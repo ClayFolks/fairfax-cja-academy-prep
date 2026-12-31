@@ -166,7 +166,7 @@ export default function App() {
         </ScrollView>
         <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={a.content} keyboardShouldPersistTaps="handled">
           {screen}
-          <Text style={a.footer}>4th Edition. Fairfax County Criminal Justice Academy study aid. Not legal advice and not an official publication of any academy, agency, or DCJS. Verify citations against the current Code of Virginia. Free for agency and recruit use; progress stays on this device.</Text>
+          <Text style={a.footer}>4th Edition. The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff's Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs. Free for agency and recruit use; progress stays on this device.</Text>
           <Text style={a.footer}>Built by <Text style={a.link} onPress={() => Linking.openURL("https://github.com/ClayFolks/fairfax-cja-academy-prep").catch(() => {})}>ClayFolks</Text></Text>
         </ScrollView>
         <SafeAreaView edges={["bottom"]} style={a.tabbarWrap}>
@@ -292,7 +292,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "exams" }, title: "Practice Exams", desc: "Timed or untimed quizzes by unit or mixed, with explanations, citations, and weak-area review." },
     { n: { tab: "cards" }, title: "Flashcards", desc: "Flip through unit flashcards, mark known or needs review, and track mastery." },
     { n: { tab: "reference" }, title: "Reference & Handbook", desc: "Quick-reference guides and the full Virginia Law Enforcement & Sheriff's Office Handbook PDF." },
-    { n: { tab: "home", settings: true }, title: "Backup & Settings", desc: "Back up or restore progress and schedules, and read the study-aid notice." },
+    { n: { tab: "home", settings: true }, title: "Backup & Settings", desc: "Back up or restore progress and schedules, and read the academy and training reference notice." },
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
@@ -1022,10 +1022,10 @@ function SettingsScreen({ state, update, onBack }: { state: AppState; update: (f
         </View>
       </Card>
       <Card>
-        <Text style={st.h2}>Study-aid notice</Text>
+        <Text style={st.h2}>Academy & Training Reference Notice</Text>
         <Text style={[st.body, { marginBottom: 8 }]}>Fairfax County Criminal Justice Academy Prep · 4th Edition</Text>
         <Text style={st.body}>{NOTICE}.</Text>
-        <Text style={[st.muted, { marginTop: 8 }]}>This app is an independent study aid. It is not legal advice, not an agency general order, and not an official publication of any academy, sheriff's office, county, or the Virginia Department of Criminal Justice Services. Citations are flagged for verification against the current Code of Virginia.</Text>
+        <Text style={[st.muted, { marginTop: 8 }]}>The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff's Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs.</Text>
       </Card>
       <Card>
         <Text style={st.h2}>IT & Source Code (GitHub)</Text>

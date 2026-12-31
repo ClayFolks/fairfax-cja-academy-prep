@@ -768,7 +768,7 @@
   function sheetBanner(title, sub) {
     return '<div class="sheet-banner"><div><div class="agency">Fairfax County Criminal Justice Academy</div><div class="muted small">Academy Prep · Recruit practice &amp; reference sheet</div></div><div style="text-align:right"><h2 class="sheet-title" style="margin:0">' + esc(title) + '</h2><div class="muted">' + esc(sub) + "</div></div></div>";
   }
-  var DISCLAIMER = '<p class="cite-line">Study aid only. Follow current Code of Virginia, DCJS guidance, and your agency general orders and forms. Entries on this practice sheet stay on this device.</p>';
+  var DISCLAIMER = '<p class="cite-line">Fairfax County Criminal Justice Academy training reference. Verify current statutory language on law.lis.virginia.gov and follow current Fairfax County CJA and member-agency General Orders / SOPs. Entries on this practice sheet stay on this device.</p>';
   function sheetBody(id) {
     var s = id;
     if (id === "tow") return sheetBanner("Tow Sheet", "Vehicle Tow / Impound Report") +

@@ -31,7 +31,7 @@
 | **Instructors and commanders** | **3.** Commander / Instructor Operations Catalog |
 | **Presenters and supervisors** | **5.** 5-Minute Supervisor Presentation Walkthrough |
 
-> **Using this catalog:** Bold labels match the buttons and screens in the web app. The native iOS and Android app provides the same core features; a few button names differ and are noted where relevant. This app is a study aid, not legal advice or an agency general order. Verify citations against the current Code of Virginia and academy materials.
+> **Using this catalog:** Bold labels match the buttons and screens in the web app. The native iOS and Android app provides the same core features; a few button names differ and are noted where relevant. The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff's Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs.
 
 <!-- pagebreak -->
 
@@ -132,7 +132,7 @@ At the bottom of a checklist, **Linked practical assessments & attempts** lists 
 
 ### 2.6 Schedule Tracker
 
-1. Open **Schedule**. The tracker groups training blocks by week and day. The included sample schedule, not an official academy calendar.
+1. Open **Schedule**. The tracker groups training blocks by week and day. The included Session 93 schedule is an editable calendar for Fairfax County Criminal Justice Academy.
 2. Check off a block when it is completed. Use **Add item** to create a block; use **Edit** or **Delete** on an existing block. Open a block's **Study** link to go to its unit, or use **Rename session** to change the session name.
 3. Narrow the list with **Search**, or filter by **Week**, **Type** (**Class**, **PT session**, **Practical**, **Written exam**, **Reading assignment**, **Other**), and **Status** (**All**, **Not completed**, **Completed**).
 4. Review **Holiday-aware session timelapse** at the top. It shows the session dates, scheduled hours, capacity, and **holiday/weekend/window conflicts**. Recruits can see these flags; the Commander applies schedule changes.

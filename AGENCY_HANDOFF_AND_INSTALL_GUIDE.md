@@ -2,9 +2,9 @@
 
 **Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion**
 
-A free, agency-ready package for academy review. Every feature is unlocked, with no account, license key, payment, or paywall. All 35 study units, quizzes, flashcards, practical checklists, the editable schedule tracker, and the handbook are complete and work offline.
+A free training and scheduling package for Fairfax County Criminal Justice Academy. Every feature is unlocked, with no account, license key, payment, or paywall. All 35 study units, quizzes, flashcards, practical checklists, the editable schedule tracker, and the handbook are complete and work offline.
 
-> This package is a study aid. It is not legal advice, not an agency general order, and not a substitute for the current Code of Virginia, DCJS standards, or academy policy. Academy instructors should review and adapt the content before using it with a recruit session.
+> The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff's Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs.
 
 ---
 
@@ -30,7 +30,7 @@ A free, agency-ready package for academy review. Every feature is unlocked, with
 - **Reference & Handbook** — 12 quick-reference sections, the full handbook PDF, and an Official Reference Library of links to the Code of Virginia, constitutions, DCJS outcomes, and court opinions.
 - **Commander Console** — Instructor / Commander Mode (below).
 - **Monthly Offline Update** — 30-day update status and checksum-verified update bundles (below).
-- **Backup & Settings** — JSON backup/restore of progress and schedule, install instructions, and the study-aid notice.
+- **Backup & Settings** — JSON backup/restore of progress and schedule, install instructions, and the academy and training reference notice.
 
 All progress stays on the device (browser storage in the web app, on-device storage in the native app). Nothing is sent to a server.
 
@@ -181,7 +181,7 @@ App identifiers (change them if the agency prefers its own): iOS `com.vaacademyp
 2. Edit the JSON in any text editor. Each item has `id`, `week`, `day` (Monday … Sunday), optional `date` (YYYY-MM-DD), `start`, `end`, `type` (`class`, `pt`, `practical`, `exam`, `reading`, or `other`), `title`, optional `unitId`, `location`, `notes`, and `done`.
 3. Choose **Import schedule (JSON)** and pick **Replace schedule** or **Add to current**.
 
-Items without a date are placed by week and day from the session start date. The sample template is saved at `shared/schedule-template.json` and `pwa/data/schedule-template.json`. The sample is an example calendar, not an official academy schedule.
+Items without a date are placed by week and day from the session start date. The sample template is saved at `shared/schedule-template.json` and `pwa/data/schedule-template.json`. This file is an editable calendar template for academy instructors.
 
 ### Study content
 - Study units live in `pwa/data/units.json` (web app) and `mobile/src/data/units.json` (native app). Both are copies of `shared/units.json`.

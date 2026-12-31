@@ -2,7 +2,7 @@
   "format": "va-academy-prep-schedule",
   "version": 1,
   "sessionName": "Sample academy session template",
-  "note": "Sample calendar for instructors to edit. It is not an official academy schedule. Replace dates, times, and topics with the session calendar issued to the class.",
+  "note": "Editable Fairfax County Criminal Justice Academy calendar template for instructors. Adjust dates, times, and topics to match the session calendar issued to the class.",
   "items": [
     {
       "id": "tpl-001",

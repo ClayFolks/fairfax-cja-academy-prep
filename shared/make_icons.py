@@ -51,9 +51,9 @@ sp=Image.new("RGB",(W,H),NAVY)
 ic=icon(560)
 sp.paste(ic,(W//2-280,H//2-420),ic)
 d=ImageDraw.Draw(sp)
-f=font(SERIF,84,700); t="VA Academy Prep"
+f=font(SERIF,84,700); t="Academy Prep"
 bb=d.textbbox((0,0),t,font=f); d.text(((W-(bb[2]-bb[0]))/2,H//2+220),t,font=f,fill=WHITE)
-f=font(SANS,40,600); t="Unofficial Study & Schedule Companion"
+f=font(SANS,40,600); t="Fairfax County Criminal Justice Academy"
 bb=d.textbbox((0,0),t,font=f); d.text(((W-(bb[2]-bb[0]))/2,H//2+350),t,font=f,fill=GOLD2)
 sp.save("mobile/assets/splash.png")
 print("icons ok")
