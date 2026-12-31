@@ -1,7 +1,7 @@
 {
   "name": "Fairfax County Criminal Justice Academy — Academy Prep",
   "short_name": "FCCJA Prep",
-  "description": "3rd Edition — Fairfax County Criminal Justice Academy Prep: free offline study units, schedule tracker, exams, flashcards, practical checklists, handbook, and Commander controls.",
+  "description": "4th Edition — Fairfax County Criminal Justice Academy Prep: free offline study units, schedule tracker, exams, flashcards, practical checklists, handbook, and Commander controls.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -32,6 +32,6 @@
       "purpose": "maskable"
     }
   ],
-  "version": "3.0.0",
-  "edition": "3rd Edition"
+  "version": "4.0.0",
+  "edition": "4th Edition"
 }

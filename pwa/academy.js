@@ -520,7 +520,8 @@
       var obj = C.normalizeAssessment({
         id: existing ? existing.id : H.uid("as"), kind: fd.get("kind"), title: String(fd.get("title") || "").trim() || "Assessment", week: fd.get("week"), day: fd.get("day"), date: fd.get("date") || "",
         start: fd.get("start"), end: fd.get("end"), location: fd.get("location"), passThreshold: fd.get("passThreshold"), checklistId: fd.get("checklistId"), unitId: fd.get("unitId"), published: !!fd.get("published"),
-        attempts: existing ? existing.attempts : undefined
+        attempts: existing ? existing.attempts : undefined,
+        done: existing ? existing.done : undefined, category: existing ? existing.category : "", notes: existing ? existing.notes : ""
       });
       if (existing) A().assessments = A().assessments.map(function (x) { return x.id === id ? obj : x; }); else A().assessments.push(obj);
       H.save(); H.closeModal(); rerender(); H.toast("Assessment saved.");
@@ -608,7 +609,7 @@
       var grid = main.querySelector(".grid.grid-3");
       if (grid) {
         grid.insertAdjacentHTML("beforeend",
-          '<a class="feature" href="#/practicals"><h3>Practical Checklists</h3><p>Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, and PT/fitness, and traffic direction PT/fitness checklists linked foot pursuit checklists linked to practical assessments.</p></a>' +
+          '<a class="feature" href="#/practicals"><h3>Practical Checklists</h3><p>Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists linked to practical assessments.</p></a>' +
           '<a class="feature" href="#/assessments"><h3>Exam &amp; Practical Schedule</h3><p>Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows.</p></a>' +
           '<a class="feature" href="#/updates"><h3>Monthly Offline Update</h3><p>30-day update status, countdown, and monthly update bundle import.</p></a>' +
           '<a class="feature" href="#/commander"><h3>Commander Console</h3><p>Instructor / Commander Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse.</p></a>');

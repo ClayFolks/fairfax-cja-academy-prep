@@ -184,6 +184,7 @@
     if (raw.checklistDone && typeof raw.checklistDone === "object") out.checklistDone = raw.checklistDone;
     if (raw.update && typeof raw.update === "object") Object.keys(d.update).forEach(function (k) { if (raw.update[k] !== undefined) out.update[k] = raw.update[k]; });
     out.simulateOverdue = !!raw.simulateOverdue;
+    if (raw.v4 && typeof raw.v4 === "object") out.v4 = JSON.parse(JSON.stringify(raw.v4));
     return upgradeSampleSession(out, raw);
   }
   function normalizeAssessment(x) {
@@ -203,7 +204,10 @@
       checklistId: String(x.checklistId || ""),
       unitId: String(x.unitId || ""),
       published: x.published !== false,
-      attempts: { 1: att(1), 2: att(2), 3: att(3) }
+      attempts: { 1: att(1), 2: att(2), 3: att(3) },
+      done: typeof x.done === "boolean" ? x.done : undefined,
+      category: typeof x.category === "string" ? x.category : "",
+      notes: typeof x.notes === "string" ? x.notes : ""
     };
   }
 
@@ -579,8 +583,10 @@
       assessments: JSON.parse(JSON.stringify(academy.assessments || [])),
       session: JSON.parse(JSON.stringify(academy.session)),
       customClosures: JSON.parse(JSON.stringify(academy.customClosures || [])),
-      retakeRules: JSON.parse(JSON.stringify(academy.retakeRules))
+      retakeRules: JSON.parse(JSON.stringify(academy.retakeRules)),
+      commanderData: academy.v4 ? JSON.parse(JSON.stringify(academy.v4)) : null
     };
+    if (payload.commanderData) delete payload.commanderData.__norm;
     payload.checksum = "sha256:" + sha256(canonical(payload));
     return payload;
   }
@@ -618,6 +624,7 @@
     if (bundle.session) Object.keys(academy.session).forEach(function (k) { if (bundle.session[k] !== undefined) academy.session[k] = bundle.session[k]; });
     if (Array.isArray(bundle.customClosures)) academy.customClosures = JSON.parse(JSON.stringify(bundle.customClosures));
     if (bundle.retakeRules) academy.retakeRules = JSON.parse(JSON.stringify(bundle.retakeRules));
+    if (bundle.commanderData && typeof bundle.commanderData === "object") academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
     academy.update.history = (academy.update.history || []).concat([{ bundleVersion: bundle.bundleVersion, appliedAt: todayISO(now), policyRevision: bundle.policyRevision }]).slice(-24);
     academy.update.lastUpdateAt = todayISO(now);
     academy.update.bundleVersion = bundle.bundleVersion;

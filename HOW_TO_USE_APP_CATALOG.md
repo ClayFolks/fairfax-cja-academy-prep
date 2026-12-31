@@ -1,4 +1,4 @@
-# Fairfax County Criminal Justice Academy — Academy Prep: How to Use App Catalog — 3rd Edition
+# Fairfax County Criminal Justice Academy — Academy Prep: How to Use App Catalog — 4th Edition
 
 **Visual Feature & Operations Catalog for Recruits, Instructors, Commanders, and Academy Supervisors**
 
@@ -19,6 +19,7 @@
 | **Commander Mode** | Assessment scheduling, retakes, and course locks | Header → Commander |
 | **30-Day Offline Updates** | Countdown and update bundles that work offline | Update center |
 | **Holiday-Aware Session Timelapse Manager** | Holiday conflict detection and session capacity | Commander Console |
+| **4th Edition Pages** | Legal Courses, Field Sheets & Forms, PT / CT & Gym, Instructors & Supervisors Directory, Teams Materials, recruit reminders, and birthday reminders | Home · Academy pages bar · More menu |
 | **100% Offline & Free** | No account, payment, or paywall; initially unlocked | Any installed device |
 
 ## Catalog Contents
@@ -326,3 +327,64 @@ The recruit sees **Mandatory monthly update required**, which blocks normal stud
 **IT & Source Code (GitHub):** The source code and release package for Fairfax County IT review are at https://github.com/ClayFolks/fairfax-cja-academy-prep. The same link appears in the app under **Backup & Settings** and **Reference & Handbook**.
 
 **After the demonstration:** Restore the backup saved beforehand to return the device to its original schedule, locks, and assessment records. Confirm the update status is **Current** and that the device is in **Recruit view** before handing it to anyone else.
+
+<!-- pagebreak -->
+
+## Section 6: 4th Edition Features
+
+The 4th Edition adds commander control over the schedule, exams, practicals, and category colors, plus new recruit pages. On a computer, use the **Academy pages** bar under the header. On a phone, tap **More** in the bottom bar.
+
+### 6.1 Schedule, Exam & Practical Editor — Commander Console → Schedule Editor
+- **Add** any number of schedule items, written exams, and practicals with **+ Schedule item**, **+ Written exam**, and **+ Practical**.
+- **Edit** changes the title, date, week, day, time, location, category, status, and notes. **Delete** removes an entry.
+- **Mark done** / **Mark upcoming** switches any entry between Done (completed) and Upcoming (yet to be done). **Scores & retakes** opens the attempt manager for completed exams and practicals.
+- The category drop-down on each row assigns a color category. When Commander Mode is on, **Edit Schedule** in the Academy pages bar opens this editor directly.
+
+### 6.2 Category Colors — Commander Console → Category Colors
+- Each category (Exam, Practical, Legal, Firearms / Tactics, PT / CT, Patrol / Traffic, Class, Reading, Holiday, Special Event, Other) has a color picker and professional preset swatches.
+- **Add category** creates a custom category with its own color. Custom categories can be renamed or deleted.
+- Colors apply immediately to the Schedule, the Commander editor, and printable schedule sheets. **Reset default colors** restores the original palette.
+
+### 6.3 Print Schedule Sheet — Schedule → Print Schedule Sheet
+- Opens a US Letter schedule sheet with the academy header, session dates, and a color-coded category legend.
+- Filter by **All items**, **Upcoming only**, or **Completed only**, and by **All weeks** or a specific week.
+- **Print / Save PDF** prints the sheet in color for posting on the recruit bulletin board.
+
+### 6.4 Recruit Birthday Reminders — Commander Console → Birthdays
+- Add, edit, or delete recruits with name, birth month and day, optional squad / platoon, and notes.
+- **Bulk import** accepts CSV (Name,MM-DD,Squad) or JSON pasted or uploaded from a commander spreadsheet. **Export roster (JSON)** saves the roster.
+- Home and the Commander Console show **Today's birthdays** and birthdays in the **next 14 days**.
+
+### 6.5 Microsoft Teams Sync — Commander Console → Microsoft Teams Sync
+- Save Microsoft Teams channel or SharePoint folder links for each course or category.
+- **Import Teams materials** parses pasted or uploaded JSON, CSV, or link lists, including Microsoft Graph channel messages or files responses.
+- Manage synced materials: filter by category, open the link, mark required, edit, or delete. Recruits see them on **Teams Materials**.
+- Synced materials, links, birthdays, directory, colors, reminders, custom sheets, and gym sheets are carried in the 30-day monthly update bundle.
+- The **IT / Commander Teams Sync Guide** explains SharePoint links, SharePoint CSV export, Microsoft Graph JSON, and Power Automate exports.
+
+### 6.6 Instructors & Supervisors Directory — Directory
+- Each card shows name, rank / title, division / subject, phone (tap to call), email (tap to write), office / room, and any commander-defined custom fields.
+- Commander Console → **Directory**: add, edit, or delete entries, and **Add custom field** (for example Radio Channel, Office Hours, Badge / Unit #, Backup Phone, Preferred Contact).
+- Starter entries are marked **Example entry · editable by commanders** and contain no contact details until a commander fills them in.
+
+### 6.7 Field Sheets & Forms — Field Sheets
+- Tow Sheet (Vehicle Tow / Impound Report), Crime Scene Log Sheet, EPO (Va. Code §§ 16.1-253.4 and 19.2-152.8), ECO (Va. Code § 37.2-808), TDO (Va. Code § 37.2-809), Merrifield Crisis Response Center (Fairfax-Falls Church CSB), and Field Interview & Miranda Advisement.
+- Entries are saved on the device. **Print Sheet** prints one sheet per page. **Clear entries** resets a practice sheet.
+- Commanders can add custom agency sheets or links with **+ Add custom sheet**.
+
+### 6.8 Random Recruit Reminders — Home
+- The Home screen shows a random reminder on each launch from officer safety, gun safety rules, cruiser check and search spots, appearance and professionalism, and traffic stop and radio discipline.
+- **Next Reminder** shows another reminder, the category pills filter the library, and **View All Reminders** lists every reminder.
+- Commanders can add, edit, or delete custom reminders in Commander Console → **Reminders**.
+
+### 6.9 Legal Courses — Legal Courses
+- All Virginia legal, constitutional, statutory, and courtroom units grouped by course: Constitutional & Search / Seizure, Arrest & Miranda, Use of Force, Virginia Criminal Code, Traffic & DUI, Domestic Violence & Protective Orders, Mental Health ECO / TDO & Juvenile, and Courtroom Testimony.
+- Search and open each unit's study notes, flashcards, or practice questions. The units remain available in Study Materials.
+
+### 6.10 PT / CT & Gym — PT / CT & Gym
+- **Academy PT / CT & Gym Sheets**: ready for the official academy gym sheets. Add or import a sheet (title, focus area, exercises, sets, reps, notes, or a PDF link) and print a workout card.
+- **Home Exercises & Academy Conditioning**: push-up progression, core / sit-up and plank standards, 1.5-mile run pacing and intervals, 300 m sprint and agility drills, dynamic warm-up and mobility, and recovery / injury prevention.
+- **Personal PT Log**: date, push-ups, sit-ups, 1.5-mile time, and notes, saved on the device.
+
+### Offline storage and backups
+All 4th Edition commander data is stored on the device, included in **Backup & settings → Download backup (JSON)**, restored with **Restore backup (JSON)**, and distributed in the 30-day monthly update bundle. The personal PT log and field-sheet entries stay on each device and are included in that device's backup.

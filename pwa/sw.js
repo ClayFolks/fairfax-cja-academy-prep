@@ -1,5 +1,5 @@
-/* Fairfax County Criminal Justice Academy Prep offline service worker — 3rd Edition */
-const CACHE = "fccja-academy-prep-v3";
+/* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
+const CACHE = "fccja-academy-prep-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const ASSETS = [
   "./app.js",
   "./academy-core.js",
   "./academy.js",
+  "./features.js",
+  "./features.css",
   "./manifest.webmanifest",
   "./fonts/SourceSans3.ttf",
   "./fonts/LibreBaskerville.ttf",

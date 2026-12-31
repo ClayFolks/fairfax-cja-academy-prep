@@ -27,7 +27,7 @@
   var main = document.getElementById("main");
 
   function defaultState() {
-    return { known: {}, review: {}, quizzes: {}, attempts: [], missed: {}, schedule: null, readUnits: {}, academy: null };
+    return { known: {}, review: {}, quizzes: {}, attempts: [], missed: {}, schedule: null, readUnits: {}, academy: null, personal: null };
   }
   function loadState() {
     try {
@@ -153,7 +153,8 @@
       unitId: raw.unitId && unitById(raw.unitId) ? String(raw.unitId) : "",
       location: typeof raw.location === "string" ? raw.location : "",
       notes: typeof raw.notes === "string" ? raw.notes : "",
-      done: !!raw.done
+      done: !!raw.done,
+      category: typeof raw.category === "string" ? raw.category : ""
     };
   }
   function parseScheduleImport(obj) {
@@ -644,7 +645,7 @@
     main.innerHTML = pageHead("Backup & Settings", "Backup & settings", "Progress, flashcard status, exam history, and the schedule are stored only on this device.") +
       '<div class="grid grid-2"><div class="card"><h2>Backup and restore</h2><p class="muted">Save a JSON backup of all progress and the current schedule, or restore one.</p><div class="btn-row"><button class="btn" data-action="backup-export">Download backup (JSON)</button><button class="btn secondary" data-action="backup-import">Restore backup (JSON)</button></div></div>' +
       '<div class="card"><h2>Install on a phone</h2><p class="muted"><b>iPhone / iPad:</b> open this app in Safari, tap Share, then <b>Add to Home Screen</b>.</p><p class="muted"><b>Android:</b> open this app in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p><p class="muted small" id="swStatus">Checking offline support…</p></div>' +
-      '<div class="card"><h2>Study-aid notice</h2><p><b>Fairfax County Criminal Justice Academy Prep · 3rd Edition</b></p><p>' + esc(NOTICE) + '.</p><p class="muted">This app is an independent study aid. It is not legal advice, not an agency general order, and not an official publication of any academy, sheriff\'s office, county, or the Virginia Department of Criminal Justice Services. Citations are flagged for verification against the current Code of Virginia.</p></div>' +
+      '<div class="card"><h2>Study-aid notice</h2><p><b>Fairfax County Criminal Justice Academy Prep · 4th Edition</b></p><p>' + esc(NOTICE) + '.</p><p class="muted">This app is an independent study aid. It is not legal advice, not an agency general order, and not an official publication of any academy, sheriff\'s office, county, or the Virginia Department of Criminal Justice Services. Citations are flagged for verification against the current Code of Virginia.</p></div>' +
       '<div class="card"><h2>IT &amp; Source Code (GitHub)</h2><p class="muted">Source code and release package for Fairfax County IT review.</p><p><a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a></p><p class="muted small">https://github.com/ClayFolks/fairfax-cja-academy-prep</p></div>' +
       '<div class="card"><h2>Reset</h2><p class="muted">Clear study progress and exam history on this device. The schedule is managed separately in the Schedule tab.</p><button class="btn danger" data-action="reset-progress">Reset study progress</button></div></div>';
     if ("serviceWorker" in navigator) {
@@ -812,7 +813,7 @@
       var s = schedule();
       var id = f.getAttribute("data-id");
       var existing = id ? s.items.filter(function (i) { return i.id === id; })[0] : null;
-      var raw = { id: id || uid("item"), title: fd.get("title"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date"), start: fd.get("start"), end: fd.get("end"), type: fd.get("type"), unitId: fd.get("unitId"), location: fd.get("location"), notes: fd.get("notes"), done: existing ? existing.done : false };
+      var raw = { id: id || uid("item"), title: fd.get("title"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date"), start: fd.get("start"), end: fd.get("end"), type: fd.get("type"), unitId: fd.get("unitId"), location: fd.get("location"), notes: fd.get("notes"), done: existing ? existing.done : false, category: existing ? existing.category : "" };
       var clean = normalizeItem(raw);
       if (!clean) { toast("Enter a title."); return; }
       if (existing) s.items = s.items.map(function (i) { return i.id === id ? clean : i; }); else s.items.push(clean);
