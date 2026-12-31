@@ -340,6 +340,8 @@
   var schedFilter = { week: "all", type: "all", status: "all", q: "" };
   function viewSchedule() {
     var s = displaySchedule();
+    var C = window.AcademyCore;
+    var session = state.academy && state.academy.session || (C && C.defaultAcademy().session);
     var weeks = [];
     s.items.forEach(function (i) { if (weeks.indexOf(i.week) < 0) weeks.push(i.week); });
     weeks.sort(function (a, b) { return a - b; });
@@ -355,7 +357,7 @@
       '<div class="sched-summary" id="schedSummary"></div>' +
       '<div class="toolbar">' +
       '<label class="field grow">Search<input type="search" id="schedQ" placeholder="Search schedule" value="' + esc(schedFilter.q) + '"></label>' +
-      '<label class="field">Week<select id="schedWeek"><option value="all">All weeks</option>' + weeks.map(function (w) { return '<option value="' + esc(w) + '"' + (String(schedFilter.week) === String(w) ? " selected" : "") + ">Week " + esc(w) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field">Week<select id="schedWeek"><option value="all">All weeks</option>' + weeks.map(function (w) { return '<option value="' + esc(w) + '"' + (String(schedFilter.week) === String(w) ? " selected" : "") + ">Week " + esc(w) + (C ? " (" + esc(C.scheduleWeekRange(w, s.items, session).short) + ")" : "") + "</option>"; }).join("") + "</select></label>" +
       '<label class="field">Type<select id="schedType"><option value="all">All types</option>' + TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (schedFilter.type === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>" +
       '<label class="field">Status<select id="schedStatus"><option value="all">All</option><option value="open"' + (schedFilter.status === "open" ? " selected" : "") + '>Not completed</option><option value="done"' + (schedFilter.status === "done" ? " selected" : "") + ">Completed</option></select></label>" +
       "</div>" +
@@ -369,6 +371,15 @@
   }
   function renderSchedList() {
     var s = displaySchedule();
+    var C = window.AcademyCore;
+    var session = state.academy && state.academy.session || (C && C.defaultAcademy().session);
+    var curDayDate = "";
+    var weekSelect = document.getElementById("schedWeek");
+    if (C && weekSelect) {
+      Array.prototype.forEach.call(weekSelect.options, function (opt) {
+        if (opt.value !== "all") opt.textContent = "Week " + opt.value + " (" + C.scheduleWeekRange(Number(opt.value), s.items, session).short + ")";
+      });
+    }
     var done = s.items.filter(function (i) { return i.done; }).length;
     var exams = s.items.filter(function (i) { return i.type === "exam"; }).length;
     var practicals = s.items.filter(function (i) { return i.type === "practical"; }).length;
@@ -398,13 +409,18 @@
         if (curWeek !== null) html += "</section>";
         curWeek = i.week; curDay = null;
         var wk = s.items.filter(function (x) { return x.week === i.week; });
-        html += '<section class="week-block"><div class="week-head"><h2>Week ' + esc(i.week) + '</h2><span class="muted small">' + wk.filter(function (x) { return x.done; }).length + " of " + wk.length + " completed</span></div>";
+        html += '<section class="week-block" data-week="' + esc(i.week) + '"><div class="week-head"><h2>Week ' + esc(i.week) + (C ? ' <span class="week-dates">· ' + esc(C.scheduleWeekRange(i.week, s.items, session).full) + "</span>" : "") + '</h2><span class="muted small">' + wk.filter(function (x) { return x.done; }).length + " of " + wk.length + " completed</span></div>";
       }
-      if (i.day !== curDay) { curDay = i.day; html += '<div class="day-head">' + esc(i.day) + "</div>"; }
+      if (i.day !== curDay) {
+        curDay = i.day;
+        curDayDate = C ? C.scheduleDayDate(i, s.items, session) : "";
+        html += '<div class="day-head"' + (C ? ' data-date="' + esc(curDayDate) + '"' : "") + '><span>' + esc(i.day) + "</span>" +
+          (C ? ' <span class="day-date">· ' + esc(C.calendarDateLabel(curDayDate, true)) + "</span>" : "") + "</div>";
+      }
       var u = i.unitId ? unitById(i.unitId) : null;
       html += '<div class="sched-item type-' + esc(i.type) + (i.done ? " done" : "") + '" data-id="' + esc(i.id) + '">' +
         '<input type="checkbox" data-action="sched-toggle" data-id="' + esc(i.id) + '"' + (i.done ? " checked" : "") + ' aria-label="Mark ' + esc(i.title) + ' completed">' +
-        '<div class="sched-time">' + esc(i.start || "—") + (i.end ? "–" + esc(i.end) : "") + (i.date ? '<div class="muted small">' + esc(i.date) + "</div>" : "") + "</div>" +
+        '<div class="sched-time">' + esc(i.start || "—") + (i.end ? "–" + esc(i.end) : "") + (i.date && (!C || i.date !== curDayDate) ? '<div class="muted small sched-override-date">' + (C && C.parseISO(i.date) ? "Custom date: " + esc(C.calendarDateLabel(C.itemDate(i, session), true)) : esc(i.date)) + "</div>" : "") + "</div>" +
         '<div class="sched-main"><div class="sched-title">' + esc(i.title) + '</div><div class="sched-sub"><span class="chip">' + esc(typeLabel(i.type)) + "</span>" +
         (i.location ? "<span>" + esc(i.location) + "</span>" : "") + (i.notes ? "<span>" + esc(i.notes) + "</span>" : "") +
         (u ? '<a href="#/unit/' + esc(u.id) + '">Study: Unit ' + u.number + " · " + esc(u.title) + "</a>" : "") + "</div></div>" +

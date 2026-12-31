@@ -460,6 +460,8 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
 
   const setSched = (fn: (s: Schedule) => Schedule) => update((p) => ({ ...p, schedule: fn(JSON.parse(JSON.stringify(currentSchedule(p)))) }));
   const weeks = Array.from(new Set(sched.items.map((i) => i.week))).sort((x, y) => x - y);
+  const session = academyOf(state).session;
+  const weekRanges = new Map(weeks.map((w) => [w, Core.scheduleWeekRange(w, sched.items, session)] as const));
   const done = sched.items.filter((i) => i.done).length;
   const filtered = (viewingOriginal ? sortItems(sched.items) : mobileSortSchedule(state, commander, sched.items)).filter((i) =>
     (week === "all" || String(i.week) === week) &&
@@ -479,6 +481,7 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
   };
 
   let lastWeek = -1, lastDay = "";
+  const dayDates = new Map<string, string>();
   return (
     <View>
       <RoutinePanel state={state} update={update} commander={commander} />
@@ -506,7 +509,7 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
       </View>
       <TextInput style={st.input} placeholder="Search schedule" placeholderTextColor="#8a96aa" value={q} onChangeText={setQ} />
       <Text style={st.label}>Week</Text>
-      <ChoiceRow value={week} onChange={setWeek} options={[["all", "All weeks"], ...weeks.map((w) => [String(w), "Week " + w] as [string, string])]} />
+      <ChoiceRow value={week} onChange={setWeek} options={[["all", "All weeks"], ...weeks.map((w) => [String(w), "Week " + w + " (" + weekRanges.get(w)!.short + ")"] as [string, string])]} />
       <Text style={st.label}>Type</Text>
       <ChoiceRow value={type} onChange={setType} options={[["all", "All types"], ...TYPES.map((t) => [t.key, t.label] as [string, string])]} />
       <Text style={st.label}>Status</Text>
@@ -521,18 +524,21 @@ function ScheduleScreen({ state, update, go, commander }: ScreenProps & { comman
         lastDay = i.day;
         const wk = sched.items.filter((x) => x.week === i.week);
         const u = i.unitId ? unitById(i.unitId) : undefined;
+        const dayKey = JSON.stringify([i.week, i.day]);
+        if (!dayDates.has(dayKey)) dayDates.set(dayKey, Core.scheduleDayDate(i, sched.items, session));
+        const dayDate = dayDates.get(dayKey)!;
         return (
           <View key={i.id}>
             {showWeek ? (
-              <View style={a.weekHead}><Text style={a.weekHeadText}>Week {i.week}</Text><Text style={a.weekHeadSub}>{wk.filter((x) => x.done).length} of {wk.length} completed</Text></View>
+              <View style={a.weekHead}><Text style={a.weekHeadText}>Week {i.week} · <Text style={{ fontWeight: "500" }}>{weekRanges.get(i.week)!.full}</Text></Text><Text style={a.weekHeadSub}>{wk.filter((x) => x.done).length} of {wk.length} completed</Text></View>
             ) : null}
-            {showDay ? <View style={a.dayHead}><Text style={a.dayHeadText}>{i.day.toUpperCase()}</Text></View> : null}
+            {showDay ? <View style={a.dayHead}><Text style={a.dayHeadText}>{i.day.toUpperCase()} · <Text style={{ letterSpacing: 0 }}>{Core.calendarDateLabel(dayDate, true)}</Text></Text></View> : null}
             <View style={[a.schedItem, { borderLeftColor: typeInfo(i.type).color }]}>
               <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: i.done }} onPress={() => { if (viewingOriginal) { update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); mobileToggleOriginalDone(a, i.id, !i.done); n.academy = a; return n; }); } else setSched((s) => ({ ...s, items: s.items.map((x) => x.id === i.id ? { ...x, done: !x.done } : x) })); }} style={[a.checkbox, i.done && a.checkboxOn]}>
                 {i.done ? <Text style={a.checkboxMark}>✓</Text> : null}
               </Pressable>
               <View style={{ flex: 1 }}>
-                <Text style={a.schedTime}>{i.start || "—"}{i.end ? "–" + i.end : ""}{i.date ? "  ·  " + i.date : ""}</Text>
+                <Text style={a.schedTime}>{i.start || "—"}{i.end ? "–" + i.end : ""}{i.date && i.date !== dayDate ? "  ·  " + (Core.parseISO(i.date) ? "Custom date: " + Core.calendarDateLabel(Core.itemDate(i, session), true) : i.date) : ""}</Text>
                 <Text style={[a.schedTitle, i.done && a.schedDone]}>{i.title}</Text>
                 <View style={st.row}>
                   <Chip label={typeInfo(i.type).label} />
@@ -1071,8 +1077,8 @@ const a = StyleSheet.create({
   segText: { color: C.slate, fontWeight: "700" },
   segTextActive: { color: C.navy },
   note: { borderLeftWidth: 3, borderLeftColor: C.gold, paddingLeft: 12, marginBottom: 18 },
-  weekHead: { backgroundColor: C.navy, paddingHorizontal: 14, paddingVertical: 10, borderTopLeftRadius: 8, borderTopRightRadius: 8, flexDirection: "row", justifyContent: "space-between", marginTop: 12 },
-  weekHeadText: { color: "#fff", fontWeight: "700", fontSize: 16 },
+  weekHead: { backgroundColor: C.navy, paddingHorizontal: 14, paddingVertical: 10, borderTopLeftRadius: 8, borderTopRightRadius: 8, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4, columnGap: 12, justifyContent: "space-between", marginTop: 12 },
+  weekHeadText: { color: "#fff", fontWeight: "700", fontSize: 16, flexShrink: 1 },
   weekHeadSub: { color: "#cbd5e1", fontSize: 13 },
   dayHead: { backgroundColor: "#e9edf3", paddingHorizontal: 14, paddingVertical: 6, borderLeftWidth: 1, borderRightWidth: 1, borderColor: C.line },
   dayHeadText: { color: C.slate, fontWeight: "700", fontSize: 12, letterSpacing: 1 },

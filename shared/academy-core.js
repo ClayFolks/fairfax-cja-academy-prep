@@ -319,6 +319,59 @@
     var week = Math.max(1, parseInt(item && item.week, 10) || 1);
     return addDays(monday, (week - 1) * 7 + di);
   }
+  function calendarDateLabel(date, withYear) {
+    var d = parseISO(date); if (!d) return date || "";
+    var m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return m[d.getUTCMonth()] + " " + d.getUTCDate() + (withYear ? ", " + d.getUTCFullYear() : "");
+  }
+  /* Calendar range for a schedule week. Use the unfiltered schedule so filters do not change it. */
+  function scheduleWeekRange(week, items, session) {
+    session = session || {};
+    var w = Math.max(1, parseInt(week, 10) || 1);
+    var start = itemDate({ week: w, day: "Monday" }, session);
+    var end = itemDate({ week: w, day: "Friday" }, session);
+    (items || []).forEach(function (it) {
+      if (Number(it.week) !== w || DAYS.indexOf(it.day) < 0) return;
+      var d = itemDate({ week: w, day: it.day }, session);
+      if (d > end && (it.day === "Saturday" || it.day === "Sunday")) end = d;
+      if (parseISO(it.date) && isWeekend(it.date)) {
+        var monday = mondayOf(start);
+        if (it.date >= monday && it.date <= addDays(monday, 6) && it.date > end) end = it.date;
+      }
+    });
+    var first = parseISO(session.startDate) ? session.startDate : "2026-08-03";
+    var last = sessionEnd(session);
+    var weekStart = start, weekEnd = addDays(start, 6);
+    if (first > start && first <= weekEnd && first <= end) start = first;
+    if (last >= start && last <= weekEnd && last < end) end = last;
+
+    var sameYear = start.slice(0, 4) === end.slice(0, 4);
+    var sameMonth = start.slice(0, 7) === end.slice(0, 7);
+    var full, short;
+    if (start === end) {
+      full = calendarDateLabel(start, true);
+      short = calendarDateLabel(start, false);
+    } else {
+      full = calendarDateLabel(start, !sameYear) + " – " + calendarDateLabel(end, true);
+      short = calendarDateLabel(start, false) + "–" + (sameMonth ? String(parseISO(end).getUTCDate()) : calendarDateLabel(end, false));
+    }
+    return { start: start, end: end, full: full, short: short };
+  }
+  /* A day whose items share one date shows that date; mixed overrides retain the week's calendar day. */
+  function scheduleDayDate(item, items, session) {
+    var base = itemDate({ week: item.week, day: item.day }, session);
+    var found = "";
+    var list = items || [item];
+    for (var n = 0; n < list.length; n++) {
+      var it = list[n];
+      if (String(it.week) !== String(item.week) || it.day !== item.day) continue;
+      var d = itemDate(it, session);
+      if (found && found !== d) return base;
+      found = d;
+    }
+    return found || base;
+  }
+
   function weekDayForDate(date, session) {
     var monday = mondayOf(session && session.startDate ? session.startDate : "2026-08-03");
     var diff = diffDays(monday, date);
@@ -1105,7 +1158,7 @@
     iso: iso, parseISO: parseISO, addDays: addDays, diffDays: diffDays, dayName: dayName, isWeekend: isWeekend, mondayOf: mondayOf, todayISO: todayISO, fmtDate: fmtDate,
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
     defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
-    itemDate: itemDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
+    itemDate: itemDate, calendarDateLabel: calendarDateLabel, scheduleWeekRange: scheduleWeekRange, scheduleDayDate: scheduleDayDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,
     locked: locked, unitLocked: unitLocked, setLock: setLock, unitsForWeek: unitsForWeek,
     updateStatus: updateStatus, sha256: sha256, hmac: hmac, canonical: canonical, pinIsSet: pinIsSet, setPin: setPin, checkPin: checkPin, buildBundle: buildBundle, verifyBundle: verifyBundle, applyBundle: applyBundle, approvedSync: approvedSync,
