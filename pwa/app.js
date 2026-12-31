@@ -97,7 +97,7 @@
 
   /* ---------------- Navigation ---------------- */
   var NAV = [
-    ["home", "Home", "01"], ["study", "Study Materials", "02"], ["schedule", "Schedule", "03"],
+    ["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "07"], ["schedule", "Schedule", "03"],
     ["exams", "Practice Exams", "04"], ["flashcards", "Flashcards", "05"], ["reference", "Reference & Handbook", "06"]
   ];
   function renderNav(active) {
@@ -106,7 +106,7 @@
     top.innerHTML = NAV.map(function (n) {
       return '<a href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
     }).join("");
-    var shortNames = { home: "Home", study: "Study", schedule: "Schedule", exams: "Exams", flashcards: "Cards", reference: "Handbook" };
+    var shortNames = { home: "Home", study: "Study", videos: "Videos", schedule: "Schedule", exams: "Exams", flashcards: "Cards", reference: "Handbook" };
     bottom.innerHTML = NAV.map(function (n) {
       return '<a href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : "") + '><span class="ico">' + n[2] + "</span>" + shortNames[n[0]] + "</a>";
     }).join("");
@@ -221,6 +221,7 @@
       '<div class="stat"><b>' + Object.keys(state.missed).length + '</b><span>Questions in weak-area review</span></div>' +
       "</div>" +
       (next ? '<div class="card" style="margin-bottom:20px"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Next on the schedule</div><h3 style="margin-top:4px">Week ' + esc(next.week) + " · " + esc(next.day) + (next.start ? " · " + esc(next.start) + (next.end ? "–" + esc(next.end) : "") : "") + "</h3><p style=\"margin:0\">" + esc(next.title) + ' <span class="chip">' + esc(typeLabel(next.type)) + "</span></p></div>" : "") +
+      (window.AcademyVideos ? window.AcademyVideos.homeCard() : "") +
       '<div class="grid grid-3">' +
       feature("#/study", "Study Materials", "Structured Virginia academy legal units with summaries, key rules, citations, and full-text search.") +
       feature("#/schedule", "Schedule Tracker", "A multi-week session template. Add, edit, check off, filter, and import or export JSON schedules.") +
@@ -659,6 +660,7 @@
   /* ---------------- Router ---------------- */
   function route() {
     var r = parseRoute();
+    if (window.AcademyVideos) window.AcademyVideos.stop();
     var active = r.name;
     if (r.name === "unit") active = "study";
     if (r.name === "settings") active = "";
@@ -667,6 +669,7 @@
     if (!(UI && UI.guard(r))) switch (r.name) {
       case "home": viewHome(); break;
       case "study": viewStudy(); break;
+      case "videos": window.AcademyVideos.render(r.a); break;
       case "unit": viewUnit(r.a, r.b); break;
       case "schedule": viewSchedule(); break;
       case "exams": viewExams(); break;
@@ -780,6 +783,7 @@
         var fresh = defaultState();
         Object.keys(fresh).forEach(function (k) { if (d[k] !== undefined) fresh[k] = d[k]; });
         if (fresh.schedule) { var p = parseScheduleImport(fresh.schedule); fresh.schedule = p; }
+        if (window.AcademyCore) window.AcademyCore.migrateStoredState(fresh);
         state = fresh; save(); toast("Backup restored."); route();
       });
       return;
@@ -787,7 +791,7 @@
     if (action === "reset-progress") {
       if (confirm("Reset flashcard progress, exam history, and read markers on this device?")) {
         var keep = state.schedule;
-        state = defaultState(); state.schedule = keep; save(); toast("Study progress reset."); route();
+        var keepAcademy = state.academy; state = defaultState(); state.schedule = keep; state.academy = keepAcademy; save(); toast("Study progress reset."); route();
       }
       return;
     }
@@ -912,7 +916,8 @@
 
   function loadJson(path) { return fetch(path).then(function (r) { if (!r.ok) throw new Error("Failed to load " + path); return r.json(); }); }
   Promise.all([
-    loadJson("data/units.json"), loadJson("data/library.json"), loadJson("data/handbook-reference.json"), loadJson("data/schedule-template.json"), loadJson("data/practical-checklists.json")
+    loadJson("data/units.json"), loadJson("data/library.json"), loadJson("data/handbook-reference.json"), loadJson("data/schedule-template.json"), loadJson("data/practical-checklists.json"),
+    loadJson("data/videos-manifest.json").catch(function () { return null; })
   ]).then(function (res) {
     DATA.units = res[0]; DATA.library = res[1]; DATA.handbook = res[2]; DATA.template = res[3]; DATA.practicals = res[4];
     if (UI) UI.init({
@@ -920,6 +925,7 @@
       esc: esc, toast: toast, download: download, pickFile: pickFile, openModal: openModal, closeModal: closeModal, route: route, pageHead: pageHead,
       main: function () { return main; }, unitById: unitById, uid: uid
     });
+    if (window.AcademyVideos) window.AcademyVideos.init({ main: function () { return main; }, state: function () { return state; }, esc: esc, toast: toast, pageHead: pageHead }, res[5]);
     window.addEventListener("hashchange", route);
     route();
     setupInstallTip();

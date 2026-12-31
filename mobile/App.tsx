@@ -15,24 +15,26 @@ import {
   unitById, unitMatches, units, parseScheduleImport,
   type ItemType, type Question, type Schedule, type ScheduleItem, type Unit,
 } from "./src/content";
-import { currentSchedule, emptyState, loadState, saveState, type AppState } from "./src/store";
+import { currentSchedule, emptyState, loadState, migrateAppState, saveState, type AppState } from "./src/store";
 import { Button, C, Card, Chip, CitationLine, PageHead, Progress, Stat, st } from "./src/ui";
 import * as Core from "./src/academy-core.js";
+import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
   AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen,
   academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
-type Tab = "home" | "study" | "schedule" | "exams" | "cards" | "reference";
+type Tab = "home" | "study" | "videos" | "schedule" | "exams" | "cards" | "reference";
 type Nav = { tab: Tab; unitId?: string; unitTab?: "notes" | "cards" | "quiz"; deckUnit?: string; examUnit?: string; settings?: boolean; academy?: AcademyNav };
 
 const TABS: { key: Tab; label: string; num: string }[] = [
   { key: "home", label: "Home", num: "01" },
   { key: "study", label: "Study", num: "02" },
-  { key: "schedule", label: "Schedule", num: "03" },
-  { key: "exams", label: "Exams", num: "04" },
-  { key: "cards", label: "Cards", num: "05" },
-  { key: "reference", label: "Handbook", num: "06" },
+  { key: "videos", label: "Videos", num: "03" },
+  { key: "schedule", label: "Schedule", num: "04" },
+  { key: "exams", label: "Exams", num: "05" },
+  { key: "cards", label: "Cards", num: "06" },
+  { key: "reference", label: "Handbook", num: "07" },
 ];
 
 async function exportJson(filename: string, obj: unknown) {
@@ -85,6 +87,7 @@ export default function App() {
   const [loaded, setLoaded] = useState(false);
   const [nav, setNav] = useState<Nav>({ tab: "home" });
   const [commander, setCommander] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => { loadState().then((s) => { setStateRaw(s); setLoaded(true); }); }, []);
 
@@ -107,6 +110,7 @@ export default function App() {
   else if (nav.tab === "home") screen = <HomeScreen state={state} go={go} />;
   else if (nav.tab === "study" && nav.unitId) screen = unitIsLocked(state, commander, nav.unitId) ? <LockedCard what="This study unit" /> : <UnitScreen unitId={nav.unitId} commander={commander} tab={nav.unitTab ?? "notes"} state={state} update={update} go={go} />;
   else if (nav.tab === "study") screen = <StudyScreen state={state} go={go} commander={commander} />;
+  else if (nav.tab === "videos") screen = keyIsLocked(state, commander, "videos") ? <LockedCard what="The Videos Library" /> : <VideosScreen onSelect={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />;
   else if (nav.tab === "schedule") screen = <><SessionPanel state={state} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} /><ScheduleScreen state={state} update={update} go={go} /></>;
   else if (nav.tab === "exams") screen = keyIsLocked(state, commander, "quizzes") ? <LockedCard what="Practice exams" /> : <ExamScreen key={nav.examUnit ?? "setup"} commander={commander} initialUnit={nav.examUnit} state={state} update={update} go={go} />;
   else if (nav.tab === "cards") screen = keyIsLocked(state, commander, "flashcards") || (nav.deckUnit && (unitIsLocked(state, commander, nav.deckUnit) || keyIsLocked(state, commander, "cards:" + nav.deckUnit))) ? <LockedCard what="Flashcards" /> : <FlashcardScreen key={nav.deckUnit ?? "all"} commander={commander} initialUnit={nav.deckUnit} state={state} update={update} />;
@@ -122,7 +126,7 @@ export default function App() {
           <Image source={require("./assets/icon.png")} style={a.logo} />
           <View style={{ flex: 1 }}>
             <Text style={a.brand}>Fairfax County CJA</Text>
-            <Text style={a.brandSub}>{commander ? "COMMANDER MODE" : "ACADEMY PREP"} · 3RD EDITION</Text>
+            <Text style={a.brandSub}>{commander ? "COMMANDER MODE" : "ACADEMY PREP"} · 4TH EDITION</Text>
           </View>
           <Pressable onPress={() => setNav({ tab: "home", academy: { screen: "commander" } })} accessibilityRole="button" style={[a.settingsBtn, commander && { backgroundColor: C.gold, borderColor: C.gold }]}>
             <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Commander ✓" : "Commander"}</Text>
@@ -132,9 +136,9 @@ export default function App() {
           </Pressable>
         </View>
         <View style={a.notice}><Text style={a.noticeText}>{NOTICE}</Text></View>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={a.content} keyboardShouldPersistTaps="handled">
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={a.content} keyboardShouldPersistTaps="handled">
           {screen}
-          <Text style={a.footer}>3rd Edition. Fairfax County Criminal Justice Academy study aid. Not legal advice and not an official publication of any academy, agency, or DCJS. Verify citations against the current Code of Virginia. Free for agency and recruit use; progress stays on this device.</Text>
+          <Text style={a.footer}>4th Edition. Fairfax County Criminal Justice Academy study aid. Not legal advice and not an official publication of any academy, agency, or DCJS. Verify citations against the current Code of Virginia. Free for agency and recruit use; progress stays on this device.</Text>
         </ScrollView>
         <SafeAreaView edges={["bottom"]} style={a.tabbarWrap}>
           <View style={a.tabbar}>
@@ -169,6 +173,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   const next = sortItems(sched.items.filter((i) => !i.done))[0];
   const features: { n: Nav; title: string; desc: string }[] = [
     { n: { tab: "study" }, title: "Study Materials", desc: "Structured Virginia academy legal units with summaries, key rules, citations, and search." },
+    { n: { tab: "videos" }, title: "Videos (" + videoCount + ")", desc: "Legal units, class courses, exam reviews, and practical videos, available offline." },
     { n: { tab: "schedule" }, title: "Schedule Tracker", desc: "Multi-week session template. Add, edit, check off, filter, and import or export JSON schedules." },
     { n: { tab: "exams" }, title: "Practice Exams", desc: "Timed or untimed quizzes by unit or mixed, with explanations, citations, and weak-area review." },
     { n: { tab: "cards" }, title: "Flashcards", desc: "Flip through unit flashcards, mark known or needs review, and track mastery." },
@@ -872,7 +877,7 @@ function SettingsScreen({ state, update, onBack }: { state: AppState; update: (f
       if (!d || typeof d !== "object") { Alert.alert("Restore backup", "That file is not a VA Academy Prep backup."); return; }
       const fresh: AppState = { ...emptyState(), ...d };
       if (fresh.schedule) fresh.schedule = parseScheduleImport(fresh.schedule);
-      update(() => fresh);
+      update(() => migrateAppState(fresh));
       Alert.alert("Restore backup", "Backup restored.");
     } catch { Alert.alert("Restore backup", "That file is not valid JSON."); }
   };
@@ -889,7 +894,7 @@ function SettingsScreen({ state, update, onBack }: { state: AppState; update: (f
       </Card>
       <Card>
         <Text style={st.h2}>Study-aid notice</Text>
-        <Text style={[st.body, { marginBottom: 8 }]}>Fairfax County Criminal Justice Academy Prep · 3rd Edition</Text>
+        <Text style={[st.body, { marginBottom: 8 }]}>Fairfax County Criminal Justice Academy Prep · 4th Edition</Text>
         <Text style={st.body}>{NOTICE}.</Text>
         <Text style={[st.muted, { marginTop: 8 }]}>This app is an independent study aid. It is not legal advice, not an agency general order, and not an official publication of any academy, sheriff's office, county, or the Virginia Department of Criminal Justice Services. Citations are flagged for verification against the current Code of Virginia.</Text>
       </Card>
@@ -925,7 +930,7 @@ const a = StyleSheet.create({
   tab: { flex: 1, alignItems: "center", paddingVertical: 9 },
   tabActive: { backgroundColor: "rgba(201,162,74,0.14)" },
   tabNum: { color: "#94a3b8", fontSize: 10, letterSpacing: 1 },
-  tabText: { color: "#cbd5e1", fontSize: 12, fontWeight: "700", marginTop: 2 },
+  tabText: { color: "#cbd5e1", fontSize: 10.5, fontWeight: "700", marginTop: 2 },
   tabTextActive: { color: C.gold2 },
   hero: { backgroundColor: C.navy, borderRadius: 14, padding: 20, marginBottom: 14, borderBottomWidth: 4, borderBottomColor: C.gold },
   heroEyebrow: { color: C.gold2, fontWeight: "700", letterSpacing: 1.2, fontSize: 11, marginBottom: 8 },

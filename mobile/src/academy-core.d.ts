@@ -1,5 +1,5 @@
 // Type declarations for the shared academy logic (academy-core.js).
-export type AcademySession = { name: string; startDate: string; weeks: number; endDate: string; dailyHours: number; requiredHours: number; retakeBufferHours: number };
+export type AcademySession = { name: string; startDate: string; weeks: number; deputySchoolWeeks: number; jointSchoolWeeks: number; sessionModel: number; endDate: string; dailyHours: number; requiredHours: number; retakeBufferHours: number };
 export type AttemptStatus = "pending" | "scheduled" | "passed" | "failed" | "excused";
 export type AttemptRecord = { status: AttemptStatus | string; score: string; date: string; windowStart: string; windowEnd: string; notes: string };
 export type Assessment = {
@@ -63,3 +63,8 @@ export function applyBundle(a: Academy, schedule: ScheduleLike, bundle: Bundle, 
 export function approvedSync(a: Academy, now?: number): void;
 export function isBusinessDay(date: string, a: Academy): boolean;
 export function nextBusinessDay(date: string, a: Academy): string;
+
+export type SessionPhases = { summary: string; totalWeeks: number; deputyWeeks: number; jointWeeks: number; deputyStart: string; deputyEnd: string; jointStart: string; jointEnd: string };
+export function sessionPhases(s: AcademySession): SessionPhases;
+export function sessionHolidays(items: ScheduleLike["items"], a: Academy): { date: string; name: string; halfDay: boolean; conflicts: number }[];
+export function migrateStoredState(state: Record<string, unknown>): Record<string, unknown>;

@@ -113,9 +113,12 @@
       pin: "",
       locks: {},
       session: {
-        name: "Fairfax County Criminal Justice Academy — Sample Session",
-        startDate: "2026-12-28",
-        weeks: 10,
+        name: "Fairfax County Criminal Justice Academy — Session 93",
+        startDate: "2026-08-03",
+        weeks: 30,
+        deputySchoolWeeks: 4,
+        jointSchoolWeeks: 26,
+        sessionModel: 2,
         endDate: "2027-03-04",
         dailyHours: 8,
         requiredHours: 240,
@@ -144,31 +147,124 @@
         attempts: { 1: blankAttempt(), 2: blankAttempt(), 3: blankAttempt() } };
     }
     return [
-      a("as-w1", "written", "Written quiz: foundations", 1, "Friday", "13:00", "14:00", "Classroom A", "", "civil-criminal"),
-      practicalOnDate(a("as-p0", "practical", "Practical: Traffic Direction & Foot Pursuit", 1, "Wednesday", "16:00", "18:00", "Scenario village", "pc-traffic-foot", "traffic-essentials"), "2026-12-30"),
-      a("as-w2", "written", "Written exam: search and seizure", 2, "Friday", "13:00", "15:00", "Classroom A", "", "search-warrants"),
-      a("as-p1", "practical", "Practical: field contacts and Terry stops", 2, "Monday", "09:00", "12:00", "Scenario village", "pc-patrol", "terry-stops"),
-      a("as-p2", "practical", "Practical: defensive tactics", 3, "Wednesday", "09:00", "12:00", "Mat room", "pc-dt", "use-of-force"),
-      a("as-p3", "practical", "Practical: report writing exercise", 3, "Thursday", "13:00", "16:00", "Classroom B", "pc-report", "report-writing"),
-      a("as-p4", "practical", "Practical: firearms range", 5, "Thursday", "08:00", "16:00", "Firearms range", "pc-firearms", "firearms"),
-      a("as-w7", "written", "Comprehensive written examination", 7, "Thursday", "08:30", "11:30", "Classroom A", "", "exam-prep-strategy"),
-      a("as-p7", "practical", "Practical skills evaluation", 7, "Wednesday", "08:00", "16:00", "Scenario village", "pc-jail", "")
+      a("as-w1", "written", "Written quiz: foundations", 22, "Friday", "13:00", "14:00", "Classroom A", "", "civil-criminal"),
+      practicalOnDate(a("as-p0", "practical", "Practical: Traffic Direction & Foot Pursuit", 22, "Wednesday", "16:00", "18:00", "Scenario village", "pc-traffic-foot", "traffic-essentials"), "2026-12-30"),
+      a("as-w2", "written", "Written exam: search and seizure", 23, "Friday", "13:00", "15:00", "Classroom A", "", "search-warrants"),
+      a("as-p1", "practical", "Practical: field contacts and Terry stops", 23, "Monday", "09:00", "12:00", "Scenario village", "pc-patrol", "terry-stops"),
+      a("as-p2", "practical", "Practical: defensive tactics", 24, "Wednesday", "09:00", "12:00", "Mat room", "pc-dt", "use-of-force"),
+      a("as-p3", "practical", "Practical: report writing exercise", 24, "Thursday", "13:00", "16:00", "Classroom B", "pc-report", "report-writing"),
+      a("as-p4", "practical", "Practical: firearms range", 26, "Thursday", "08:00", "16:00", "Firearms range", "pc-firearms", "firearms"),
+      a("as-w7", "written", "Comprehensive written examination", 28, "Thursday", "08:30", "11:30", "Classroom A", "", "exam-prep-strategy"),
+      a("as-p7", "practical", "Practical skills evaluation", 28, "Wednesday", "08:00", "16:00", "Scenario village", "pc-jail", "")
     ];
   }
   function practicalOnDate(x, date) { x.date = date; return x; }
-  /* Devices that saved the earlier sample session (Jan 4, 2027, 7 weeks) and never changed it move to the current session dates. */
+  function legacySampleSession(s) {
+    if (!s || typeof s !== "object" || Number(s.sessionModel) >= 2) return false;
+    return (s.startDate === "2026-12-28" && Number(s.weeks) === 10 && s.endDate === "2027-03-04") ||
+      (s.startDate === "2027-01-04" && Number(s.weeks) === 7 && !s.endDate);
+  }
+  function phaseWeeks(value, fallback) {
+    var n = Number(value);
+    return Number.isInteger(n) && n >= 0 && n <= 60 ? n : fallback;
+  }
+  function reanchorItems(items, oldSession, newSession) {
+    (items || []).forEach(function (it) {
+      if (!it || typeof it !== "object") return;
+      var date = itemDate(it, oldSession);
+      var wd = weekDayForDate(date, newSession);
+      if (wd.week >= 1) {
+        it.week = wd.week;
+        it.day = wd.day;
+      }
+    });
+  }
+  function legacyBase(s) {
+    // The previous release moved the Jan 4, 2027 sample to Dec 28, 2026.
+    return { startDate: "2026-12-28", weeks: 10, endDate: "2027-03-04" };
+  }
   function upgradeSampleSession(out, raw) {
     var s = raw && raw.session;
-    if (s && typeof s === "object" && s.startDate === "2027-01-04" && Number(s.weeks) === 7 && !s.endDate) {
-      out.session.startDate = "2026-12-28";
-      out.session.weeks = 10;
+    if (legacySampleSession(s)) {
+      var legacy = legacyBase(s);
+      out.session.startDate = "2026-08-03";
+      out.session.weeks = 30;
+      out.session.deputySchoolWeeks = 4;
+      out.session.jointSchoolWeeks = 26;
       out.session.endDate = "2027-03-04";
+      if (Array.isArray(raw.assessments)) reanchorItems(out.assessments, legacy, out.session);
+      if (!s.name || s.name === "Fairfax County Criminal Justice Academy — Sample Session") {
+        out.session.name = "Fairfax County Criminal Justice Academy — Session 93";
+      }
+    } else if (s && typeof s === "object" && (Number(s.sessionModel) || 0) < 2) {
+      // Preserve a commander-customized session and its dates.
+      if (s.name === "Fairfax County Criminal Justice Academy — Sample Session") {
+        out.session.name = "Fairfax County Criminal Justice Academy — Session 93";
+      }
     }
     if (Array.isArray(raw && raw.assessments) && !out.assessments.some(function (x) { return x.id === "as-p0"; })) {
       var seeded = raw.assessments.some(function (x) { return x && x.id === "as-w1"; });
-      if (seeded) out.assessments = [practicalOnDate(seedAssessments().filter(function (x) { return x.id === "as-p0"; })[0], "2026-12-30")].concat(out.assessments);
+      if (seeded) {
+        var p0 = practicalOnDate(seedAssessments().filter(function (x) { return x.id === "as-p0"; })[0], "2026-12-30");
+        var wd = weekDayForDate(p0.date, out.session);
+        if (wd.week >= 1) { p0.week = wd.week; p0.day = wd.day; }
+        out.assessments = [p0].concat(out.assessments);
+      }
     }
+    out.session.deputySchoolWeeks = phaseWeeks(out.session.deputySchoolWeeks, 4);
+    out.session.jointSchoolWeeks = phaseWeeks(out.session.jointSchoolWeeks, 26);
+    out.session.sessionModel = 2;
     return out;
+  }
+  function migrateStoredState(state) {
+    if (!state || typeof state !== "object") return state;
+    var raw = state.academy;
+    var legacy = raw && legacySampleSession(raw.session);
+    var missing = (!raw || !raw.session) && state.schedule && Array.isArray(state.schedule.items);
+    if (legacy || missing) {
+      var old = legacyBase(raw && raw.session);
+      var current = defaultAcademy().session;
+      if (state.schedule && Array.isArray(state.schedule.items)) {
+        state.schedule = JSON.parse(JSON.stringify(state.schedule));
+        reanchorItems(state.schedule.items, old, current);
+      }
+    }
+    state.academy = normalizeAcademy(raw);
+    return state;
+  }
+  function sessionPhases(s) {
+    var deputy = phaseWeeks(s.deputySchoolWeeks, 4);
+    var joint = phaseWeeks(s.jointSchoolWeeks, 26);
+    var start = s.startDate;
+    var deputyStart = start;
+    var jointStart = addDays(mondayOf(start), deputy * 7);
+    if (jointStart < start) jointStart = start;
+    var deputyEnd = deputy === 0 ? "" : addDays(jointStart, -1);
+    var jointEnd = sessionEnd(s);
+    if (deputyEnd > jointEnd) deputyEnd = jointEnd;
+    var summary = deputy === 4 && joint === 26
+      ? "7-month session: 1 mo Deputy School (4 wks) + 6 mo Joint School — Deputies & Police Officers (26 wks)"
+      : "Custom session: Deputy School (" + deputy + " wks) + Joint School — Deputies & Police Officers (" + joint + " wks)";
+    return {
+      summary: summary,
+      totalWeeks: deputy + joint,
+      deputyWeeks: deputy,
+      jointWeeks: joint,
+      deputyStart: deputyStart,
+      deputyEnd: deputyEnd,
+      jointStart: jointStart,
+      jointEnd: jointEnd
+    };
+  }
+  function sessionHolidays(items, academy) {
+    var conflicts = detectConflicts(items, academy);
+    var start = academy.session.startDate, end = sessionEnd(academy.session);
+    return allClosures(academy).filter(function (h) { return h.date >= start && h.date <= end; }).map(function (h) {
+      return {
+        date: h.date, name: h.name, halfDay: !!h.halfDay,
+        conflicts: conflicts.filter(function (c) { return c.date === h.date; }).length
+      };
+    });
   }
   function blankAttempt() { return { status: "pending", score: "", date: "", windowStart: "", windowEnd: "", notes: "" }; }
   function normalizeAcademy(raw, now) {
@@ -214,14 +310,14 @@
   /* ---------------- Schedule dating ---------------- */
   function itemDate(item, session) {
     if (item && parseISO(item.date)) return item.date;
-    var start = session && parseISO(session.startDate) ? session.startDate : "2026-12-28";
+    var start = session && parseISO(session.startDate) ? session.startDate : "2026-08-03";
     var monday = mondayOf(start);
     var di = DAYS.indexOf(item && item.day); if (di < 0) di = 0;
     var week = Math.max(1, parseInt(item && item.week, 10) || 1);
     return addDays(monday, (week - 1) * 7 + di);
   }
   function weekDayForDate(date, session) {
-    var monday = mondayOf(session && session.startDate ? session.startDate : "2026-12-28");
+    var monday = mondayOf(session && session.startDate ? session.startDate : "2026-08-03");
     var diff = diffDays(monday, date);
     return { week: Math.floor(diff / 7) + 1, day: dayName(date) };
   }
@@ -609,6 +705,7 @@
     return { ok: true };
   }
   function applyBundle(academy, scheduleObj, bundle, now) {
+    var legacyBundle = !!(bundle.session && legacySampleSession(bundle.session));
     if (bundle.schedule && Array.isArray(bundle.schedule.items)) {
       scheduleObj.sessionName = bundle.schedule.sessionName || scheduleObj.sessionName;
       scheduleObj.note = bundle.schedule.note || scheduleObj.note;
@@ -619,9 +716,20 @@
         return item;
       });
     }
+    if (legacyBundle && bundle.schedule && Array.isArray(bundle.schedule.items)) reanchorItems(scheduleObj.items, legacyBase(bundle.session), defaultAcademy().session);
     if (bundle.locks && typeof bundle.locks === "object") academy.locks = JSON.parse(JSON.stringify(bundle.locks));
     if (Array.isArray(bundle.assessments)) academy.assessments = bundle.assessments.map(normalizeAssessment);
-    if (bundle.session) Object.keys(academy.session).forEach(function (k) { if (bundle.session[k] !== undefined) academy.session[k] = bundle.session[k]; });
+    if (legacyBundle && Array.isArray(bundle.assessments)) reanchorItems(academy.assessments, legacyBase(bundle.session), defaultAcademy().session);
+    if (bundle.session) {
+      var incomingSession = JSON.parse(JSON.stringify(bundle.session));
+      if (legacyBundle) {
+        incomingSession = normalizeAcademy({ session: incomingSession, assessments: [] }).session;
+      } else if (!incomingSession.sessionModel) {
+        incomingSession.sessionModel = 2;
+        if (incomingSession.name === "Fairfax County Criminal Justice Academy — Sample Session") incomingSession.name = "Fairfax County Criminal Justice Academy — Session 93";
+      }
+      Object.keys(academy.session).forEach(function (k) { if (incomingSession[k] !== undefined) academy.session[k] = incomingSession[k]; });
+    }
     if (Array.isArray(bundle.customClosures)) academy.customClosures = JSON.parse(JSON.stringify(bundle.customClosures));
     if (bundle.retakeRules) academy.retakeRules = JSON.parse(JSON.stringify(bundle.retakeRules));
     if (bundle.commanderData && typeof bundle.commanderData === "object") academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
@@ -643,7 +751,7 @@
     DAYS: DAYS, LOCK_LABEL: LOCK_LABEL, BUNDLE_FORMAT: BUNDLE_FORMAT, UPDATE_INTERVAL_DAYS: UPDATE_INTERVAL_DAYS,
     iso: iso, parseISO: parseISO, addDays: addDays, diffDays: diffDays, dayName: dayName, isWeekend: isWeekend, mondayOf: mondayOf, todayISO: todayISO, fmtDate: fmtDate,
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
-    defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
+    defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
     itemDate: itemDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,
     locked: locked, unitLocked: unitLocked, setLock: setLock, unitsForWeek: unitsForWeek,

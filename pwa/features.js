@@ -7,7 +7,7 @@
   var C = window.AcademyCore;
   var H = null;
   var MORE_ROUTES = ["sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule"];
-  var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["schedule", "Schedule", "03"], ["exams", "Practice Exams", "04"]];
+  var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "03"], ["schedule", "Schedule", "04"], ["exams", "Practice Exams", "05"]];
   var SECONDARY = [["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"]];
 
   var DEFAULT_CATEGORIES = [
@@ -304,7 +304,7 @@
       (commander() ? '<a class="cmd-only" href="#/commander/schedule"' + (active === "commander" ? ' aria-current="page"' : "") + '>Edit Schedule</a><a class="cmd-only" href="#/print-schedule">Print Schedule Sheet</a>' : '<a href="#/print-schedule"' + (active === "print-schedule" ? ' aria-current="page"' : "") + ">Print Schedule Sheet</a>") +
       "</div>";
     var bottom = document.getElementById("bottomnav");
-    var shortNames = { home: "Home", study: "Study", schedule: "Schedule", exams: "Exams" };
+    var shortNames = { home: "Home", study: "Study", videos: "Videos", schedule: "Schedule", exams: "Exams" };
     var moreActive = MORE_ROUTES.indexOf(active) >= 0;
     bottom.innerHTML = PRIMARY.map(function (n) { return '<a href="#/' + n[0] + '"' + (n[0] === active ? ' aria-current="page"' : "") + '><span class="ico">' + n[2] + "</span>" + shortNames[n[0]] + "</a>"; }).join("") +
       '<button type="button" class="more-btn" data-action="more-open" aria-haspopup="dialog"' + (moreActive ? ' aria-current="page"' : "") + '><span class="ico">•••</span>More</button>';

@@ -170,6 +170,22 @@
   }
 
   /* ---------------- Schedule additions ---------------- */
+  function sessionStructureHtml() {
+    var p = C.sessionPhases(A().session);
+    return '<div class="session-structure" style="margin-top:12px;padding:12px;border-left:4px solid var(--gold);background:var(--gold-soft);border-radius:6px"><b>' + esc(p.summary) + '</b>' +
+      '<div class="muted small" style="margin-top:5px">Deputy School: ' + (p.deputyWeeks ? esc(C.fmtDate(p.deputyStart)) + " – " + esc(C.fmtDate(p.deputyEnd)) + " (weeks 1–" + p.deputyWeeks + ")" : "not included") + '<br>Joint School — Deputies &amp; Police Officers: ' + (p.jointWeeks ? esc(C.fmtDate(p.jointStart)) + " – " + esc(C.fmtDate(p.jointEnd)) + " (beginning week " + (p.deputyWeeks + 1) + ")" : "not included") + "</div>" +
+      (Number(A().session.weeks) !== p.totalWeeks ? '<div class="small" style="margin-top:5px">Configured session duration: ' + esc(A().session.weeks) + " weeks; phase durations total " + p.totalWeeks + " weeks.</div>" : "") + "</div>";
+  }
+  function sessionHolidaysHtml() {
+    var hs = C.sessionHolidays(H.schedule().items, A());
+    if (!hs.length) return "";
+    return '<details class="session-holidays" id="sessionHolidays" open style="margin-top:12px"><summary><b>Holidays and closures during this session (' + hs.length + ')</b></summary><ul style="margin:8px 0 0">' +
+      hs.map(function (h) {
+        return "<li>" + esc(C.fmtDate(h.date)) + " · " + esc(h.name) + " — " +
+          (h.conflicts ? '<b>' + h.conflicts + " scheduling conflict" + (h.conflicts === 1 ? "" : "s") + "</b>" : "no scheduled conflicts") + "</li>";
+      }).join("") + "</ul></details>";
+  }
+
   function schedulePanel() {
     var sched = H.schedule();
     var t = C.timelapse(sched.items, A());
@@ -177,9 +193,11 @@
     var hard = conflicts.filter(function (c) { return !c.warningOnly; });
     return '<div class="card session-panel" id="sessionPanel"><div class="session-head"><div><div class="eyebrow">Holiday-aware session timelapse</div><h3 style="margin:2px 0">' + esc(A().session.name) + '</h3><div class="muted small">' + esc(C.fmtDate(t.start)) + " → " + esc(C.fmtDate(t.end)) + " · " + t.spanDays + " days · " + t.businessDays + " instructional days after holidays</div></div>" +
       '<div class="btn-row">' + (commander() ? '<a class="btn small" href="#/commander/timelapse">Manage session timelapse</a>' : "") + '<a class="btn small secondary" href="#/assessments">Exam &amp; practical schedule</a></div></div>' +
+      sessionStructureHtml() +
       capacityBar(t) +
       (t.overflow ? '<div class="alert bad" id="overflowWarn"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse.</div>') +
       (hard.length ? '<div class="alert warn" id="conflictSummary"><b>' + hard.length + " holiday/weekend/window conflict" + (hard.length === 1 ? "" : "s") + " detected.</b> " + (commander() ? '<a href="#/commander/holidays">Review suggestions in Commander Mode</a>' : "The Academy Commander reviews and applies schedule changes.") + "<ul>" + hard.slice(0, 6).map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.title) + " — " + esc(c.reasons.join("; ")) + "</li>"; }).join("") + (hard.length > 6 ? "<li>…and " + (hard.length - 6) + " more</li>" : "") + "</ul></div>" : '<div class="alert ok">No holiday or weekend conflicts on the schedule.</div>') +
+      sessionHolidaysHtml() +
       "</div>";
   }
   function overflowText(t) {
@@ -320,7 +338,7 @@
       '<div class="card"><h3>Bulk lock / unlock by week or phase</h3><div class="form-grid"><label class="field">Schedule week<select id="lockWeek">' + weeks.map(function (w) { return "<option" + (Number(w) === Number(lockWeek) ? " selected" : "") + ">" + esc(w) + "</option>"; }).join("") + '</select></label></div><div class="btn-row"><button class="btn secondary small" data-action="lock-week" data-v="1">Lock units in this week</button><button class="btn secondary small" data-action="lock-week" data-v="0">Unlock units in this week</button></div>' +
       '<div class="muted small" style="margin-top:6px">Week locks apply to the study units linked on that week\'s schedule.</div></div>' +
       '<div class="card" style="margin-top:16px"><h3>Course areas</h3>' +
-      toggle("quizzes", "All practice exams / quizzes") + toggle("flashcards", "All flashcards") + toggle("assessments", "Exam & practical assessment schedule") + toggle("practicals", "All practical checklists") + toggle("handbook", "Handbook (PDF and quick reference)") + "</div>" +
+      toggle("videos", "Videos Library", "All academy study videos. Unlocked by default.") + toggle("quizzes", "All practice exams / quizzes") + toggle("flashcards", "All flashcards") + toggle("assessments", "Exam & practical assessment schedule") + toggle("practicals", "All practical checklists") + toggle("handbook", "Handbook (PDF and quick reference)") + "</div>" +
       '<div class="card" style="margin-top:16px"><h3>Modules (phases)</h3>' + groups().map(function (g) { return toggle("module:" + g.id, g.title, g.units.length + " units") + '<div class="btn-row small-row"><button class="btn small secondary" data-action="lock-phase" data-id="' + esc(g.id) + '" data-v="1">Lock phase</button><button class="btn small secondary" data-action="lock-phase" data-id="' + esc(g.id) + '" data-v="0">Unlock phase</button></div>'; }).join("") + "</div>" +
       '<div class="card" style="margin-top:16px"><h3>Study units (all 35) — notes, quizzes, flashcards</h3>' + units.slice().sort(function (a, b) { return a.number - b.number; }).map(function (u) {
         return '<div class="unit-lock"><div class="lock-row"><div><b>Unit ' + u.number + ' · ' + esc(u.title) + '</b></div></div><div class="btn-row">' +
@@ -364,17 +382,19 @@
   function cmdTimelapse() {
     var s = A().session;
     var t = C.timelapse(H.schedule().items, A());
-    return '<div class="card"><h3>Session configuration</h3><form id="sessionForm"><div class="form-grid">' +
+    return '<div class="card"><h3>Session configuration</h3>' + sessionStructureHtml() + '<form id="sessionForm" style="margin-top:14px"><div class="form-grid">' +
       '<label class="field full">Session name<input type="text" name="name" maxlength="120" value="' + esc(s.name) + '"></label>' +
       '<label class="field">Start date<input type="date" name="startDate" value="' + esc(s.startDate) + '" required></label>' +
-      '<label class="field">Duration preset<select id="weeksPreset"><option value="">Custom</option>' + [7, 12, 16, 20, 24].map(function (w) { return '<option value="' + w + '"' + (Number(s.weeks) === w && !s.endDate ? " selected" : "") + ">" + w + "-week session</option>"; }).join("") + "</select></label>" +
-      '<label class="field">Duration (weeks)<input type="number" name="weeks" id="weeksInput" min="1" max="60" value="' + esc(s.weeks) + '"></label>' +
+      '<label class="field">Duration preset<select id="weeksPreset"><option value="">Custom</option>' + [7, 12, 16, 20, 24, 30].map(function (w) { return '<option value="' + w + '"' + (Number(s.weeks) === w && !s.endDate ? " selected" : "") + ">" + w + "-week session</option>"; }).join("") + "</select></label>" +
+      '<label class="field">Deputy School (weeks)<input type="number" name="deputySchoolWeeks" id="deputySchoolWeeks" min="0" max="60" step="1" value="' + esc(s.deputySchoolWeeks) + '" required></label>' +
+      '<label class="field">Joint School — Deputies &amp; Police Officers (weeks)<input type="number" name="jointSchoolWeeks" id="jointSchoolWeeks" min="0" max="60" step="1" value="' + esc(s.jointSchoolWeeks) + '" required></label>' +
+      '<label class="field">Duration (weeks)<input type="number" name="weeks" id="weeksInput" min="1" max="120" value="' + esc(s.weeks) + '"></label>' +
       '<label class="field">Exact end date (optional override)<input type="date" name="endDate" value="' + esc(s.endDate) + '"></label>' +
       '<label class="field">Daily instructional hours<input type="number" name="dailyHours" min="1" max="16" step="0.5" value="' + esc(s.dailyHours) + '"></label>' +
       '<label class="field">Minimum required curriculum hours<input type="number" name="requiredHours" min="0" max="3000" value="' + esc(s.requiredHours) + '"></label>' +
       '<label class="field">Retake buffer hours<input type="number" name="retakeBufferHours" min="0" max="200" step="0.5" value="' + esc(s.retakeBufferHours) + '"></label>' +
       '</div><div class="btn-row"><button class="btn" type="submit">Save session timelapse</button></div></form></div>' +
-      '<div class="card" style="margin-top:16px"><h3>Timelapse calculation</h3><p class="muted small">Session window ' + esc(C.fmtDate(t.start)) + " → " + esc(C.fmtDate(t.end)) + " (" + t.spanDays + " calendar days, " + t.businessDays + " instructional days). Last scheduled item: " + esc(C.fmtDate(t.lastDate)) + ".</p>" + capacityBar(t) +
+      '<div class="card" style="margin-top:16px"><h3>Timelapse calculation</h3><p class="muted small">Session window ' + esc(C.fmtDate(t.start)) + " → " + esc(C.fmtDate(t.end)) + " (" + t.spanDays + " calendar days, " + t.businessDays + " instructional days). Last scheduled item: " + esc(C.fmtDate(t.lastDate)) + ".</p>" + sessionStructureHtml() + capacityBar(t) +
       (t.overflow ? '<div class="alert bad" id="overflowWarn"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse.</div>') +
       (t.requiredShortfall ? '<div class="alert warn">Scheduled curriculum (' + t.scheduledHours + " h) is below the minimum required " + t.requiredHours + " h.</div>" : "") +
       '<div class="btn-row"><button class="btn" data-action="reflow">Auto-Reflow to Fit Session Timelapse</button><a class="btn secondary" href="#/commander/holidays">Review holiday conflicts</a></div><div id="reflowLog" class="small"></div></div>';
@@ -552,7 +572,15 @@
       var s = A().session;
       s.name = String(fd.get("name") || s.name);
       if (C.parseISO(fd.get("startDate"))) s.startDate = fd.get("startDate");
+      var dep = Number(fd.get("deputySchoolWeeks")), joint = Number(fd.get("jointSchoolWeeks"));
+      if (!Number.isInteger(dep) || !Number.isInteger(joint) || dep < 0 || joint < 0 || dep > 60 || joint > 60 || dep + joint < 1) {
+        H.toast("Enter whole weeks (0–60) for Deputy School and Joint School."); return true;
+      }
+      var phasesChanged = dep !== Number(s.deputySchoolWeeks) || joint !== Number(s.jointSchoolWeeks);
+      s.deputySchoolWeeks = dep;
+      s.jointSchoolWeeks = joint;
       s.weeks = Math.max(1, Number(fd.get("weeks")) || s.weeks);
+      if (phasesChanged && s.weeks !== dep + joint) s.weeks = dep + joint;
       s.endDate = C.parseISO(fd.get("endDate")) ? fd.get("endDate") : "";
       s.dailyHours = Number(fd.get("dailyHours")) || s.dailyHours;
       s.requiredHours = Number(fd.get("requiredHours")) || 0;
@@ -591,6 +619,7 @@
         if (keyLocked("flashcards")) { H.main().innerHTML = lockedCard("Flashcards"); return true; }
         if (route.a && (unitLocked(route.a) || keyLocked("cards:" + route.a))) { H.main().innerHTML = lockedCard("The flashcards for this unit"); return true; }
         return false;
+      case "videos": if (keyLocked("videos")) { H.main().innerHTML = lockedCard("The Videos Library"); return true; } return false;
       case "reference": if (keyLocked("handbook")) { H.main().innerHTML = lockedCard("The handbook"); return true; } return false;
     }
     return false;
@@ -675,8 +704,21 @@
   window.AcademyUI = {
     init: function (host) {
       H = host;
-      H.state().academy = C.normalizeAcademy(H.state().academy);
+      var hostState = H.state();
+      C.migrateStoredState(hostState);
+      H.save();
       updateHeader();
+      document.addEventListener("input", function (e) {
+        var el = e.target;
+        if (el && (el.id === "deputySchoolWeeks" || el.id === "jointSchoolWeeks")) {
+          var dp = document.getElementById("deputySchoolWeeks"), jp = document.getElementById("jointSchoolWeeks");
+          var wi = document.getElementById("weeksInput");
+          if (dp && jp && wi && dp.value !== "" && jp.value !== "") {
+            var total = Number(dp.value) + Number(jp.value);
+            if (total >= 1) wi.value = String(total);
+          }
+        }
+      });
       document.addEventListener("change", function (e) {
         var el = e.target;
         if (el && el.getAttribute && el.getAttribute("data-check")) {
@@ -685,6 +727,10 @@
           H.save();
           var cid = k.split(":")[0];
           viewChecklist(cid);
+        }
+        if (el && el.id === "weeksPreset" && el.value === "30") {
+          var dp = document.getElementById("deputySchoolWeeks"), jp = document.getElementById("jointSchoolWeeks");
+          if (dp) dp.value = "4"; if (jp) jp.value = "26";
         }
         if (el && el.id === "weeksPreset" && el.value) { var wi = document.getElementById("weeksInput"); if (wi) wi.value = el.value; var ed = document.querySelector('#sessionForm input[name="endDate"]'); if (ed) ed.value = ""; }
         if (el && el.id === "lockWeek") lockWeek = el.value;

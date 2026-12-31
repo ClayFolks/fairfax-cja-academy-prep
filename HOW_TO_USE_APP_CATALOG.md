@@ -313,7 +313,7 @@ The recruit sees **Mandatory monthly update required**, which blocks normal stud
 
 ## Section 5: 5-Minute Supervisor Presentation Walkthrough
 
-> **Before starting:** Use a dedicated demonstration device or save a backup. Begin with the sample session, set the Commander PIN, confirm that all content is unlocked, and open the app once online so it works offline. The sample session runs Monday, December 28, 2026 through Thursday, March 4, 2027 (10 weeks).
+> **Before starting:** Use a dedicated demonstration device or save a backup. Begin with the sample session, set the Commander PIN, confirm that all content is unlocked, and open the app once online so it works offline. Session 93 runs Monday, August 3, 2026 through Thursday, March 4, 2027. 7-month session: 1 mo Deputy School (4 wks) + 6 mo Joint School — Deputies & Police Officers (26 wks).
 
 | Time | Show | Presenter actions and talking points |
 | --- | --- | --- |

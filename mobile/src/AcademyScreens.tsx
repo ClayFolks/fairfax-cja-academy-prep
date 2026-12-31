@@ -275,6 +275,18 @@ function overflowText(t: Core.Timelapse) {
   if (t.hoursOverflow) parts.push("required hours (" + t.totalNeededHours + " h including retake buffer) exceed session capacity (" + t.capacityHours + " h)");
   return parts.join("; ") + ".";
 }
+function SessionStructure({ session }: { session: Academy["session"] }) {
+  const p = Core.sessionPhases(session);
+  return (
+    <View style={{ marginTop: 10, marginBottom: 8, padding: 10, borderLeftWidth: 4, borderLeftColor: C.gold, backgroundColor: C.goldSoft, borderRadius: 6 }}>
+      <Text style={{ color: C.navy, fontWeight: "700" }}>{p.summary}</Text>
+      <Text style={[st.muted, { marginTop: 4, fontSize: 13 }]}>Deputy School: {p.deputyWeeks ? Core.fmtDate(p.deputyStart) + " – " + Core.fmtDate(p.deputyEnd) : "not included"}</Text>
+      <Text style={[st.muted, { fontSize: 13 }]}>Joint School — Deputies & Police Officers: {p.jointWeeks ? Core.fmtDate(p.jointStart) + " – " + Core.fmtDate(p.jointEnd) : "not included"}</Text>
+      {Number(session.weeks) !== p.totalWeeks ? <Text style={[st.muted, { fontSize: 13 }]}>Configured session duration: {session.weeks} weeks; phase durations total {p.totalWeeks} weeks.</Text> : null}
+    </View>
+  );
+}
+
 export function SessionPanel({ state, commander, open }: { state: AppState; commander: boolean; open: (n: AcademyNav) => void }) {
   const ac = academyOf(state);
   const items = schedOf(state).items;
@@ -285,6 +297,7 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
       <Text style={st.eyebrow}>HOLIDAY-AWARE SESSION TIMELAPSE</Text>
       <Text style={st.h3}>{ac.session.name}</Text>
       <Text style={st.muted}>{Core.fmtDate(t.start)} → {Core.fmtDate(t.end)} · {t.spanDays} days · {t.businessDays} instructional days after holidays</Text>
+      <SessionStructure session={ac.session} />
       <Text style={[st.body, { marginTop: 6 }]}>{capacityText(t)}</Text>
       <Progress value={t.utilization} style={{ marginTop: 6 }} />
       <Text style={st.muted}>{t.utilization}% of session capacity</Text>
@@ -295,6 +308,12 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
           {conflicts.slice(0, 6).map((c) => <Text key={c.key} style={{ color: "#78350f" }}>• {Core.fmtDate(c.date)} · {c.title} — {c.reasons.join("; ")}</Text>)}
         </View>
       ) : <Text style={m.alertOk}>No holiday or weekend conflicts on the schedule.</Text>}
+      <View style={{ marginTop: 10 }}>
+        <Text style={[st.body, { fontWeight: "700" }]}>Holidays and closures during this session</Text>
+        {Core.sessionHolidays(items, ac).map((h) => (
+          <Text key={h.date + h.name} style={[st.muted, { marginTop: 3 }]}>{Core.fmtDate(h.date)} · {h.name} — {h.conflicts ? h.conflicts + " scheduling conflict" + (h.conflicts === 1 ? "" : "s") : "no scheduled conflicts"}</Text>
+        ))}
+      </View>
       <View style={[st.row, { gap: 8, marginTop: 8 }]}>
         <Button title="Exam & practical schedule" kind="secondary" small onPress={() => open({ screen: "assessments" })} />
         {commander ? <Button title="Commander Console" small onPress={() => open({ screen: "commander" })} /> : null}
@@ -572,6 +591,7 @@ function CmdLocks({ ac, state, mutate }: { ac: Academy; state: AppState; mutate:
       </Card>
       <Card>
         <Text style={st.h3}>Course areas</Text>
+        <LockRow ac={ac} k="videos" label="Videos Library" mutate={mutate} />
         <LockRow ac={ac} k="quizzes" label="All practice exams / quizzes" mutate={mutate} />
         <LockRow ac={ac} k="flashcards" label="All flashcards" mutate={mutate} />
         <LockRow ac={ac} k="assessments" label="Exam & practical assessment schedule" mutate={mutate} />
@@ -704,23 +724,34 @@ function CmdHolidays({ ac, state, mutate }: { ac: Academy; state: AppState; muta
 
 function CmdTimelapse({ ac, state, mutate }: { ac: Academy; state: AppState; mutate: Mutate }) {
   const s = ac.session;
-  const [f, setF] = useState({ name: s.name, startDate: s.startDate, weeks: String(s.weeks), endDate: s.endDate, dailyHours: String(s.dailyHours), requiredHours: String(s.requiredHours), retakeBufferHours: String(s.retakeBufferHours) });
+  const [f, setF] = useState({ name: s.name, startDate: s.startDate, weeks: String(s.weeks), deputySchoolWeeks: String(s.deputySchoolWeeks), jointSchoolWeeks: String(s.jointSchoolWeeks), endDate: s.endDate, dailyHours: String(s.dailyHours), requiredHours: String(s.requiredHours), retakeBufferHours: String(s.retakeBufferHours) });
   const [log, setLog] = useState<string[]>([]);
   const t = Core.timelapse(schedOf(state).items, ac);
   return (
     <View>
       <Card>
         <Text style={st.h3}>Session configuration</Text>
+        <SessionStructure session={s} />
         <Field label="Session name" value={f.name} onChange={(v) => setF({ ...f, name: v })} />
         <Field label="Start date (YYYY-MM-DD)" value={f.startDate} onChange={(v) => setF({ ...f, startDate: v })} />
         <Text style={st.label}>Duration preset</Text>
-        <Choices value={f.weeks} onChange={(v) => setF({ ...f, weeks: v, endDate: "" })} options={["7", "12", "16", "20", "24"].map((w) => [w, w + "-week"] as [string, string])} />
+        <Choices value={f.weeks} onChange={(v) => setF({ ...f, weeks: v, endDate: "", ...(v === "30" ? { deputySchoolWeeks: "4", jointSchoolWeeks: "26" } : {}) })} options={["7", "12", "16", "20", "24", "30"].map((w) => [w, w + "-week"] as [string, string])} />
+        <Field label="Deputy School (weeks)" value={f.deputySchoolWeeks} onChange={(v) => setF({ ...f, deputySchoolWeeks: v, weeks: String(Number(v) + Number(f.jointSchoolWeeks)) })} keyboard="numeric" />
+        <Field label="Joint School — Deputies & Police Officers (weeks)" value={f.jointSchoolWeeks} onChange={(v) => setF({ ...f, jointSchoolWeeks: v, weeks: String(Number(f.deputySchoolWeeks) + Number(v)) })} keyboard="numeric" />
         <Field label="Duration (weeks)" value={f.weeks} onChange={(v) => setF({ ...f, weeks: v })} keyboard="numeric" />
         <Field label="Exact end date (optional override, YYYY-MM-DD)" value={f.endDate} onChange={(v) => setF({ ...f, endDate: v })} />
         <Field label="Daily instructional hours" value={f.dailyHours} onChange={(v) => setF({ ...f, dailyHours: v })} keyboard="numeric" />
         <Field label="Minimum required curriculum hours" value={f.requiredHours} onChange={(v) => setF({ ...f, requiredHours: v })} keyboard="numeric" />
         <Field label="Retake buffer hours" value={f.retakeBufferHours} onChange={(v) => setF({ ...f, retakeBufferHours: v })} keyboard="numeric" />
-        <Button title="Save session timelapse" small onPress={() => mutate((a) => {
+        <Button title="Save session timelapse" small onPress={() => {
+          const dep = Number(f.deputySchoolWeeks), joint = Number(f.jointSchoolWeeks);
+          if (f.deputySchoolWeeks.trim() === "" || f.jointSchoolWeeks.trim() === "" || !Number.isInteger(dep) || !Number.isInteger(joint) || dep < 0 || joint < 0 || dep > 60 || joint > 60 || dep + joint < 1) {
+            Alert.alert("Session timelapse", "Enter whole weeks (0–60) for Deputy School and Joint School.");
+            return;
+          }
+          mutate((a) => {
+          a.session.deputySchoolWeeks = dep;
+          a.session.jointSchoolWeeks = joint;
           a.session.name = f.name || a.session.name;
           if (Core.parseISO(f.startDate)) a.session.startDate = f.startDate;
           a.session.weeks = Math.max(1, Number(f.weeks) || a.session.weeks);
@@ -728,10 +759,12 @@ function CmdTimelapse({ ac, state, mutate }: { ac: Academy; state: AppState; mut
           a.session.dailyHours = Number(f.dailyHours) || a.session.dailyHours;
           a.session.requiredHours = Number(f.requiredHours) || 0;
           a.session.retakeBufferHours = Number(f.retakeBufferHours) || 0;
-        })} style={{ marginTop: 10, alignSelf: "flex-start" }} />
+          });
+        }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
       </Card>
       <Card>
         <Text style={st.h3}>Timelapse calculation</Text>
+        <SessionStructure session={s} />
         <Text style={st.muted}>Session window {Core.fmtDate(t.start)} → {Core.fmtDate(t.end)} ({t.spanDays} calendar days, {t.businessDays} instructional days). Last scheduled item: {Core.fmtDate(t.lastDate)}.</Text>
         <Text style={[st.body, { marginTop: 6 }]}>{capacityText(t)}</Text>
         <Progress value={t.utilization} style={{ marginTop: 6 }} />

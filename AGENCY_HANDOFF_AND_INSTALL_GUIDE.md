@@ -1,4 +1,4 @@
-# Fairfax County Criminal Justice Academy Prep — Agency Handoff & Install Guide — 3rd Edition
+# Fairfax County Criminal Justice Academy Prep — Agency Handoff & Install Guide — 4th Edition
 
 **Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion**
 
@@ -86,7 +86,7 @@ Commander Console → **Monthly Updates** → **Generate & download bundle** (na
 
 - Built-in calendar of **federal, Virginia, and Fairfax County holidays for 2026–2028**: New Year's Day, Martin Luther King Jr. Day, George Washington Day (Presidents' Day), Memorial Day, Juneteenth, Independence Day, Labor Day, Columbus Day & Yorktown Victory Day (Indigenous Peoples' Day), Election Day, Veterans Day, Thanksgiving Day, Day After Thanksgiving, Christmas Eve (half-day closure), and Christmas Day, including observed dates when a holiday falls on a weekend. Commanders can add **custom county or academy closure days**.
 - **Conflict detection**: any training item, written exam, practical, or 2nd/3rd attempt retake that falls on a holiday, weekend, academy closure, or outside the session window is listed with the reason. Each conflict offers concrete suggestions — shift to the next business day, shift to the previous business day, move a self-study or review block, shift a retake, or compress into the session window — with one-click **Apply**.
-- The sample session runs Monday, December 28, 2026 through Thursday, March 4, 2027 (10 weeks), so the demo shows real conflicts on Martin Luther King Jr. Day (January 18, 2027) and George Washington Day (February 15, 2027).
+- Session 93 runs Monday, August 3, 2026 through Thursday, March 4, 2027. 7-month session: 1 mo Deputy School (4 wks) + 6 mo Joint School — Deputies & Police Officers (26 wks). The Schedule panel shows holidays during the session, including New Year's Day (January 1, 2027), Martin Luther King Jr. Day (January 18, 2027), and Presidents' Day (February 15, 2027).
 - **Session Timelapse Manager** (Commander Console → Session Timelapse): session name, exact **start date**, duration in weeks (7, 12, 16, 20, 24, or custom) or an exact **end date**, **daily instructional hours**, **minimum required curriculum hours**, and **retake buffer hours**.
 - It calculates scheduled curriculum, exam, practical, and retake-buffer hours against the instructional days in the session window (holidays removed), shows a capacity bar, and raises a **Timelapse Overflow Warning** if items run past the session end or required hours exceed capacity.
 - **Auto-Reflow to Fit Session Timelapse** moves holiday and weekend items to business days, pulls items that run past the end date back into the window, and compresses flexible review blocks so the curriculum fits the exact session duration.

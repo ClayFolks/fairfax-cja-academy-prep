@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { scheduleTemplate, type Schedule } from "./content";
+import * as Core from "./academy-core.js";
 import type { Academy } from "./academy-core.js";
 
 export const STORE_KEY = "va-academy-prep.release.v1";
@@ -23,10 +24,14 @@ export async function loadState(): Promise<AppState> {
     const raw = await AsyncStorage.getItem(STORE_KEY);
     if (!raw) return emptyState();
     const p = JSON.parse(raw) as Partial<AppState>;
-    return { ...emptyState(), ...p };
+    return migrateAppState({ ...emptyState(), ...p });
   } catch {
     return emptyState();
   }
+}
+
+export function migrateAppState(s: AppState): AppState {
+  return Core.migrateStoredState(s as unknown as Record<string, unknown>) as unknown as AppState;
 }
 
 export async function saveState(s: AppState): Promise<void> {
