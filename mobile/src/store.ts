@@ -193,12 +193,12 @@ export function saveAthleticTrainerData(s: AppState, data: AthleticData.ATData):
 }
 export function directoryData(s: AppState): import("./content").DirectoryEntry[] {
   const v = (s.academy as ExtendedAcademy | null)?.v4;
-  if (v && v.directoryStaffVersion === 1 && Array.isArray(v.directory)) return v.directory as import("./content").DirectoryEntry[];
+  if (v && v.directoryStaffVersion === 2 && Array.isArray(v.directory)) return v.directory as import("./content").DirectoryEntry[];
   return Core.migrateDirectory(v ? JSON.parse(JSON.stringify(v)) : {}).directory;
 }
-export function saveDirectoryData(s: AppState, directory: import("./content").DirectoryEntry[]): AppState {
+export function saveDirectoryData(s: AppState, directory: import("./content").DirectoryEntry[], directoryFields?: { id: string; label: string }[]): AppState {
   const a = Core.normalizeAcademy(s.academy) as ExtendedAcademy;
   const migrated = Core.migrateDirectory(a.v4 ?? {});
-  a.v4 = { ...migrated, directory, directoryStaffVersion: 1 };
+  a.v4 = { ...migrated, directory, directoryStaffVersion: 2, ...(directoryFields ? { directoryFields } : {}) };
   return { ...s, academy: a };
 }

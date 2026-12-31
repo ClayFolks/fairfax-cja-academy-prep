@@ -194,43 +194,58 @@ export function AthleticTrainerScreen({ state, update, commander, openMSR }: Pro
 export function DirectoryScreen({ state, update, commander, openTrainer }: { state: AppState; update: Props["update"]; commander: boolean; openTrainer: () => void }) {
   const list = directoryData(state);
   const [draft, setDraft] = useState<DirectoryEntry | null>(null);
+  const [newField, setNewField] = useState({ label: "", value: "" });
   const fields: [keyof Pick<DirectoryEntry, "name" | "rank" | "division" | "phone" | "email" | "office">, string, number][] = [
-    ["name", "Name", 120], ["rank", "Rank / Title", 120], ["division", "Division / Subject", 120],
+    ["name", "Name / Rank", 120], ["division", "Agency", 120], ["rank", "Role / Subjects", 120],
     ["phone", "Phone", 40], ["email", "Email", 120], ["office", "Office / Room", 80]
   ];
   return <View>
     <PageHead eyebrow="Academy Pages · Academy Contacts" title="Instructors & Supervisors Directory" desc="Contact details for academy instructors, supervisors, and staff." />
-    {commander ? <Button title="+ Add Instructor / Supervisor" style={{ marginBottom: 14 }} onPress={() => setDraft({ id: newId("dir"), name: "", rank: "", division: "", phone: "", email: "", office: "", custom: {}, example: false })} /> : null}
+    {commander ? <Button title="+ Add Staff" kind="gold" style={{ marginBottom: 14 }} onPress={() => { setNewField({ label: "", value: "" }); setDraft({ id: newId("dir"), name: "", rank: "", division: "", phone: "", email: "", office: "", notes: "", custom: {}, example: false }); }} /> : <Text style={[st.muted, { marginBottom: 12 }]}>Admins can add or edit staff in Admin Mode.</Text>}
     {list.map(p => <Card key={p.id}>
       <Text style={st.h2}>{p.name}</Text>
       <Text style={st.body}>{[p.rank, p.division].filter(Boolean).join(" · ")}</Text>
       {p.phone ? <Text style={[st.body, { marginTop: 8 }]}>Phone: {p.phone}</Text> : null}
       {p.email ? <Text style={st.body}>Email: {p.email}</Text> : null}
       {p.office ? <Text style={st.body}>Office: {p.office}</Text> : null}
+      {p.notes ? <Text style={st.body}>Notes: {p.notes}</Text> : null}
       {Object.entries(p.custom || {}).filter(([, v]) => !!v).map(([k, v]) => <Text key={k} style={st.body}>{directoryFieldLabel(state, k)}: {v}</Text>)}
       <View style={[st.row, { gap: 8, marginTop: 10 }]}>
         {p.phone ? <Button small kind="secondary" title="Call" onPress={() => dial(p.phone)} /> : null}
         {p.email ? <Button small kind="secondary" title="Email" onPress={() => { void Linking.openURL("mailto:" + p.email).catch(() => Alert.alert("Email", p.email)); }} /> : null}
         {(p.id === "dir-staff-august" || /Anna.*August/i.test(p.name)) ? <Button small kind="secondary" title="Athletic Trainer" onPress={openTrainer} /> : null}
         {commander ? <>
-          <Button small kind="secondary" title="Edit" onPress={() => setDraft({ ...p, custom: { ...p.custom } })} />
+          <Button small title="Edit" onPress={() => { setNewField({ label: "", value: "" }); setDraft({ ...p, custom: { ...p.custom } }); }} />
           <Button small kind="danger" title="Delete" onPress={() => confirm("Delete directory entry?", p.name, "Delete", () => update(s => saveDirectoryData(s, directoryData(s).filter(x => x.id !== p.id))))} />
         </> : null}
       </View>
     </Card>)}
     {!list.length ? <Card><Text style={st.muted}>The directory is empty.</Text></Card> : null}
-    {commander && draft ? <Editor title="Directory Entry" onClose={() => setDraft(null)} onSave={() => {
+    {commander && draft ? <Editor title={list.some(p => p.id === draft.id) ? "Edit Staff" : "Add Staff"} onClose={() => setDraft(null)} onSave={() => {
       if (!draft.name.trim()) { Alert.alert("Directory", "Enter a name."); return; }
       if (draft.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) { Alert.alert("Directory", "Enter a valid email address."); return; }
-      const next = { ...draft, name: draft.name.trim(), example: false };
+      const label = newField.label.trim().slice(0, 60), value = newField.value.trim().slice(0, 200);
+      if (!label && value) { Alert.alert("Directory", "Enter a label for the new custom field."); return; }
+      const fieldId = newId("df");
       update(s => {
         const cur = directoryData(s);
-        return saveDirectoryData(s, cur.some(x => x.id === next.id) ? cur.map(x => x.id === next.id ? next : x) : cur.concat(next));
+        const customFields = directoryFields(s).slice();
+        const next = { ...draft, name: draft.name.trim(), notes: (draft.notes || "").trim(), custom: { ...draft.custom }, example: false };
+        if (label) {
+          let field = customFields.find(f => f.label.toLowerCase() === label.toLowerCase());
+          if (!field) { field = { id: fieldId, label }; customFields.push(field); }
+          next.custom[field.id] = value;
+        }
+        return saveDirectoryData(s, cur.some(x => x.id === next.id) ? cur.map(x => x.id === next.id ? next : x) : cur.concat(next), customFields);
       });
       setDraft(null);
     }}>
       {fields.map(([k, title, max]) => <Field key={k} label={title} value={draft[k]} maxLength={max} onChange={v => setDraft(p => p ? { ...p, [k]: v } : p)} />)}
+      <Field label="Notes" multiline maxLength={1000} value={draft.notes || ""} onChange={v => setDraft(p => p ? { ...p, notes: v } : p)} />
+      {Object.keys(draft.custom || {}).filter(k => !directoryFields(state).some(f => f.id === k)).map(k => <Field key={k} label={k} value={draft.custom[k] || ""} maxLength={200} onChange={v => setDraft(p => p ? { ...p, custom: { ...p.custom, [k]: v } } : p)} />)}
       {directoryFields(state).map(f => <Field key={f.id} label={f.label} value={draft.custom[f.id] || ""} maxLength={200} onChange={v => setDraft(p => p ? { ...p, custom: { ...p.custom, [f.id]: v } } : p)} />)}
+      <Field label="New custom field (optional)" value={newField.label} maxLength={60} onChange={v => setNewField(p => ({ ...p, label: v }))} />
+      <Field label="Custom field value" value={newField.value} maxLength={200} onChange={v => setNewField(p => ({ ...p, value: v }))} />
     </Editor> : null}
   </View>;
 }

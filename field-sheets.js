@@ -118,10 +118,10 @@
     var s = ctx.sheets.filter(function (x) { return x.id === sheet; })[0] || V().customSheets.filter(function (x) { return x.id === sheet; })[0];
     var title = s ? (s.tabName || s.title) : "this";
     if (sheet === "athletic-trainer-handouts") return athleticPanel(list);
-    var h = '<section class="section-card fs-panel" id="fsPanel"><div class="fs-head"><div><h2>Actual forms — ' + esc(title) + '</h2><p class="muted small">Official forms and samples attached to this sheet. Available offline on this device.</p></div>';
+    var h = '<section class="section-card fs-panel' + (list.length ? ' fs-primary' : '') + '" id="fsPanel"><div class="fs-head"><div><h2>Uploaded Sheets — ' + esc(title) + '</h2><p class="muted small">Official forms and samples attached to this sheet. Available offline on this device.</p></div>';
     if (admin()) h += '<button type="button" class="btn" id="fsUploadBtn" data-action="fs-upload" data-id="' + esc(sheet) + '">Upload Sheet (PDF / Image)</button>';
     h += "</div>";
-    if (!list.length) h += '<p class="muted fs-empty">' + (admin() ? "No files attached yet. Attach the blank form, a completed sample, or other supporting documents." : "No actual forms have been attached to this sheet yet.") + "</p>";
+    if (!list.length) h += '<p class="muted fs-empty">' + (admin() ? "No files attached yet. Attach the blank form, a completed sample, or other supporting documents." : "No agency forms have been uploaded to this sheet yet.") + "</p>";
     h += list.map(function (f) {
       return '<article class="fs-file" data-fs-file="' + esc(f.id) + '"><h3>' + esc(f.label || f.name) + '</h3><p class="muted small fs-meta">' + (f.label ? "<span>" + esc(f.name) + "</span> · " : "") + esc(size(f.size)) + " · " + esc(date(f.uploadedAt)) + '</p><div class="btn-row">' +
         '<button type="button" class="btn small" data-action="fs-open" data-id="' + esc(f.id) + '">Open / Print</button>' +
@@ -171,11 +171,10 @@
           img.addEventListener("error", function () { d.innerHTML = '<summary>Preview image</summary><p class="muted small">This browser cannot preview this image format. Use Download to open it in another app.</p>'; });
           box.innerHTML = ""; box.appendChild(d);
         } else if (type === "application/pdf") {
-          var mobile = window.matchMedia && window.matchMedia("(max-width: 700px)").matches;
-          if (navigator.pdfViewerEnabled === false) {
+                    if (navigator.pdfViewerEnabled === false) {
             box.innerHTML = '<p class="muted small">Use Open / Print or Download to view this PDF.</p>';
           } else {
-            box.innerHTML = '<details' + (mobile ? "" : " open") + '><summary>Preview PDF</summary><iframe class="fs-pdf" title="' + esc(f.label || f.name) + '" src="' + url + '"></iframe><p class="muted small">If the PDF does not appear, use Open / Print or Download.</p></details>';
+            box.innerHTML = '<details open><summary>Preview PDF</summary><iframe class="fs-pdf" title="' + esc(f.label || f.name) + '" src="' + url + '"></iframe><p class="muted small">If the PDF does not appear, use Open / Print or Download.</p></details>';
           }
         } else {
           box.innerHTML = '<p class="muted small">Word document — download it to open and print in a compatible document app.</p>';
@@ -428,6 +427,7 @@
   window.FieldSheets = {
     init: function (c) { ctx = c; },
     tabs: tabs, panel: panel, hydrate: hydrate,
+    hasFiles: function (sheet) { return files().some(function (f) { return f.sheetId === sheet; }); },
     customForm: customForm, submit: submit, action: action,
     enrichBundle: enrichBundle, importBundle: importBundle,
     cleanup: function (oldFiles) {

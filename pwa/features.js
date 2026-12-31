@@ -100,7 +100,7 @@
       teamsMaterials: [],
       directoryFields: [],
       directory: C.defaultDirectory(),
-      directoryStaffVersion: 1,
+      directoryStaffVersion: 2,
       customSheets: [],
       reminders: [],
       gymSheets: []
@@ -135,7 +135,7 @@
     if (Array.isArray(raw.directoryFields)) out.directoryFields = raw.directoryFields.filter(function (f) { return f && f.label; }).map(function (f) { return { id: str(f.id) || uid("df"), label: str(f.label, 60) }; });
     var migratedDirectory = C.migrateDirectory(JSON.parse(JSON.stringify(raw)));
     out.directory = migratedDirectory.directory.map(normDirectory).filter(Boolean);
-    out.directoryStaffVersion = 1;
+    out.directoryStaffVersion = 2;
     (migratedDirectory.directoryFields || []).forEach(function (f) {
       if (f && f.id && f.label && !out.directoryFields.some(function (x) { return x.id === f.id; })) out.directoryFields.push({ id: str(f.id), label: str(f.label, 60) });
     });
@@ -174,7 +174,9 @@
     if (!name) return null;
     var custom = {};
     if (x.custom && typeof x.custom === "object") Object.keys(x.custom).forEach(function (k) { custom[k] = str(x.custom[k], 200); });
-    return { id: str(x.id) || uid("dir"), name: name, rank: str(x.rank || x.title, 120), division: str(x.division || x.subject, 120), phone: str(x.phone, 40), email: str(x.email, 120), office: str(x.office || x.room, 80), custom: custom, example: !!x.example };
+    var entry = { id: str(x.id) || uid("dir"), name: name, rank: str(x.rank || x.title, 120), division: str(x.division || x.subject, 120), phone: str(x.phone, 40), email: str(x.email, 120), office: str(x.office || x.room, 80), custom: custom, example: !!x.example };
+    if (x.notes) entry.notes = str(x.notes, 1000);
+    return entry;
   }
   function normGym(g) {
     return { id: str(g.id) || uid("gym"), title: str(g.title, 160), focus: str(g.focus, 120), body: str(g.body, 8000), link: safeUrl(g.link), date: str(g.date, 20) };
@@ -900,40 +902,53 @@
   /* ---------------- Directory ---------------- */
   function dirCard(d, editable) {
     var fields = V().directoryFields;
-    return '<div class="dir-card' + (d.example ? " example" : "") + '">' + (d.example ? '<span class="example-tag">Example entry · editable by commanders</span>' : "") +
+    var extra = fields.map(function (f) { return "<dt>" + esc(f.label) + "</dt><dd>" + (d.custom && d.custom[f.id] ? esc(d.custom[f.id]) : '<span class="muted">—</span>') + "</dd>"; }).join("");
+    Object.keys(d.custom || {}).forEach(function (k) {
+      if (d.custom[k] && !fields.some(function (f) { return f.id === k; })) extra += "<dt>" + esc(k) + "</dt><dd>" + esc(d.custom[k]) + "</dd>";
+    });
+    return '<div class="dir-card' + (d.example ? " example" : "") + '" data-dir-id="' + esc(d.id) + '">' + (d.example ? '<span class="example-tag">Example entry · editable by Admins</span>' : "") +
       '<h3 style="margin-top:6px">' + esc(d.name) + '</h3><div class="muted">' + esc(d.rank || "") + (d.division ? (d.rank ? " · " : "") + esc(d.division) : "") + "</div>" +
       "<dl><dt>Phone</dt><dd>" + (d.phone ? '<a href="tel:' + esc(d.phone.replace(/[^\d+]/g, "")) + '">' + esc(d.phone) + "</a>" : '<span class="muted">Not entered</span>') + "</dd>" +
       "<dt>Email</dt><dd>" + (d.email ? '<a href="mailto:' + esc(d.email) + '">' + esc(d.email) + "</a>" : '<span class="muted">Not entered</span>') + "</dd>" +
       "<dt>Office / Room</dt><dd>" + (d.office ? esc(d.office) : '<span class="muted">—</span>') + "</dd>" +
-      fields.map(function (f) { return "<dt>" + esc(f.label) + "</dt><dd>" + (d.custom && d.custom[f.id] ? esc(d.custom[f.id]) : '<span class="muted">—</span>') + "</dd>"; }).join("") + "</dl>" +
-      (editable ? '<div class="btn-row" style="margin-top:12px"><button class="btn small secondary" data-action="dir-edit" data-id="' + esc(d.id) + '">Edit</button><button class="btn small danger" data-action="dir-delete" data-id="' + esc(d.id) + '">Delete</button></div>' : "") + "</div>";
+      (d.notes ? '<dt>Notes</dt><dd class="dir-notes">' + esc(d.notes) + "</dd>" : "") + extra + "</dl>" +
+      (editable && commander() ? '<div class="btn-row dir-card-actions"><button type="button" class="btn small" data-action="dir-edit" data-id="' + esc(d.id) + '" aria-label="Edit ' + esc(d.name) + '">Edit</button><button type="button" class="btn small danger" data-action="dir-delete" data-id="' + esc(d.id) + '" aria-label="Delete ' + esc(d.name) + '">Delete</button></div>' : "") + "</div>";
+  }
+  function dirAdminBar(title) {
+    return '<div class="dir-admin-bar"><div><h2>' + (title || "Directory") + " (" + V().directory.length + ')</h2><p>' +
+      (commander() ? "Add staff or edit any staff card. Changes are saved on this device and included in Monthly Offline Update Bundles." : "Admins can add or edit staff in Admin Mode.") +
+      '</p></div>' + (commander() ? '<button type="button" class="btn gold dir-add-staff" data-action="dir-add">+ Add Staff</button>' : "") + "</div>";
   }
   function viewDirectory() {
     var list = V().directory;
-    H.main().innerHTML = H.pageHead("Academy Contacts", "Instructors & supervisors directory", "Phone numbers, email addresses, offices, and contact details for academy instructors and supervisors. Tap a phone number to call or an email address to write.",
-      commander() ? '<a class="btn" href="#/commander/directory">Edit directory</a>' : "") +
-      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, false); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Admin adds instructors and supervisors in Admin Mode.</div>');
+    H.main().innerHTML = H.pageHead("Academy Contacts", "Instructors & supervisors directory", "Phone numbers, email addresses, offices, and contact details for academy instructors and supervisors. Tap a phone number to call or an email address to write.") +
+      (commander() ? dirAdminBar("Directory") : '<p class="muted small dir-recruit-note">Admins can add or edit staff in Admin Mode.</p>') +
+      (list.length ? '<div class="dir-grid">' + list.map(function (d) { return dirCard(d, commander()); }).join("") + "</div>" : '<div class="muted-box">The directory is empty. The Academy Admin adds instructors and supervisors in Admin Mode.</div>');
   }
   function cmdDirectory() {
     var fields = V().directoryFields;
-    return '<div class="section-card"><div class="section-head"><div><h2>Admin-defined custom fields</h2><p class="muted small" style="margin:4px 0 0">Add extra fields such as Radio Channel, Office Hours, Badge / Unit #, Backup Phone, or Preferred Contact. Each field appears on every directory card.</p></div></div>' +
+    return dirAdminBar("Instructors &amp; supervisors") +
+      (V().directory.length ? '<div class="dir-grid">' + V().directory.map(function (d) { return dirCard(d, true); }).join("") + "</div>" : '<div class="muted-box">No entries yet.</div>') +
+      '<div class="section-card" style="margin-top:20px"><div class="section-head"><div><h2>Admin-defined custom fields</h2><p class="muted small" style="margin:4px 0 0">Add extra fields such as Radio Channel, Office Hours, Badge / Unit #, Backup Phone, or Preferred Contact. Each field appears on every directory card.</p></div></div>' +
       '<div class="btn-row" style="margin-bottom:10px">' + (fields.length ? fields.map(function (f) { return '<span class="chip">' + esc(f.label) + ' <button type="button" class="btn small danger" style="margin-left:6px;padding:0 6px" data-action="df-delete" data-id="' + esc(f.id) + '" aria-label="Remove field ' + esc(f.label) + '">×</button></span>'; }).join("") : '<span class="muted small">No custom fields yet.</span>') + "</div>" +
-      '<form id="dfForm" class="form-grid"><label class="field">New custom field label<input type="text" name="label" maxlength="60" placeholder="e.g., Radio Channel"></label><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add custom field</button></div></form></div>' +
-      '<div class="section-card"><div class="section-head"><h2>Instructors &amp; supervisors (' + V().directory.length + ')</h2><div class="btn-row"><button class="btn" data-action="dir-add">+ Add instructor / supervisor</button><a class="btn secondary" href="#/directory">Recruit view</a></div></div>' +
-      '<p class="muted small">Entries marked <span class="example-tag">Example</span> are starter templates with no real contact details. Edit them with the correct names and numbers or delete them.</p>' +
-      (V().directory.length ? '<div class="dir-grid">' + V().directory.map(function (d) { return dirCard(d, true); }).join("") + "</div>" : '<div class="muted-box">No entries yet.</div>') + "</div>";
+      '<form id="dfForm" class="form-grid"><label class="field">New custom field label<input type="text" name="label" maxlength="60" placeholder="e.g., Radio Channel"></label><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add custom field</button></div></form></div>';
   }
   function directoryForm(d) {
-    var x = d || { name: "", rank: "", division: "", phone: "", email: "", office: "", custom: {} };
-    H.openModal("<h2>" + (d ? "Edit instructor / supervisor" : "Add instructor / supervisor") + '</h2><form id="dirForm" data-id="' + (d ? esc(d.id) : "") + '"><div class="form-grid">' +
-      '<label class="field full">Name<input type="text" name="name" required maxlength="120" value="' + esc(x.name) + '"></label>' +
-      '<label class="field">Rank / Title<input type="text" name="rank" maxlength="120" value="' + esc(x.rank) + '"></label>' +
-      '<label class="field">Division / Subject<input type="text" name="division" maxlength="120" value="' + esc(x.division) + '"></label>' +
+    if (!commander()) { toast("Admin Mode required."); return; }
+    var x = d || { name: "", rank: "", division: "", phone: "", email: "", office: "", notes: "", custom: {} };
+    var extra = Object.keys(x.custom || {}).filter(function (k) { return !V().directoryFields.some(function (f) { return f.id === k; }); }).map(function (k) { return { id: k, label: k }; });
+    H.openModal("<h2>" + (d ? "Edit Staff" : "Add Staff") + '</h2><form id="dirForm" data-id="' + (d ? esc(d.id) : "") + '"><div class="form-grid">' +
+      '<label class="field full">Name / Rank<input type="text" name="name" required maxlength="120" placeholder="e.g., MPO Smith" value="' + esc(x.name) + '"></label>' +
+      '<label class="field">Agency<input type="text" name="division" maxlength="120" placeholder="e.g., FCPD or FCSO" value="' + esc(x.division) + '"></label>' +
+      '<label class="field">Role / Subjects<input type="text" name="rank" maxlength="120" placeholder="e.g., Academy Instructor · Traffic Code" value="' + esc(x.rank) + '"></label>' +
       '<label class="field">Phone<input type="tel" name="phone" maxlength="40" value="' + esc(x.phone) + '"></label>' +
       '<label class="field">Email<input type="email" name="email" maxlength="120" value="' + esc(x.email) + '"></label>' +
-      '<label class="field">Office / Room<input type="text" name="office" maxlength="80" value="' + esc(x.office) + '"></label>' +
-      V().directoryFields.map(function (f) { return '<label class="field">' + esc(f.label) + '<input type="text" name="cf_' + esc(f.id) + '" maxlength="200" value="' + esc((x.custom && x.custom[f.id]) || "") + '"></label>'; }).join("") +
-      '</div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">Save</button></div></form>');
+      '<label class="field full">Office / Room<input type="text" name="office" maxlength="80" value="' + esc(x.office) + '"></label>' +
+      '<label class="field full">Notes<textarea name="notes" rows="3" maxlength="1000">' + esc(x.notes || "") + "</textarea></label>" +
+      V().directoryFields.concat(extra).map(function (f) { return '<label class="field">' + esc(f.label) + '<input type="text" name="cf_' + esc(f.id) + '" maxlength="200" value="' + esc((x.custom && x.custom[f.id]) || "") + '"></label>'; }).join("") +
+      '<label class="field">New custom field (optional)<input type="text" name="dirNewFieldLabel" maxlength="60" placeholder="e.g., Radio Channel"></label>' +
+      '<label class="field">Custom field value<input type="text" name="dirNewFieldValue" maxlength="200"></label>' +
+      '</div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="btn" type="submit">Save Staff</button></div></form>');
   }
 
   window.AcademyFeaturesPart1 = true;
@@ -1022,7 +1037,7 @@
     if (!id) {
       main.innerHTML = H.pageHead("Recruit Reference & Practice", "Field sheets & forms", "Necessary sheets for recruits: tow sheet, crime scene log, protective orders, emergency custody and detention, Medical Status Report (MSR), Merrifield Crisis Response Center, and field interview notes. Fill them in on this device and print each sheet individually.") +
         window.FieldSheets.tabs("") +
-        '<div class="sheet-grid">' + SHEETS.map(function (s) { return '<a class="sheet-tile" href="#/sheets/' + s.id + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(s.sub) + "</div><h3>" + esc(s.title) + "</h3><p>" + esc(s.desc) + '</p><span class="go">Open sheet →</span></a>'; }).join("") +
+        '<div class="sheet-grid">' + SHEETS.map(function (s) { return '<a class="sheet-tile" href="#/sheets/' + s.id + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(s.sub) + "</div><h3>" + esc(s.title) + "</h3><p>" + esc(window.FieldSheets.hasFiles(s.id) ? "Uploaded agency form available offline." : s.desc) + '</p><span class="go">Open sheet →</span></a>'; }).join("") +
         V().customSheets.map(function (c) { return '<a class="sheet-tile" href="#/sheets/' + esc(encodeURIComponent(c.id)) + '"><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">' + esc(c.subtitle || "Admin sheet") + "</div><h3>" + esc(c.title) + "</h3><p>" + esc((c.body || "").slice(0, 140)) + (c.url ? " · Link included" : "") + '</p><span class="go">Open sheet →</span></a>'; }).join("") + "</div>";
       window.FieldSheets.hydrate();
       return;
@@ -1041,6 +1056,20 @@
       [[msrPrint, "print", "Print / Save MSR PDF"], [msrClear, "clear", "Clear Form"]].forEach(function (x) {
         if (x[0]) { x[0].removeAttribute("data-action"); x[0].setAttribute("data-msr-action", x[1]); x[0].textContent = x[2]; }
       });
+    }
+    if (!custom && window.FieldSheets.hasFiles(id)) {
+      var doc = main.querySelector("#sheetDoc");
+      var reference = document.createElement("details");
+      reference.className = "fs-reference";
+      var summary = document.createElement("summary");
+      summary.textContent = "Reference Notes (Built-In Placeholder)";
+      reference.appendChild(summary);
+      var referenceActions = document.createElement("div");
+      referenceActions.className = "btn-row sheet-toolbar fs-reference-actions";
+      main.querySelectorAll(".sheet-toolbar > button").forEach(function (button) { referenceActions.appendChild(button); });
+      reference.appendChild(referenceActions);
+      doc.parentNode.insertBefore(reference, doc);
+      reference.appendChild(doc);
     }
     window.FieldSheets.hydrate();
   }
@@ -1213,6 +1242,7 @@
       case "sheets": viewSheets(r.a); return true;
       case "legal": viewLegal(); return true;
       case "pt": viewPT(); return true;
+      case "staff":
       case "directory": viewDirectory(); return true;
       case "athletic-trainer": window.AthleticTrainer.render(); return true;
       case "teams": viewTeams(); return true;
@@ -1300,9 +1330,10 @@
     if (action === "tm-delete") { if (confirm("Delete this Teams material?")) { V().teamsMaterials = V().teamsMaterials.filter(function (m) { return m.id !== id; }); save(); H.route(); } return true; }
     if (action === "tl-edit") { x = V().teamsLinks.filter(function (m) { return m.id === id; })[0]; if (x) linkForm(x); return true; }
     if (action === "tl-delete") { if (confirm("Delete this Teams link?")) { V().teamsLinks = V().teamsLinks.filter(function (m) { return m.id !== id; }); save(); H.route(); } return true; }
+    if (action.indexOf("dir-") === 0 && !commander()) { toast("Admin Mode required."); return true; }
     if (action === "dir-add") { directoryForm(null); return true; }
     if (action === "dir-edit") { x = V().directory.filter(function (d) { return d.id === id; })[0]; if (x) directoryForm(x); return true; }
-    if (action === "dir-delete") { if (confirm("Delete this directory entry?")) { V().directory = V().directory.filter(function (d) { return d.id !== id; }); save(); H.route(); } return true; }
+    if (action === "dir-delete") { if (confirm("Delete this staff member from the directory?")) { V().directory = V().directory.filter(function (d) { return d.id !== id; }); save(); H.route(); } return true; }
     if (action === "df-delete") { if (confirm("Remove this custom field from all directory entries?")) { V().directoryFields = V().directoryFields.filter(function (f) { return f.id !== id; }); save(); H.route(); } return true; }
     if (action === "rm-edit") { x = V().reminders.filter(function (r) { return r.id === id; })[0]; if (x) reminderForm(x); return true; }
     if (action === "rm-delete") { V().reminders = V().reminders.filter(function (r) { return r.id !== id; }); save(); H.route(); return true; }
@@ -1394,12 +1425,28 @@
     }
     if (f.id === "dirForm") {
       var did = f.getAttribute("data-id");
+      var previous = did ? V().directory.filter(function (y) { return y.id === did; })[0] : null;
+      if (did && !previous) { toast("This staff member is no longer in the directory."); return true; }
       var custom = {};
-      V().directoryFields.forEach(function (fl) { custom[fl.id] = String(fd.get("cf_" + fl.id) || "").trim(); });
-      var d = normDirectory({ id: did || uid("dir"), name: fd.get("name"), rank: fd.get("rank"), division: fd.get("division"), phone: fd.get("phone"), email: fd.get("email"), office: fd.get("office"), custom: custom, example: false });
+      var allFields = V().directoryFields.map(function (fl) { return fl.id; });
+      if (previous) Object.keys(previous.custom || {}).forEach(function (k) { if (allFields.indexOf(k) < 0) allFields.push(k); });
+      allFields.forEach(function (k) {
+        var value = String(fd.get("cf_" + k) || "").trim();
+        if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+        custom[k] = value;
+      });
+      var newLabel = String(fd.get("dirNewFieldLabel") || "").trim().slice(0, 60);
+      var newValue = String(fd.get("dirNewFieldValue") || "").trim().slice(0, 200);
+      if (!newLabel && newValue) { toast("Enter a label for the new custom field."); return true; }
+      var d = normDirectory({ id: did || uid("dir"), name: fd.get("name"), rank: fd.get("rank"), division: fd.get("division"), phone: fd.get("phone"), email: fd.get("email"), office: fd.get("office"), notes: String(fd.get("notes") || "").trim(), custom: custom, example: false });
       if (!d) { toast("Enter a name."); return true; }
+      if (newLabel) {
+        var existingField = V().directoryFields.filter(function (fl) { return fl.label.toLowerCase() === newLabel.toLowerCase(); })[0];
+        if (!existingField) { existingField = { id: uid("df"), label: newLabel }; V().directoryFields.push(existingField); }
+        d.custom[existingField.id] = newValue;
+      }
       if (did) V().directory = V().directory.map(function (y) { return y.id === did ? d : y; }); else V().directory.push(d);
-      save(); H.closeModal(); H.route(); toast("Directory entry saved."); return true;
+      save(); H.closeModal(); H.route(); toast("Staff member saved."); return true;
     }
     if (f.id === "dfForm") {
       var fl = String(fd.get("label") || "").trim();

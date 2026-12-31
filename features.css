@@ -577,3 +577,32 @@ details.guide ol { padding-left: 20px; }
  .at-page .at-emergency{padding:10px}
 }
 @media print{.at-jumps,.at-controls,.at-actions{display:none}.at-item,.at-figure{break-inside:avoid}}
+
+/* Uploaded agency sheets and direct staff editing */
+.fs-panel.fs-primary { border-top: 4px solid var(--navy, #0f172a); }
+.fs-primary h2 { font-size: 1.4rem; }
+.fs-primary .fs-image { max-height: 1000px; width: auto; }
+.fs-primary .fs-pdf { height: 720px; }
+.fs-reference { margin-top: 16px; border: 1px solid var(--line, #d9dee8); border-radius: 8px; background: #fff; min-width: 0; }
+.fs-reference > summary { padding: 11px 14px; cursor: pointer; font-size: .9rem; color: var(--muted, #475569); font-weight: 600; }
+.fs-reference > .sheet-doc { margin: 0 12px 12px; box-shadow: none; }
+.fs-reference-actions { padding: 0 12px 12px; }
+.dir-admin-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 16px; padding: 16px 18px; background: var(--navy, #0f172a); color: #fff; border-radius: var(--radius, 12px); }
+.dir-admin-bar > div { flex: 1 1 280px; min-width: 0; }
+.dir-admin-bar h2 { color: #fff; margin: 0 0 4px; font-size: 1.15rem; }
+.dir-admin-bar p { color: #fff; margin: 0; font-size: .9rem; }
+.dir-add-staff { font-size: 1rem; padding: 11px 20px; font-weight: 700; }
+.dir-card-actions { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line, #d9dee8); }
+.dir-notes { white-space: pre-wrap; }
+.dir-card, .dir-card h3 { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .fs-primary .fs-pdf { height: 440px; }
+  .dir-add-staff { width: 100%; }
+  .dir-grid { grid-template-columns: minmax(0, 1fr); }
+  .fs-reference > .sheet-doc { padding: 14px; }
+}
+@media print {
+  .dir-admin-bar, .dir-card-actions, .dir-recruit-note, .fs-reference > summary, .fs-reference-actions { display: none !important; }
+  .fs-reference:not([open]) { display: none !important; }
+  .fs-reference { border: 0; margin: 0; }
+}

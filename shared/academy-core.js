@@ -283,6 +283,10 @@
     ["henry", "MDS Henry", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
     ["arvelo", "MDS Arvelo", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
     ["waple", "MDS Waple", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
+    ["depoto", "SPO Depoto", "Academy Instructor (Sworn Staff)", "Academy", []],
+    ["mulhorn", "MPO Mulhorn", "Academy Instructor (Sworn Staff)", "Academy", []],
+    ["skowronski", "MPO Skowronski", "Academy Instructor (Sworn Staff)", "Academy", []],
+    ["lascola", "MPO Lascola", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["foster", "2nd Lt. Jennifer Foster", "General Instructor · Stress Management & ABLE", "Fairfax County Sheriff's Office", ["jennifer","jen","jenny"]],
     ["couch", "Ms. Couch", "Academy Scheduling & Exams", "Civilian Staff", []],
     ["august", "Anna M. August, MS, LAT, ATC, CSCS", "Athletic Trainer & Director of Injury Care and Prevention", "Injury Care Clinic", ["anna"]]
@@ -293,7 +297,7 @@
     });
   }
   function directoryTokens(name) {
-    var titles = { deputy:1, chief:1, sgt:1, sergeant:1, mpo:1, mds:1, master:1, deputyofficer:1, officer:1, detective:1, "2nd":1, second:1, lieutenant:1, lt:1, ms:1, mrs:1, mr:1, miss:1, instructor:1, athletic:1, trainer:1, m:1 };
+    var titles = { spo:1, senior:1, deputy:1, chief:1, sgt:1, sergeant:1, mpo:1, mds:1, master:1, deputyofficer:1, officer:1, detective:1, "2nd":1, second:1, lieutenant:1, lt:1, ms:1, mrs:1, mr:1, miss:1, instructor:1, athletic:1, trainer:1, m:1 };
     var base = String(name || "").normalize ? String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "") : String(name || "");
     base = base.toLowerCase().replace(/,\s*(ms|lat|atc|cscs|tsac-f)\b.*$/g, "");
     return base.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(function (t) { return t && !titles[t]; });
@@ -303,11 +307,13 @@
     if (entry.id === "dir-staff-" + staff[0]) return true;
     var t = directoryTokens(entry.name);
     if (t.indexOf(staff[0]) < 0) return false;
+    if (typeof NEW_DIRECTORY_STAFF !== "undefined" && NEW_DIRECTORY_STAFF.indexOf(staff[0]) >= 0) return true;
     return t.every(function (x) { return x === staff[0] || staff[4].indexOf(x) >= 0 || x === "fcpd" || x === "fcso" || x === "academy"; });
   }
+  var NEW_DIRECTORY_STAFF = ["depoto", "mulhorn", "skowronski", "lascola"];
   function migrateDirectory(v) {
     if (!v || typeof v !== "object") v = {};
-    if (v.directoryStaffVersion === 1 && Array.isArray(v.directory)) return v;
+    if (v.directoryStaffVersion === 2 && Array.isArray(v.directory)) return v;
     var defs = defaultDirectory();
     var oldExamples = {
       "dir-ex-1": "Example — Academy Commander",
@@ -322,6 +328,14 @@
       return !!changed;
     });
     defs.forEach(function (def, i) {
+      var staff = DIRECTORY_STAFF[i];
+      if (v.directoryStaffVersion === 1 && Array.isArray(v.directory)) {
+        // Preserve all previous Admin edits and deletions; add only the newly confirmed staff.
+        if (NEW_DIRECTORY_STAFF.indexOf(staff[0]) < 0) return;
+        var present = list.some(function (d) { return d.id === def.id || directoryTokens(d.name).indexOf(staff[0]) >= 0; });
+        if (!present) list.push(def);
+        return;
+      }
       var indices = [];
       list.forEach(function (d, n) { if (directoryMatches(d, DIRECTORY_STAFF[i])) indices.push(n); });
       if (!indices.length) { list.push(def); return; }
@@ -346,6 +360,7 @@
           });
         }
         ["phone","email","office"].forEach(function (k) { if (!first[k] && other[k]) first[k] = other[k]; });
+        if (!first.notes && other.notes) first.notes = other.notes;
         first.custom = Object.assign({}, other.custom || {}, first.custom || {});
         if (conflict) {
           ["phone","email","office"].forEach(function (k) {
@@ -356,7 +371,7 @@
       }
     });
     v.directory = list;
-    v.directoryStaffVersion = 1;
+    v.directoryStaffVersion = 2;
     if (!Array.isArray(v.directoryFields)) v.directoryFields = [];
     list.forEach(function (d) {
       Object.keys(d.custom || {}).forEach(function (k) {

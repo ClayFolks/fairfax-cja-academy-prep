@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Alert, Image, Linking, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import * as FileSystem from "expo-file-system";
 import * as Sharing from "expo-sharing";
@@ -20,10 +20,13 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
   const [initialFiles, setInitialFiles] = useState<FieldSheetFile[]>([]);
   const [fileDraft, setFileDraft] = useState<FileDraft | null>(null);
   const [busy, setBusy] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(false);
   const all = FIELD_SHEETS.map((s) => ({ id: s.id, label: s.title, title: s.title, subtitle: s.subtitle, body: s.desc, url: "", custom: false }))
     .concat(data.customSheets.map((s) => ({ id: s.id, label: s.tabName || s.title, title: s.title, subtitle: s.subtitle || "Admin sheet", body: s.body || "", url: s.url || "", custom: true })));
   const active = all.find((s) => s.id === selected) ?? all[0];
   const attached = data.sheetFiles.filter((f) => f.sheetId === active.id);
+  useEffect(() => { setReferenceOpen(false); }, [active.id, attached.length]);
+  const primaryUpload = attached.length > 0 && !active.custom;
 
   const error = (e: unknown) => Alert.alert("Field Sheets", e instanceof Error ? e.message : "Could not complete this action.");
   const openFile = async (f: FieldSheetFile) => {
@@ -101,6 +104,59 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
         ))}
         {commander ? <Button small kind="gold" title="+ Add Sheet Tab" onPress={() => { setInitialFiles([]); setDraft({ tabName: "", title: "", subtitle: "", body: "", url: "" }); }} /> : null}
       </View>
+      {primaryUpload ? <>      <Card>
+        <Text style={st.h2}>Uploaded Sheets — {active.label}</Text>
+        {commander ? <Button title="Upload Sheet (PDF / Image)" onPress={() => setFileDraft({ sheetId: active.id, label: "" })} style={{ alignSelf: "flex-start", marginBottom: 12 }} /> : null}
+        {!attached.length ? <Text style={st.muted}>No agency forms have been uploaded to this sheet yet.</Text> : null}
+        {attached.map((f) => (
+          <View key={f.id} style={{ borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 12 }}>
+            <Text style={st.h3}>{f.label || f.name}</Text>
+            <Text style={st.muted}>{(f.label ? f.name + " · " : "") + Math.max(1, Math.round(f.size / 1024)) + " KB · " + new Date(f.uploadedAt).toLocaleDateString("en-US")}</Text>
+            {f.type.indexOf("image/") === 0 ? <Image source={{ uri: fieldSheetUri(f) }} accessibilityLabel={f.label || f.name} resizeMode="contain" style={{ width: "100%", height: 240, marginTop: 8 }} /> : null}
+            <View style={[st.row, { gap: 8, marginTop: 10 }]}>
+              <Button small title="Open / Print" onPress={() => { void openFile(f); }} />
+              <Button small kind="secondary" title="Save / Share" onPress={() => { void openFile(f); }} />
+              {commander ? <Button small kind="secondary" title="Replace" onPress={() => setFileDraft({ sheetId: active.id, replace: f, label: f.label || "" })} /> : null}
+              {commander ? <Button small kind="danger" title="Delete" onPress={() => confirm("Delete file", 'Delete "' + (f.label || f.name) + '"?', () => {
+                update((p) => updateFieldSheets(p, (d) => ({ ...d, sheetFiles: d.sheetFiles.filter((x) => x.id !== f.id) })));
+                void removeFieldSheetFiles([f]);
+              })} /> : null}
+            </View>
+          </View>
+        ))}
+      </Card>
+</> : null}
+      {primaryUpload ? (
+        <View>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: referenceOpen }} onPress={() => setReferenceOpen(v => !v)}
+            style={{ paddingVertical: 12, paddingHorizontal: 14, marginBottom: 10, borderWidth: 1, borderColor: C.line, borderRadius: 8 }}>
+            <Text style={st.muted}>{referenceOpen ? "▾" : "▸"} Reference Notes (Built-In Placeholder)</Text>
+          </Pressable>
+          {referenceOpen ? <>
+      <Card>
+        <Text style={st.h2}>{active.title}</Text>
+        <Text style={st.muted}>{active.subtitle}</Text>
+        {active.body.split(/\n/).filter((l) => l.trim()).map((l, i) => <Text key={i} style={[st.body, { marginTop: 6 }]}>{l}</Text>)}
+        {active.url && /^https?:\/\//i.test(active.url) ? <Button small kind="secondary" title="Open linked document" onPress={() => { void Linking.openURL(active.url); }} style={{ marginTop: 10, alignSelf: "flex-start" }} /> : null}
+        {commander && active.custom ? (
+          <View style={[st.row, { gap: 8, marginTop: 12 }]}>
+            <Button small kind="secondary" title="Edit Sheet Tab" onPress={() => {
+              const c = data.customSheets.find((s) => s.id === active.id);
+              if (c) { setInitialFiles([]); setDraft({ id: c.id, tabName: c.tabName || c.title.slice(0, 40), title: c.title, subtitle: c.subtitle || "", body: c.body || "", url: c.url || "" }); }
+            }} />
+            <Button small kind="danger" title="Delete Sheet Tab" onPress={() => confirm("Delete Sheet Tab", 'Delete "' + active.label + '" and all attached files?', () => {
+              const id = active.id;
+              update((p) => updateFieldSheets(p, (d) => ({ customSheets: d.customSheets.filter((s) => s.id !== id), sheetFiles: d.sheetFiles.filter((f) => f.sheetId !== id) })));
+              void removeFieldSheetFiles(attached); setSelected("epo");
+            })} />
+          </View>
+        ) : null}
+        {!commander ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
+      </Card>
+      {active.id === "msr" ? <MedicalStatusReport /> : null}
+          </> : null}
+        </View>
+      ) : <>
       <Card>
         <Text style={st.h2}>{active.title}</Text>
         <Text style={st.muted}>{active.subtitle}</Text>
@@ -122,9 +178,9 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
         {!commander ? <Button small kind="secondary" title="Enter Admin Mode" onPress={onAdmin} style={{ marginTop: 12, alignSelf: "flex-start" }} /> : null}
       </Card>
       <Card>
-        <Text style={st.h2}>Actual forms — {active.label}</Text>
+        <Text style={st.h2}>Uploaded Sheets — {active.label}</Text>
         {commander ? <Button title="Upload Sheet (PDF / Image)" onPress={() => setFileDraft({ sheetId: active.id, label: "" })} style={{ alignSelf: "flex-start", marginBottom: 12 }} /> : null}
-        {!attached.length ? <Text style={st.muted}>No actual forms have been attached to this sheet yet.</Text> : null}
+        {!attached.length ? <Text style={st.muted}>No agency forms have been uploaded to this sheet yet.</Text> : null}
         {attached.map((f) => (
           <View key={f.id} style={{ borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 12 }}>
             <Text style={st.h3}>{f.label || f.name}</Text>
@@ -143,6 +199,8 @@ export function FieldSheetsScreen({ state, update, commander, onAdmin, initialSh
         ))}
       </Card>
       {active.id === "msr" ? <MedicalStatusReport /> : null}
+      </>}
+
 
       <Modal visible={!!draft} transparent animationType="slide" onRequestClose={closeDraft}>
         <View style={{ flex: 1, justifyContent: "center", backgroundColor: "rgba(15,23,42,0.55)", padding: 18 }}>
