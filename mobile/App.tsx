@@ -24,7 +24,7 @@ import {
   academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
-type Tab = "home" | "study" | "videos" | "schedule" | "exams" | "cards" | "reference";
+type Tab = "home" | "study" | "videos" | "schedule" | "exams" | "cards" | "reference" | "howto";
 type Nav = { tab: Tab; unitId?: string; unitTab?: "notes" | "cards" | "quiz"; deckUnit?: string; examUnit?: string; settings?: boolean; academy?: AcademyNav };
 
 const TABS: { key: Tab; label: string; num: string }[] = [
@@ -35,6 +35,7 @@ const TABS: { key: Tab; label: string; num: string }[] = [
   { key: "exams", label: "Exams", num: "05" },
   { key: "cards", label: "Cards", num: "06" },
   { key: "reference", label: "Handbook", num: "07" },
+  { key: "howto", label: "How to Use", num: "08" },
 ];
 
 async function exportJson(filename: string, obj: unknown) {
@@ -115,6 +116,7 @@ export default function App() {
   else if (nav.tab === "schedule") screen = <><SessionPanel state={state} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} /><ScheduleScreen state={state} update={update} go={go}  commander={commander} /></>;
   else if (nav.tab === "exams") screen = keyIsLocked(state, commander, "quizzes") ? <LockedCard what="Practice exams" /> : <ExamScreen key={nav.examUnit ?? "setup"} commander={commander} initialUnit={nav.examUnit} state={state} update={update} go={go} />;
   else if (nav.tab === "cards") screen = keyIsLocked(state, commander, "flashcards") || (nav.deckUnit && (unitIsLocked(state, commander, nav.deckUnit) || keyIsLocked(state, commander, "cards:" + nav.deckUnit))) ? <LockedCard what="Flashcards" /> : <FlashcardScreen key={nav.deckUnit ?? "all"} commander={commander} initialUnit={nav.deckUnit} state={state} update={update} />;
+  else if (nav.tab === "howto") screen = <HowToScreen go={go} />;
   else if (nav.tab === "reference") screen = keyIsLocked(state, commander, "handbook") ? <LockedCard what="The handbook" /> : <ReferenceScreen state={state} commander={commander} />;
 
   if (loaded && !nav.academy && gateActive(state, commander)) screen = <UpdateGate state={state} update={update} importJson={importJson} />;
@@ -148,9 +150,9 @@ export default function App() {
           <Text style={a.footer}>Built by <Text style={a.link} onPress={() => Linking.openURL("https://github.com/ClayFolks/fairfax-cja-academy-prep").catch(() => {})}>ClayFolks</Text></Text>
         </ScrollView>
         <SafeAreaView edges={["bottom"]} style={a.tabbarWrap}>
-          <View style={a.tabbar}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={a.tabbar}>
             {TABS.map((t) => {
-              const active = !nav.settings && nav.tab === t.key;
+              const active = !nav.settings && !nav.academy && nav.tab === t.key;
               return (
                 <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => setNav({ tab: t.key })} style={[a.tab, active && a.tabActive]}>
                   <Text style={[a.tabNum, active && a.tabTextActive]}>{t.num}</Text>
@@ -158,7 +160,7 @@ export default function App() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
         </SafeAreaView>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -166,6 +168,75 @@ export default function App() {
 }
 
 type ScreenProps = { state: AppState; update: (fn: (p: AppState) => AppState) => void; go: (n: Nav) => void };
+
+
+/* ---------------- How to Use (open to everyone; never locked) ---------------- */
+function HowToScreen({ go }: { go: (n: Nav) => void }) {
+  const H3 = ({ children }: { children: React.ReactNode }) => <Text style={[st.h3, { marginTop: 10, marginBottom: 4 }]}>{children}</Text>;
+  const Item = ({ children }: { children: React.ReactNode }) => <Text style={[st.body, { marginBottom: 6 }]}>{"\u2022  "}{children}</Text>;
+  const Step = ({ n, children }: { n: number; children: React.ReactNode }) => <Text style={[st.body, { marginBottom: 6 }]}>{n + ".  "}{children}</Text>;
+  const B = ({ children }: { children: React.ReactNode }) => <Text style={{ fontWeight: "700" }}>{children}</Text>;
+  const Link = ({ n, children }: { n: Nav; children: React.ReactNode }) => <Text style={{ color: "#1d4e89", fontWeight: "700" }} onPress={() => go(n)}>{children}</Text>;
+  return (
+    <View>
+      <PageHead eyebrow="How to Use · 4th Edition · Session 93" title="How to Use Academy Prep" desc="A quick guide for recruits, instructors, and commanders. Free, works offline, and keeps your progress on this device." />
+      <Card>
+        <Text style={st.h2}>Quick Start & Offline Install</Text>
+        <H3>iPhone / iPad</H3>
+        <Step n={1}>Open the app link in <B>Safari</B>.</Step>
+        <Step n={2}>Tap the <B>Share</B> button (square with an arrow).</Step>
+        <Step n={3}>Tap <B>Add to Home Screen</B>, then <B>Add</B>.</Step>
+        <Step n={4}>Open the new icon once while online so everything saves for offline use.</Step>
+        <H3>Android</H3>
+        <Step n={1}>Open the app link in <B>Chrome</B>.</Step>
+        <Step n={2}>Tap the menu, then <B>Install app</B> or <B>Add to Home screen</B>.</Step>
+        <Step n={3}>Confirm, then open the new icon once while online.</Step>
+        <H3>How offline use works</H3>
+        <Item>After the first online visit, study units, quizzes, flashcards, the schedule, handbooks, diagrams, and Control Tactics forms are saved on your device.</Item>
+        <Item>Videos stay available offline once opened or saved.</Item>
+        <Item>Progress stays on this device. Use <Link n={{ tab: "home", settings: true }}>Backup & Settings</Link> to export or restore it.</Item>
+        <Item>When a new edition is released, reconnect and reopen the app to update.</Item>
+      </Card>
+      <Card>
+        <Text style={st.h2}>For Recruits — Daily Study</Text>
+        <Item><Link n={{ tab: "study" }}>Study Materials</Link>: all 35 Virginia academy legal units with summaries, key rules, citations, and search.</Item>
+        <Item><Link n={{ tab: "cards" }}>Flashcards</Link>: tap to flip, mark Known or Needs review, and track mastery.</Item>
+        <Item><Link n={{ tab: "exams" }}>Practice Exams</Link>: timed or untimed quizzes with explanations, citations, and weak-area review.</Item>
+        <Item><Link n={{ tab: "videos" }}>Academy Videos</Link>: 41 compressed videos — 28 legal units, 10 class courses, and 3 exam review / practical videos — with category filters and watched tracking.</Item>
+        <Item><Link n={{ tab: "home", academy: { screen: "practicals" } }}>Practical Checklists</Link>: skills checklists, including Traffic Direction & Foot Pursuit.</Item>
+        <Item><Link n={{ tab: "reference" }}>Reference & Handbook</Link>: quick-reference guides and the Virginia Law Enforcement & Sheriff's Office Handbook PDF.</Item>
+        <Item><Link n={{ tab: "schedule" }}>Schedule</Link>: Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers).</Item>
+        <Item><B>Original Standard Routine vs. Commander Schedule:</B> when your commander turns on Offer Both to Recruits, the Schedule shows both; switch between them anytime. The Original Standard Routine is always kept unchanged.</Item>
+      </Card>
+      <Card>
+        <Text style={st.h2}>For Control Tactics & Instructors</Text>
+        <Item><Link n={{ tab: "home", academy: { screen: "control-tactics" } }}>Control Tactics</Link>: mat-room and sterile safety rules, Virginia use-of-force standards (Graham v. Connor, Tennessee v. Garner, Va. Code §§ 19.2-83.4 and 19.2-83.5), four training diagrams, printable instructor forms including the 1st/2nd/3rd Attempt Remediation Sheet, and the Control Tactics Handbook PDF.</Item>
+        <H3>Instructor Coverage (Tele-Course & Class Video)</H3>
+        <Step n={1}>If an instructor is unavailable, a commander opens the Schedule and chooses Instructor Coverage on that class block.</Step>
+        <Step n={2}>Mark the block Instructor Unavailable.</Step>
+        <Step n={3}>Choose Live Tele-Course and add the meeting link (Teams, Zoom, or Webex), or choose Class Video and pick a built-in video, a hosted link, or an uploaded video.</Step>
+        <Step n={4}>Recruits see the coverage on Home, Schedule, and Videos and can mark it complete. Uploaded videos are stored on the device for offline playback.</Step>
+      </Card>
+      <Card>
+        <Text style={st.h2}>For Commanders</Text>
+        <Step n={1}>Tap <B>Commander</B> in the header. The first time, set your own Commander PIN on this device; afterwards enter that PIN.</Step>
+        <Step n={2}>Tap the one-tap <B>Exit Commander</B> button in the header to return to Recruit view.</Step>
+        <Step n={3}>Use the <Link n={{ tab: "home", academy: { screen: "commander" } }}>Commander Console</Link> to schedule written exams and practicals and record 1st, 2nd, and 3rd attempt retakes.</Step>
+        <Step n={4}>Reorder classes, practicals, and exams in the Commander Custom Schedule with Move Up / Move Down, or edit, add, duplicate, and delete entries.</Step>
+        <Step n={5}>Offer Both to Recruits lets recruits switch between the Commander Schedule and the Original Routine. Reset Custom to Original restores the standard order and keeps a backup of the custom order.</Step>
+        <Step n={6}>Lock or unlock modules for recruits. Everything is unlocked by default.</Step>
+        <Step n={7}>Session timelapse and holidays: Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Auto-Reflow Around Holidays keeps the custom order; Undo reverses it.</Step>
+        <Step n={8}>Export the mandatory 30-day offline update bundle from <Link n={{ tab: "home", academy: { screen: "updates" } }}>Monthly Offline Update</Link>; recruits import it, and bundles are checked with a SHA-256 checksum.</Step>
+      </Card>
+      <Card>
+        <Text style={st.h2}>IT & Source Code</Text>
+        <Text style={st.body}>Source code and release files:</Text>
+        <Text style={[st.body, { color: "#1d4e89", fontWeight: "700" }]} onPress={() => Linking.openURL("https://github.com/ClayFolks/fairfax-cja-academy-prep").catch(() => {})}>github.com/ClayFolks/fairfax-cja-academy-prep</Text>
+        <Text style={[st.body, { marginTop: 8, fontWeight: "700" }]}>Built by ClayFolks</Text>
+      </Card>
+    </View>
+  );
+}
 
 /* ---------------- Home ---------------- */
 function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
@@ -179,6 +250,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   const avg = state.attempts.length ? Math.round(state.attempts.reduce((x, y) => x + pct(y.correct, y.total), 0) / state.attempts.length) : null;
   const next = sortItems(sched.items.filter((i) => !i.done))[0];
   const features: { n: Nav; title: string; desc: string }[] = [
+    { n: { tab: "howto" }, title: "How to Use", desc: "Guide for recruits, instructors, and commanders: install, offline study, videos, Control Tactics, and Commander tools." },
     { n: { tab: "study" }, title: "Study Materials", desc: "Structured Virginia academy legal units with summaries, key rules, citations, and search." },
     { n: { tab: "videos" }, title: "Videos (" + videoCount + ")", desc: "Legal units, class courses, exam reviews, and practical videos, available offline." },
     { n: { tab: "schedule" }, title: "Schedule Tracker", desc: "Multi-week session template. Add, edit, check off, filter, and import or export JSON schedules." },
@@ -941,8 +1013,8 @@ const a = StyleSheet.create({
   content: { padding: 16, paddingBottom: 32, backgroundColor: C.bg, flexGrow: 1 },
   footer: { color: C.muted, fontSize: 12, marginTop: 12, lineHeight: 17 },
   tabbarWrap: { backgroundColor: C.navy },
-  tabbar: { flexDirection: "row", backgroundColor: C.navy, borderTopWidth: 3, borderTopColor: C.gold },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 9 },
+  tabbar: { flexDirection: "row", flexGrow: 1, justifyContent: "space-around", backgroundColor: C.navy, borderTopWidth: 3, borderTopColor: C.gold },
+  tab: { minWidth: 72, alignItems: "center", paddingVertical: 9, paddingHorizontal: 8 },
   tabActive: { backgroundColor: "rgba(201,162,74,0.14)" },
   tabNum: { color: "#94a3b8", fontSize: 10, letterSpacing: 1 },
   tabText: { color: "#cbd5e1", fontSize: 10.5, fontWeight: "700", marginTop: 2 },

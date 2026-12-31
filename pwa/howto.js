@@ -1,0 +1,170 @@
+/* Fairfax County Criminal Justice Academy — Academy Prep 4th Edition
+   "How to Use" tab: open to everyone (recruits, instructors, commanders). Never locked. */
+(function () {
+  "use strict";
+  var REPO = "https://github.com/ClayFolks/fairfax-cja-academy-prep";
+
+  function section(id, eyebrow, title, body) {
+    return '<section class="card howto-section" id="' + id + '"><div class="eyebrow muted small howto-eyebrow">' + eyebrow + '</div><h2>' + title + '</h2>' + body + '</section>';
+  }
+  function steps(items) {
+    return '<ol class="howto-list">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ol>";
+  }
+  function bullets(items) {
+    return '<ul class="howto-list">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
+  }
+
+  function view() {
+    var main = document.getElementById("main");
+    main.innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">How to Use · 4th Edition · Session 93</div><h1>How to Use Academy Prep</h1>' +
+      '<p>A quick guide for recruits, instructors, and commanders. Everything here is free, works offline after the first visit, and keeps your progress on this device.</p></div>' +
+      '<div class="page-actions"><a class="btn secondary" href="#/home">Back to Home</a></div></div>' +
+      '<nav class="howto-jump" aria-label="How to Use sections">' +
+        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-commanders">For Commanders</a><a href="#howto-it">IT &amp; Source Code</a>' +
+      '</nav>' +
+
+      section("howto-start", "Quick Start", "Install on your phone &amp; use offline",
+        '<div class="howto-cols">' +
+        '<div><h3>iPhone / iPad</h3>' + steps([
+          "Open the app link in <b>Safari</b>.",
+          "Tap the <b>Share</b> button (square with an arrow).",
+          "Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.",
+          "Open the new <b>FCCJA Prep</b> icon once while online so everything saves for offline use."
+        ]) + '</div>' +
+        '<div><h3>Android</h3>' + steps([
+          "Open the app link in <b>Chrome</b>.",
+          "Tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.",
+          "Confirm, then open the new icon once while online."
+        ]) + '</div></div>' +
+        '<h3>How offline use works</h3>' +
+        bullets([
+          "After the first online visit, the app saves the study units, quizzes, flashcards, schedule, handbooks, diagrams, and Control Tactics forms on your device.",
+          "Videos play inline. Open a video once while online (or use its offline option) and it stays available without a connection.",
+          "Your progress, schedule check-offs, flashcard marks, and quiz scores stay on this device. Use <a href=\"#/settings\">Backup &amp; Settings</a> to export or restore them.",
+          "When a new edition is released, reconnect to the internet and reopen the app; it updates itself automatically."
+        ])) +
+
+      section("howto-recruits", "For Recruits", "Daily study",
+        bullets([
+          '<b><a href="#/study">Study Materials</a>:</b> all 35 Virginia academy legal units with summaries, key rules, citations, and full-text search. Open a unit to read notes, flip its flashcards, or take its quiz.',
+          '<b><a href="#/flashcards">Flashcards</a>:</b> tap a card to flip it, mark it <i>Known</i> or <i>Needs review</i>, and track mastery by unit.',
+          '<b><a href="#/exams">Practice Exams</a>:</b> timed or untimed quizzes by unit or mixed. Review explanations and citations, and revisit missed questions in weak-area review.',
+          '<b><a href="#/videos">Academy Videos</a>:</b> 41 compressed videos — 28 legal units, 10 class courses, and 3 exam review / practical videos. Filter by category, search by title, and mark videos watched.',
+          '<b><a href="#/practicals">Practical Checklists</a>:</b> step-by-step skills checklists, including Traffic Direction &amp; Foot Pursuit.',
+          '<b><a href="#/reference">Reference &amp; Handbook</a>:</b> quick-reference guides and the full Virginia Law Enforcement &amp; Sheriff\'s Office Handbook PDF.',
+          '<b><a href=\"#/schedule\">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks.',
+          '<b>Original Standard Routine vs. Commander Schedule:</b> when your commander turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Commander Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
+        ])) +
+
+      section("howto-ct", "For Control Tactics &amp; Instructors", "Control Tactics tab &amp; Instructor Coverage",
+        '<h3><a href="#/control-tactics">Control Tactics</a> tab</h3>' +
+        bullets([
+          "Mat-room and sterile safety rules, including the triple weapons check, tap-out / STOP rule, and injury reporting.",
+          "Virginia use-of-force legal standards (<i>Graham v. Connor</i>, <i>Tennessee v. Garner</i>, Va. Code §§ 19.2-83.4 and 19.2-83.5).",
+          "Four training reference diagrams; tap a diagram to enlarge it.",
+          "Printable instructor forms, including the Practical Competency &amp; 1st/2nd/3rd Attempt Remediation Sheet. Open a form and use <b>Print / Save PDF</b>.",
+          'The <b>Control Tactics Handbook PDF</b>: <a href="handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf" target="_blank" rel="noopener">open or download the handbook</a>.'
+        ]) +
+        '<h3>Instructor Coverage (Tele-Course &amp; Class Video)</h3>' +
+        steps([
+          "If an instructor is unavailable, a commander opens the <a href=\"#/schedule\">Schedule</a> and chooses <b>Instructor Coverage</b> on that class block.",
+          "Mark the block <b>Instructor Unavailable</b>.",
+          "Choose <b>Live Tele-Course</b> and paste the meeting link (Teams, Zoom, or Webex), or choose <b>Class Video</b> and pick a built-in academy video, a hosted video link, or upload a video file.",
+          "Recruits see the coverage on Home, Schedule, and Videos, join the tele-course or watch the class video in class, and can mark it complete. Uploaded videos are stored on the device for offline playback."
+        ])) +
+
+      section("howto-commanders", "For Commanders", "Commander Mode",
+        steps([
+          "Tap <b>Commander</b> in the top header. The first time, set your own Commander PIN on this device; afterwards enter that PIN.",
+          "To leave, tap the one-tap <b>Exit Commander</b> button in the header (or use Exit inside the Commander Console) to return to Recruit view.",
+          'Open the <a href="#/commander">Commander Console</a> to schedule written exams and practicals, set pass thresholds, and record 1st, 2nd, and 3rd attempt retakes.',
+          "<b>Curriculum &amp; Schedule Order:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>, or edit, add, duplicate, and delete entries in the Commander Custom Schedule.",
+          "<b>Offer Both to Recruits</b> lets recruits switch between the Commander Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
+          "<b>Locks:</b> lock or unlock modules for recruits. Everything is unlocked by default.",
+          "<b>Session timelapse &amp; holidays:</b> Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Use <b>Auto-Reflow Around Holidays — Preserving Custom Order</b> to move items off holidays, and <b>Undo Holiday Auto-Reflow</b> to reverse it.",
+          '<b>Monthly offline updates:</b> export the 30-day update bundle from the <a href="#/updates">Monthly Update</a> center and have recruits import it; bundles are checked with a SHA-256 checksum.'
+        ])) +
+
+      section("howto-it", "IT &amp; Source Code", "For agency IT",
+        '<p>Source code and release files: <a href="' + REPO + '" target="_blank" rel="noopener">github.com/ClayFolks/fairfax-cja-academy-prep</a></p>' +
+        '<p>The app is a static offline web app. It can be hosted on any web server or moved to an agency domain without code changes.</p>' +
+        '<p class="credit"><b>Built by ClayFolks</b></p>');
+
+    // In-page section links should scroll without changing the app route.
+    main.querySelectorAll(".howto-jump a").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var t = document.getElementById(a.getAttribute("href").slice(1));
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  function isHowTo() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    return h.split("?")[0].split("/").filter(Boolean)[0] === "how-to";
+  }
+
+  function decorateNav() {
+    var active = isHowTo();
+    var top = document.getElementById("topnav");
+    if (top && !top.querySelector('a[href="#/how-to"]')) {
+      top.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + ">How to Use</a>");
+    }
+    var sub = document.querySelector(".subnav-inner");
+    if (sub && !sub.querySelector('a[href="#/how-to"]')) {
+      sub.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + ">How to Use</a>");
+    }
+    var bottom = document.getElementById("bottomnav");
+    if (bottom && !bottom.querySelector('a[href="#/how-to"]')) {
+      var moreBtn = bottom.querySelector(".more-btn");
+      var linkHtml = '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + '><span class="ico">?</span>How to</a>';
+      if (moreBtn) moreBtn.insertAdjacentHTML("beforebegin", linkHtml);
+      else bottom.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + '><span class="ico">?</span>How to</a>');
+    }
+    if (active) {
+      document.querySelectorAll('#topnav a[aria-current="page"], #bottomnav [aria-current="page"], .subnav a[aria-current="page"]').forEach(function (el) {
+        if (el.getAttribute("href") !== "#/how-to") el.removeAttribute("aria-current");
+      });
+    }
+    var more = document.querySelector(".more-grid");
+    if (more && !more.querySelector('a[href="#/how-to"]')) {
+      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Guide for recruits, instructors, and commanders</small></a>");
+    }
+  }
+
+  function decorateHome() {
+    var main = document.getElementById("main");
+    if (!main || main.querySelector("#howToHome")) return;
+    var html = '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">New here?</div><h3>How to Use Academy Prep</h3><p>Install on your phone, study offline, find videos, and learn the Control Tactics and Commander tools.</p></div><span class="go">Open guide →</span></a>';
+    var hero = main.querySelector(".hero");
+    if (hero) hero.insertAdjacentHTML("afterend", html); else main.insertAdjacentHTML("afterbegin", html);
+  }
+
+  function install() {
+    var UI = window.AcademyUI;
+    if (!UI) { setTimeout(install, 30); return; }
+    var origGuard = UI.guard;
+    UI.guard = function (r) {
+      if (r && r.name === "how-to") { view(); return true; }
+      return origGuard ? origGuard(r) : false;
+    };
+    var origAfter = UI.afterRender;
+    UI.afterRender = function (r) {
+      if (origAfter) origAfter(r);
+      decorateNav();
+      if (r && r.name === "home") decorateHome();
+    };
+    // The More sheet is built on click; add the link after it opens.
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest('[data-action="more-open"]');
+      if (t) setTimeout(decorateNav, 0);
+    });
+    decorateNav();
+    // Scripts run after the first route, so re-render when landing directly on How to Use or Home.
+    var h = location.hash || "";
+    if (isHowTo() || h === "" || h === "#" || h.indexOf("#/home") === 0) window.dispatchEvent(new HashChangeEvent("hashchange"));
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();
+})();

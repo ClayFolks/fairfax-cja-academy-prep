@@ -50,7 +50,7 @@
   .video-list { max-height: none; overflow: visible; }
 }
 @media (max-width: 760px) {
-  .bottomnav { grid-template-columns: repeat(6, 1fr); }
+  .bottomnav { grid-template-columns: repeat(7, 1fr); }
   .bottomnav a, .bottomnav button.more-btn { font-size: .66rem; padding-left: 0; padding-right: 0; }
   .video-home-card { flex-wrap: wrap; gap: 12px; padding: 14px; }
   .video-home-count { width: 66px; height: 66px; }

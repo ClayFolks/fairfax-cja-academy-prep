@@ -273,3 +273,24 @@ details.guide ol { padding-left: 20px; }
 .cov-attend { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: .9rem; }
 .cov-standalone { padding: 8px 0; border-top: 1px solid #e6ebf3; }
 .sched-item { flex-wrap: wrap; }
+
+/* How to Use tab */
+.howto-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.howto-jump a { text-decoration: none; font-weight: 600; font-size: 0.88rem; padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1; color: #0f1f3d; background: #fff; }
+.howto-jump a:hover { background: #f4f6fa; }
+.howto-section { margin-bottom: 16px; scroll-margin-top: 90px; }
+.howto-section h2 { margin: 2px 0 10px; color: #0f1f3d; }
+.howto-section h3 { margin: 14px 0 6px; color: #0f1f3d; }
+.howto-eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.howto-list { margin: 0; padding-left: 22px; }
+.howto-list li { margin: 0 0 8px; line-height: 1.5; }
+.howto-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.howto-home { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; text-decoration: none; color: inherit; border-left: 5px solid var(--gold); }
+.howto-home h3 { margin: 2px 0 4px; }
+.howto-home p { margin: 0; }
+.howto-home .go { white-space: nowrap; font-weight: 700; color: #0f1f3d; }
+@media (max-width: 760px) {
+  .bottomnav { grid-template-columns: repeat(7, 1fr); }
+  .bottomnav a, .bottomnav button.more-btn { font-size: 0.64rem; padding-left: 0; padding-right: 0; }
+  .howto-home { flex-direction: column; align-items: flex-start; }
+}
