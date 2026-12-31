@@ -68,3 +68,10 @@ export type SessionPhases = { summary: string; totalWeeks: number; deputyWeeks: 
 export function sessionPhases(s: AcademySession): SessionPhases;
 export function sessionHolidays(items: ScheduleLike["items"], a: Academy): { date: string; name: string; halfDay: boolean; conflicts: number }[];
 export function migrateStoredState(state: Record<string, unknown>): Record<string, unknown>;
+
+export type RoutineState = { mode: string; offerBothRoutines: boolean; lastCustomBackup: unknown; lastReflowBackup: unknown; originalDone: Record<string, boolean> };
+export function autoReflowPreserveOrder(schedule: ScheduleLike, a: Academy): string[];
+export function routineOf(a: Academy): RoutineState;
+export function resetCustomToOriginal(schedule: ScheduleLike, a: Academy, template: unknown): boolean;
+export function moveCurriculumEntry(schedule: ScheduleLike, a: Academy, key: string, dir: number): boolean;
+export function duplicateCurriculumEntry(schedule: ScheduleLike, a: Academy, key: string, newId?: string): string | null;

@@ -4,7 +4,7 @@
 
 **Fairfax County Criminal Justice Academy · Academy Prep Study & Schedule Companion**
 
-**Live App (Installable PWA):** https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/  
+**Live App (Installable PWA):** https://clayfolks.github.io/fairfax-cja-academy-prep/  
 **GitHub Repository (IT & Source Code):** https://github.com/ClayFolks/fairfax-cja-academy-prep
 
 ## At a Glance
@@ -37,7 +37,7 @@
 
 ## Section 1: Installing & Launching the App
 
-The web app must be opened over **HTTPS** (or `localhost` on a computer) to install and save itself for offline use. Agency IT can host the contents of the `pwa/` folder on an internal HTTPS server. Open the live app at https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/ (or the internal web address provided by the academy). Full source code and IT review files are in the GitHub repository at https://github.com/ClayFolks/fairfax-cja-academy-prep.
+The web app must be opened over **HTTPS** (or `localhost` on a computer) to install and save itself for offline use. Agency IT can host the contents of the `pwa/` folder on an internal HTTPS server. Open the live app at https://clayfolks.github.io/fairfax-cja-academy-prep/ (or the internal web address provided by the academy). Full source code and IT review files are in the GitHub repository at https://github.com/ClayFolks/fairfax-cja-academy-prep.
 
 | Device | Installation steps |
 | --- | --- |
@@ -388,3 +388,5 @@ The 4th Edition adds commander control over the schedule, exams, practicals, and
 
 ### Offline storage and backups
 All 4th Edition commander data is stored on the device, included in **Backup & settings → Download backup (JSON)**, restored with **Restore backup (JSON)**, and distributed in the 30-day monthly update bundle. The personal PT log and field-sheet entries stay on each device and are included in that device's backup.
+
+**Built by [ClayFolks](https://github.com/ClayFolks/fairfax-cja-academy-prep)**

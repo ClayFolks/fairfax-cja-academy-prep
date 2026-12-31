@@ -2,10 +2,71 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=./pwa/">
-  <title>Fairfax County Criminal Justice Academy — Academy Prep</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fairfax County Criminal Justice Academy — Academy Prep — 4th Edition</title>
+  <meta name="edition" content="4th Edition">
+  <meta name="description" content="Fairfax County Criminal Justice Academy Prep — 4th Edition — free, offline study materials, schedule tracker, practice exams, flashcards, practical checklists, handbook, Commander controls, field sheets, legal courses, PT/CT, directory, and recruit reminders.">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FCCJA Prep">
+  <meta name="application-name" content="FCCJA Academy Prep">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="features.css">
+  <link rel="stylesheet" href="videos.css">
 </head>
 <body>
-  <p>Opening Academy Prep… <a href="./pwa/">Continue to the app</a>.</p>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/home" aria-label="Fairfax County Criminal Justice Academy Prep home">
+        <img src="icons/icon-192.png" alt="" width="44" height="44">
+        <span class="brand-text">
+          <span class="brand-name">Fairfax County CJA</span>
+          <span class="brand-sub">Academy Prep · 4th Edition</span>
+        </span>
+      </a>
+      <nav class="topnav" id="topnav" aria-label="Main"><a href="#/videos">Videos</a></nav>
+      <button type="button" class="role-btn" id="roleBtn" data-action="cmd-open">Commander</button>
+      <span class="offline-pill" id="offlinePill" hidden>Offline</span>
+    </div>
+    <div class="notice-bar">Fairfax County Criminal Justice Academy · Academy Prep Study &amp; Schedule Companion <span class="role-pill" id="rolePill">Recruit view</span></div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <footer class="footer">
+    <p>Fairfax County Criminal Justice Academy study aid. Not legal advice, not an agency general order, and not affiliated with or endorsed by the Virginia Department of Criminal Justice Services or any law-enforcement agency. Verify every citation against the current Code of Virginia and your academy's materials.</p>
+    <p><strong>4th Edition.</strong> Free for agency and recruit use. Progress and schedules stay on this device.</p>
+    <p class="credit">Built by <a href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">ClayFolks</a></p>
+  </footer>
+
+  <nav class="bottomnav" id="bottomnav" aria-label="Main mobile"></nav>
+  <aside class="install-tip" id="installTip" hidden aria-labelledby="installTipTitle">
+    <div class="install-tip-copy">
+      <strong id="installTipTitle">Install on Phone</strong>
+      <p id="installTipText">Add this app to your Home Screen so it opens full-screen and works offline.</p>
+    </div>
+    <div class="install-tip-actions">
+      <button type="button" class="btn gold small" id="installTipAction" hidden>Install</button>
+      <button type="button" class="install-tip-dismiss" id="installTipDismiss" aria-label="Dismiss install tip">Dismiss</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script src="videos.js" defer></script>
+  <script src="academy-core.js" defer></script>
+  <script src="academy.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="features.js" defer></script>
+  <script src="control-tactics.js" defer></script>
+
 </body>
 </html>

@@ -18,6 +18,18 @@
     if (!b) return;
     b.textContent = commander() ? "Commander Mode · On" : "Commander";
     b.classList.toggle("on", commander());
+    var xb = document.getElementById("exitCmdBtn");
+    if (!xb) {
+      xb = document.createElement("button");
+      xb.type = "button";
+      xb.id = "exitCmdBtn";
+      xb.className = "role-btn exit-cmd-btn";
+      xb.setAttribute("data-action", "cmd-exit");
+      xb.textContent = "Exit Commander";
+      xb.setAttribute("aria-label", "Exit Commander Mode and return to Recruit view");
+      b.insertAdjacentElement("afterend", xb);
+    }
+    xb.hidden = !commander();
     var pill = document.getElementById("rolePill");
     if (pill) pill.textContent = commander() ? "Commander view" : "Recruit view";
   }
@@ -338,7 +350,7 @@
       '<div class="card"><h3>Bulk lock / unlock by week or phase</h3><div class="form-grid"><label class="field">Schedule week<select id="lockWeek">' + weeks.map(function (w) { return "<option" + (Number(w) === Number(lockWeek) ? " selected" : "") + ">" + esc(w) + "</option>"; }).join("") + '</select></label></div><div class="btn-row"><button class="btn secondary small" data-action="lock-week" data-v="1">Lock units in this week</button><button class="btn secondary small" data-action="lock-week" data-v="0">Unlock units in this week</button></div>' +
       '<div class="muted small" style="margin-top:6px">Week locks apply to the study units linked on that week\'s schedule.</div></div>' +
       '<div class="card" style="margin-top:16px"><h3>Course areas</h3>' +
-      toggle("videos", "Videos Library", "All academy study videos. Unlocked by default.") + toggle("quizzes", "All practice exams / quizzes") + toggle("flashcards", "All flashcards") + toggle("assessments", "Exam & practical assessment schedule") + toggle("practicals", "All practical checklists") + toggle("handbook", "Handbook (PDF and quick reference)") + "</div>" +
+      toggle("videos", "Videos Library", "All academy study videos. Unlocked by default.") + toggle("quizzes", "All practice exams / quizzes") + toggle("flashcards", "All flashcards") + toggle("assessments", "Exam & practical assessment schedule") + toggle("practicals", "All practical checklists") + toggle("handbook", "Handbook (PDF and quick reference)") + toggle("control-tactics", "Control Tactics", "Mat room safety rules, use-of-force standards, diagrams, handbook, and instructor forms. Unlocked by default.") + "</div>" +
       '<div class="card" style="margin-top:16px"><h3>Modules (phases)</h3>' + groups().map(function (g) { return toggle("module:" + g.id, g.title, g.units.length + " units") + '<div class="btn-row small-row"><button class="btn small secondary" data-action="lock-phase" data-id="' + esc(g.id) + '" data-v="1">Lock phase</button><button class="btn small secondary" data-action="lock-phase" data-id="' + esc(g.id) + '" data-v="0">Unlock phase</button></div>'; }).join("") + "</div>" +
       '<div class="card" style="margin-top:16px"><h3>Study units (all 35) — notes, quizzes, flashcards</h3>' + units.slice().sort(function (a, b) { return a.number - b.number; }).map(function (u) {
         return '<div class="unit-lock"><div class="lock-row"><div><b>Unit ' + u.number + ' · ' + esc(u.title) + '</b></div></div><div class="btn-row">' +
@@ -372,7 +384,7 @@
       return '<div class="conflict' + (c.warningOnly ? " warnonly" : "") + '" data-conflict="' + esc(c.key) + '"><div><b>' + esc(c.title) + '</b> <span class="muted small">· ' + esc(C.fmtDate(c.date)) + "</span><div class=\"small\">" + esc(c.reasons.join("; ")) + "</div></div>" +
         '<div class="btn-row">' + c.suggestions.map(function (sg, i) { return '<button class="btn small ' + (i ? "secondary" : "") + '" data-action="conflict-apply" data-id="' + esc(c.key) + '" data-date="' + esc(sg.date) + '">Apply: ' + esc(sg.label) + "</button>"; }).join("") + "</div></div>";
     }).join("") : '<div class="alert ok">No conflicts. Every scheduled item, exam, practical, and retake falls on an instructional day inside the session window.</div>') +
-      '<div class="btn-row" style="margin-top:10px"><button class="btn" data-action="reflow">Auto-Reflow to Fit Session Timelapse</button></div></div>' +
+      '<div class="btn-row" style="margin-top:10px"><button class="btn" data-action="reflow">Auto-Reflow Around Holidays — Preserving Custom Order</button>' + (A().routine && A().routine.lastReflowBackup ? ' <button class="btn secondary" data-action="rt-undo-reflow">Undo Holiday Auto-Reflow</button>' : '') + '</div></div>' +
       '<div class="grid grid-2" style="margin-top:16px"><div class="card"><h3>Add custom county / academy closure</h3><form id="closureForm"><div class="form-grid"><label class="field">Date<input type="date" name="date" required></label><label class="field">Name<input type="text" name="name" maxlength="120" placeholder="e.g., Academy facility closure" required></label><label class="field"><span><input type="checkbox" name="halfDay"> Half-day closure</span></label></div><div class="btn-row"><button class="btn" type="submit">Add closure day</button></div></form>' +
       (A().customClosures.length ? '<ul style="margin-top:10px">' + A().customClosures.map(function (c) { return "<li>" + esc(C.fmtDate(c.date)) + " · " + esc(c.name) + (c.halfDay ? " (half-day)" : "") + ' <button class="btn small secondary" data-action="closure-delete" data-id="' + esc(c.id) + '">Remove</button></li>'; }).join("") + "</ul>" : "") + "</div>" +
       '<div class="card"><h3>Holiday calendar 2026–2028</h3><p class="muted small">Federal, Virginia state, and Fairfax County holidays, plus custom closures. Session window: ' + esc(C.fmtDate(s.startDate)) + " → " + esc(C.fmtDate(end)) + '.</p><div class="table-wrap holiday-list"><table class="data-table"><thead><tr><th>Date</th><th>Holiday</th><th>Scope</th></tr></thead><tbody>' +
@@ -397,7 +409,7 @@
       '<div class="card" style="margin-top:16px"><h3>Timelapse calculation</h3><p class="muted small">Session window ' + esc(C.fmtDate(t.start)) + " → " + esc(C.fmtDate(t.end)) + " (" + t.spanDays + " calendar days, " + t.businessDays + " instructional days). Last scheduled item: " + esc(C.fmtDate(t.lastDate)) + ".</p>" + sessionStructureHtml() + capacityBar(t) +
       (t.overflow ? '<div class="alert bad" id="overflowWarn"><b>Timelapse Overflow Warning:</b> ' + overflowText(t) + "</div>" : '<div class="alert ok">Curriculum fits within the session timelapse.</div>') +
       (t.requiredShortfall ? '<div class="alert warn">Scheduled curriculum (' + t.scheduledHours + " h) is below the minimum required " + t.requiredHours + " h.</div>" : "") +
-      '<div class="btn-row"><button class="btn" data-action="reflow">Auto-Reflow to Fit Session Timelapse</button><a class="btn secondary" href="#/commander/holidays">Review holiday conflicts</a></div><div id="reflowLog" class="small"></div></div>';
+      '<div class="btn-row"><button class="btn" data-action="reflow">Auto-Reflow Around Holidays — Preserving Custom Order</button>' + (A().routine && A().routine.lastReflowBackup ? ' <button class="btn secondary" data-action="rt-undo-reflow">Undo Holiday Auto-Reflow</button>' : '') + '<a class="btn secondary" href="#/commander/holidays">Review holiday conflicts</a></div><div id="reflowLog" class="small"></div></div>';
   }
 
   function cmdSettings() {
@@ -502,7 +514,7 @@
       }
       case "closure-delete": A().customClosures = A().customClosures.filter(function (c) { return c.id !== id; }); H.save(); rerender(); return true;
       case "reflow": {
-        var log = C.autoReflow(H.schedule(), A());
+        var log = C.autoReflowPreserveOrder(H.schedule(), A());
         H.save(); rerender();
         var rl = document.getElementById("reflowLog");
         if (rl) rl.innerHTML = log.length ? "<ul>" + log.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "Nothing needed to move.";

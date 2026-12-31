@@ -9,7 +9,7 @@ import { Button, C, Card, Chip, PageHead, Progress, st } from "./ui";
 export type AcademyVideo = (typeof manifest.videos)[number];
 const videos: AcademyVideo[] = manifest.videos;
 const KEY = "fccja-academy-prep.videos.watched.v1";
-const WEB_BASE = "https://clayfolks.github.io/fairfax-cja-academy-prep/pwa/";
+const WEB_BASE = "https://clayfolks.github.io/fairfax-cja-academy-prep/";
 type Category = "all" | "legal" | "class" | "extra";
 const GROUPS: { key: Exclude<Category, "all">; title: string }[] = [
   { key: "legal", title: "Legal Units" },

@@ -202,3 +202,5 @@ Source code and release package for Fairfax County IT review: https://github.com
 - Progress, schedules, locks, and commander settings are stored only on the device. Recruits can back them up as JSON.
 - The Commander PIN is a simple on-device access control for classroom use, not a security boundary for sensitive data.
 - External links (Code of Virginia, court opinions, DCJS pages) open only when tapped and need an internet connection.
+
+**Built by [ClayFolks](https://github.com/ClayFolks/fairfax-cja-academy-prep)**

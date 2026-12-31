@@ -154,7 +154,9 @@
       location: typeof raw.location === "string" ? raw.location : "",
       notes: typeof raw.notes === "string" ? raw.notes : "",
       done: !!raw.done,
-      category: typeof raw.category === "string" ? raw.category : ""
+      category: typeof raw.category === "string" ? raw.category : "",
+      order: Number(raw.order) > 0 ? Number(raw.order) : undefined,
+      customOrder: Number(raw.customOrder) > 0 ? Number(raw.customOrder) : (Number(raw.order) > 0 ? Number(raw.order) : undefined)
     };
   }
   function parseScheduleImport(obj) {
@@ -170,7 +172,26 @@
       items: clean
     };
   }
+  /* Dual routine: schedule() is always the Commander Custom Schedule (stored in state.schedule).
+     The Original Standard Routine is cloned from the built-in template and never written to. */
+  function isCommanderRole() { try { return sessionStorage.getItem("fccja-role") === "commander"; } catch (e) { return false; } }
+  function recruitRoutineView() { try { return localStorage.getItem("fccja-recruit-routine-view"); } catch (e) { return null; } }
+  function viewedRoutine() {
+    var C = window.AcademyCore;
+    if (!C || !state.academy || !C.viewedRoutine) return "custom";
+    return C.viewedRoutine(state.academy, isCommanderRole(), recruitRoutineView());
+  }
+  function displaySchedule() {
+    var custom = schedule();
+    if (viewedRoutine() !== "original" || !window.AcademyCore) return custom;
+    var orig = window.AcademyCore.originalScheduleFrom(DATA.template);
+    var done = window.AcademyCore.originalDoneMap(state.academy);
+    orig.items.forEach(function (it) { var k = "item:" + it.id; if (done[k] !== undefined) it.done = !!done[k]; });
+    orig.routineLabel = "Original Standard Routine";
+    return orig;
+  }
   function sortItems(items) {
+    if (viewedRoutine() !== "original" && window.AcademyCore && window.AcademyCore.sortByCustomOrder) return window.AcademyCore.sortByCustomOrder(items);
     return items.slice().sort(function (a, b) {
       if (a.week !== b.week) return a.week - b.week;
       var da = DAYS.indexOf(a.day), db = DAYS.indexOf(b.day);
@@ -198,7 +219,7 @@
   function viewHome() {
     var cards = 0, questions = 0, notes = 0, known = 0;
     DATA.units.forEach(function (u) { cards += u.cards.length; questions += u.questions.length; notes += (u.notes || []).length; u.cards.forEach(function (c) { if (state.known[c.id]) known++; }); });
-    var s = schedule();
+    var s = displaySchedule();
     var done = s.items.filter(function (i) { return i.done; }).length;
     var attempts = state.attempts.length;
     var avg = attempts ? Math.round(state.attempts.reduce(function (a, x) { return a + pct(x.correct, x.total); }, 0) / attempts) : null;
@@ -318,7 +339,7 @@
   /* ---------------- Schedule view ---------------- */
   var schedFilter = { week: "all", type: "all", status: "all", q: "" };
   function viewSchedule() {
-    var s = schedule();
+    var s = displaySchedule();
     var weeks = [];
     s.items.forEach(function (i) { if (weeks.indexOf(i.week) < 0) weeks.push(i.week); });
     weeks.sort(function (a, b) { return a - b; });
@@ -347,7 +368,7 @@
     renderSchedList();
   }
   function renderSchedList() {
-    var s = schedule();
+    var s = displaySchedule();
     var done = s.items.filter(function (i) { return i.done; }).length;
     var exams = s.items.filter(function (i) { return i.type === "exam"; }).length;
     var practicals = s.items.filter(function (i) { return i.type === "practical"; }).length;
@@ -646,6 +667,7 @@
     main.innerHTML = pageHead("Backup & Settings", "Backup & settings", "Progress, flashcard status, exam history, and the schedule are stored only on this device.") +
       '<div class="grid grid-2"><div class="card"><h2>Backup and restore</h2><p class="muted">Save a JSON backup of all progress and the current schedule, or restore one.</p><div class="btn-row"><button class="btn" data-action="backup-export">Download backup (JSON)</button><button class="btn secondary" data-action="backup-import">Restore backup (JSON)</button></div></div>' +
       '<div class="card"><h2>Install on a phone</h2><p class="muted"><b>iPhone / iPad:</b> open this app in Safari, tap Share, then <b>Add to Home Screen</b>.</p><p class="muted"><b>Android:</b> open this app in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p><p class="muted small" id="swStatus">Checking offline support…</p></div>' +
+      '<div class="card" id="aboutCredit"><h2>About</h2><p>Fairfax County Criminal Justice Academy Prep · 4th Edition.</p><p>Built by <a href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">ClayFolks</a></p></div>' +
       '<div class="card"><h2>Study-aid notice</h2><p><b>Fairfax County Criminal Justice Academy Prep · 4th Edition</b></p><p>' + esc(NOTICE) + '.</p><p class="muted">This app is an independent study aid. It is not legal advice, not an agency general order, and not an official publication of any academy, sheriff\'s office, county, or the Virginia Department of Criminal Justice Services. Citations are flagged for verification against the current Code of Virginia.</p></div>' +
       '<div class="card"><h2>IT &amp; Source Code (GitHub)</h2><p class="muted">Source code and release package for Fairfax County IT review.</p><p><a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a></p><p class="muted small">https://github.com/ClayFolks/fairfax-cja-academy-prep</p></div>' +
       '<div class="card"><h2>Reset</h2><p class="muted">Clear study progress and exam history on this device. The schedule is managed separately in the Schedule tab.</p><button class="btn danger" data-action="reset-progress">Reset study progress</button></div></div>';
@@ -729,7 +751,7 @@
       return;
     }
     if (action === "sched-reset") {
-      if (confirm("Restore the sample session template? Current schedule items and check-offs will be replaced.")) { state.schedule = JSON.parse(JSON.stringify(DATA.template)); save(); schedFilter = { week: "all", type: "all", status: "all", q: "" }; viewSchedule(); toast("Sample template restored."); }
+      if (confirm("Reset the Commander Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.")) { if (window.AcademyCore && state.academy) window.AcademyCore.resetCustomToOriginal(schedule(), state.academy, DATA.template); else state.schedule = JSON.parse(JSON.stringify(DATA.template)); save(); schedFilter = { week: "all", type: "all", status: "all", q: "" }; viewSchedule(); toast("Sample template restored."); }
       return;
     }
     if (action === "sched-clear") {
@@ -801,8 +823,14 @@
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (t && t.matches && t.matches('input[data-action="sched-toggle"]')) {
-      var s = schedule();
       var id = t.getAttribute("data-id");
+      if (viewedRoutine() === "original" && window.AcademyCore) {
+        window.AcademyCore.originalDoneMap(state.academy)["item:" + id] = t.checked;
+        save();
+        renderSchedList();
+        return;
+      }
+      var s = schedule();
       s.items.forEach(function (i) { if (i.id === id) i.done = t.checked; });
       save();
       renderSchedList();
@@ -923,7 +951,8 @@
     if (UI) UI.init({
       state: function () { return state; }, save: save, schedule: schedule, data: function () { return DATA; }, groups: function () { return GROUPS; },
       esc: esc, toast: toast, download: download, pickFile: pickFile, openModal: openModal, closeModal: closeModal, route: route, pageHead: pageHead,
-      main: function () { return main; }, unitById: unitById, uid: uid
+      main: function () { return main; }, unitById: unitById, uid: uid,
+      displaySchedule: displaySchedule, viewedRoutine: viewedRoutine, renderSchedList: renderSchedList, viewSchedule: viewSchedule
     });
     if (window.AcademyVideos) window.AcademyVideos.init({ main: function () { return main; }, state: function () { return state; }, esc: esc, toast: toast, pageHead: pageHead }, res[5]);
     window.addEventListener("hashchange", route);

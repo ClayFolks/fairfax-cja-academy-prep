@@ -20,7 +20,7 @@ import { Button, C, Card, Chip, CitationLine, PageHead, Progress, Stat, st } fro
 import * as Core from "./src/academy-core.js";
 import { VideosScreen, videoCount } from "./src/VideosScreen";
 import {
-  AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen,
+  AssessmentsScreen, CommanderScreen, LockedCard, PracticalsScreen, SessionPanel, UpdateBar, UpdateGate, UpdatesScreen, RoutinePanel, ControlTacticsScreen, CoveragePanel, mobileDisplaySchedule, mobileSortSchedule, mobileViewingOriginal, mobileToggleOriginalDone,
   academyOf, gateActive, keyIsLocked, unitIsLocked, type AcademyNav,
 } from "./src/AcademyScreens";
 
@@ -104,14 +104,15 @@ export default function App() {
     if (nav.academy.screen === "commander") screen = <CommanderScreen {...ap} />;
     else if (nav.academy.screen === "practicals") screen = <PracticalsScreen {...ap} id={nav.academy.id} />;
     else if (nav.academy.screen === "assessments") screen = <AssessmentsScreen {...ap} />;
+    else if (nav.academy.screen === "control-tactics") screen = <ControlTacticsScreen state={state} update={update} commander={commander} />;
     else screen = <UpdatesScreen {...ap} />;
   }
   else if (nav.settings) screen = <SettingsScreen state={state} update={update} onBack={() => setNav({ tab: "home" })} />;
-  else if (nav.tab === "home") screen = <HomeScreen state={state} go={go} />;
+  else if (nav.tab === "home") screen = <><CoveragePanel state={state} update={update} commander={commander} home /><HomeScreen state={state} go={go} /></>;
   else if (nav.tab === "study" && nav.unitId) screen = unitIsLocked(state, commander, nav.unitId) ? <LockedCard what="This study unit" /> : <UnitScreen unitId={nav.unitId} commander={commander} tab={nav.unitTab ?? "notes"} state={state} update={update} go={go} />;
   else if (nav.tab === "study") screen = <StudyScreen state={state} go={go} commander={commander} />;
-  else if (nav.tab === "videos") screen = keyIsLocked(state, commander, "videos") ? <LockedCard what="The Videos Library" /> : <VideosScreen onSelect={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} />;
-  else if (nav.tab === "schedule") screen = <><SessionPanel state={state} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} /><ScheduleScreen state={state} update={update} go={go} /></>;
+  else if (nav.tab === "videos") screen = keyIsLocked(state, commander, "videos") ? <LockedCard what="The Videos Library" /> : <><CoveragePanel state={state} update={update} commander={commander} home /><VideosScreen onSelect={() => scrollRef.current?.scrollTo({ y: 0, animated: true })} /></>;
+  else if (nav.tab === "schedule") screen = <><SessionPanel state={state} commander={commander} open={(n) => setNav({ tab: "home", academy: n })} /><ScheduleScreen state={state} update={update} go={go}  commander={commander} /></>;
   else if (nav.tab === "exams") screen = keyIsLocked(state, commander, "quizzes") ? <LockedCard what="Practice exams" /> : <ExamScreen key={nav.examUnit ?? "setup"} commander={commander} initialUnit={nav.examUnit} state={state} update={update} go={go} />;
   else if (nav.tab === "cards") screen = keyIsLocked(state, commander, "flashcards") || (nav.deckUnit && (unitIsLocked(state, commander, nav.deckUnit) || keyIsLocked(state, commander, "cards:" + nav.deckUnit))) ? <LockedCard what="Flashcards" /> : <FlashcardScreen key={nav.deckUnit ?? "all"} commander={commander} initialUnit={nav.deckUnit} state={state} update={update} />;
   else if (nav.tab === "reference") screen = keyIsLocked(state, commander, "handbook") ? <LockedCard what="The handbook" /> : <ReferenceScreen state={state} commander={commander} />;
@@ -131,6 +132,11 @@ export default function App() {
           <Pressable onPress={() => setNav({ tab: "home", academy: { screen: "commander" } })} accessibilityRole="button" style={[a.settingsBtn, commander && { backgroundColor: C.gold, borderColor: C.gold }]}>
             <Text style={[a.settingsText, commander && { color: "#1a1405" }]}>{commander ? "Commander ✓" : "Commander"}</Text>
           </Pressable>
+          {commander ? (
+            <Pressable onPress={() => { setCommander(false); setNav({ tab: "home" }); }} accessibilityRole="button" accessibilityLabel="Exit Commander Mode and return to Recruit view" style={[a.settingsBtn, { marginLeft: 6, backgroundColor: "#fff" }]}>
+              <Text style={[a.settingsText, { color: C.navy }]}>Exit Commander</Text>
+            </Pressable>
+          ) : null}
           <Pressable onPress={() => setNav({ tab: "home", settings: true })} accessibilityRole="button" style={[a.settingsBtn, { marginLeft: 6 }]}>
             <Text style={a.settingsText}>Backup</Text>
           </Pressable>
@@ -139,6 +145,7 @@ export default function App() {
         <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={a.content} keyboardShouldPersistTaps="handled">
           {screen}
           <Text style={a.footer}>4th Edition. Fairfax County Criminal Justice Academy study aid. Not legal advice and not an official publication of any academy, agency, or DCJS. Verify citations against the current Code of Virginia. Free for agency and recruit use; progress stays on this device.</Text>
+          <Text style={a.footer}>Built by <Text style={a.link} onPress={() => Linking.openURL("https://github.com/ClayFolks/fairfax-cja-academy-prep").catch(() => {})}>ClayFolks</Text></Text>
         </ScrollView>
         <SafeAreaView edges={["bottom"]} style={a.tabbarWrap}>
           <View style={a.tabbar}>
@@ -182,6 +189,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
     { n: { tab: "home", academy: { screen: "practicals" } }, title: "Practical Checklists", desc: "Firearms qualification, EVOC, defensive tactics, patrol and jail scenarios, report writing, PT/fitness, and traffic direction & foot pursuit checklists." },
     { n: { tab: "home", academy: { screen: "assessments" } }, title: "Exam & Practical Schedule", desc: "Published written exam and practical dates, pass thresholds, and 2nd/3rd attempt retake windows." },
     { n: { tab: "home", academy: { screen: "updates" } }, title: "Monthly Offline Update", desc: "30-day update status, countdown, and monthly update bundle import." },
+    { n: { tab: "home", academy: { screen: "control-tactics" } }, title: "Control Tactics", desc: "Mat room and safety rules, Virginia use-of-force standards, training diagrams, the Control Tactics Handbook, and instructor forms." },
     { n: { tab: "home", academy: { screen: "commander" } }, title: "Commander Console", desc: "Instructor / Commander Mode: scheduling, retakes, locks, monthly updates, holidays, and session timelapse." },
   ];
   return (
@@ -334,8 +342,9 @@ function UnitScreen({ unitId, tab, state, update, go, commander }: ScreenProps &
 }
 
 /* ---------------- Schedule ---------------- */
-function ScheduleScreen({ state, update, go }: ScreenProps) {
-  const sched = currentSchedule(state);
+function ScheduleScreen({ state, update, go, commander }: ScreenProps & { commander: boolean }) {
+  const sched = mobileDisplaySchedule(state, commander) as unknown as Schedule;
+  const viewingOriginal = mobileViewingOriginal(state, commander);
   const [q, setQ] = useState("");
   const [week, setWeek] = useState<string>("all");
   const [type, setType] = useState<string>("all");
@@ -347,7 +356,7 @@ function ScheduleScreen({ state, update, go }: ScreenProps) {
   const setSched = (fn: (s: Schedule) => Schedule) => update((p) => ({ ...p, schedule: fn(JSON.parse(JSON.stringify(currentSchedule(p)))) }));
   const weeks = Array.from(new Set(sched.items.map((i) => i.week))).sort((x, y) => x - y);
   const done = sched.items.filter((i) => i.done).length;
-  const filtered = sortItems(sched.items).filter((i) =>
+  const filtered = (viewingOriginal ? sortItems(sched.items) : mobileSortSchedule(state, commander, sched.items)).filter((i) =>
     (week === "all" || String(i.week) === week) &&
     (type === "all" || i.type === type) &&
     (status === "all" || (status === "done" ? i.done : !i.done)) &&
@@ -367,17 +376,19 @@ function ScheduleScreen({ state, update, go }: ScreenProps) {
   let lastWeek = -1, lastDay = "";
   return (
     <View>
+      <RoutinePanel state={state} update={update} commander={commander} />
+      <CoveragePanel state={state} update={update} commander={commander} />
       <PageHead eyebrow="Recruit Schedule & Session Tracker" title="Schedule tracker" desc={"Session: " + (sched.sessionName || "Session schedule") + ". Add, edit, check off, filter, and import or export schedules as JSON so each class can load its own calendar."} />
-      <View style={st.row}>
+      {!viewingOriginal ? <View style={st.row}>
         <Button title="Add item" onPress={() => setEditing("new")} style={{ marginRight: 8, marginBottom: 8 }} />
         <Button title="Rename session" kind="secondary" onPress={() => setRenaming(true)} style={{ marginBottom: 8 }} />
-      </View>
+      </View> : null}
       <Card>
         <View style={st.row}>
           <Button small title="Export schedule (JSON)" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule.json", sched)} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Import schedule (JSON)" kind="secondary" onPress={doImport} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Download blank template" kind="secondary" onPress={() => exportJson("va-academy-prep-schedule-template.json", scheduleTemplate)} style={{ marginRight: 8, marginBottom: 8 }} />
-          <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Restore sample template", "Current schedule items and check-offs will be replaced.", [{ text: "Cancel", style: "cancel" }, { text: "Restore", onPress: () => update((p) => ({ ...p, schedule: JSON.parse(JSON.stringify(scheduleTemplate)) })) }])} style={{ marginRight: 8, marginBottom: 8 }} />
+          <Button small title="Restore sample template" kind="secondary" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Commander Custom Schedule to the Original Standard Routine? A backup of the current custom order is saved so it can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.resetCustomToOriginal(sc, a, scheduleTemplate); n.academy = a; n.schedule = sc; return n; }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
           <Button small title="Clear all items" kind="danger" onPress={() => Alert.alert("Clear schedule", "Remove all schedule items?", [{ text: "Cancel", style: "cancel" }, { text: "Clear", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: [] })) }])} style={{ marginBottom: 8 }} />
         </View>
         {sched.note ? <Text style={[st.muted, { fontSize: 13, marginTop: 4 }]}>{sched.note}</Text> : null}
@@ -412,7 +423,7 @@ function ScheduleScreen({ state, update, go }: ScreenProps) {
             ) : null}
             {showDay ? <View style={a.dayHead}><Text style={a.dayHeadText}>{i.day.toUpperCase()}</Text></View> : null}
             <View style={[a.schedItem, { borderLeftColor: typeInfo(i.type).color }]}>
-              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: i.done }} onPress={() => setSched((s) => ({ ...s, items: s.items.map((x) => x.id === i.id ? { ...x, done: !x.done } : x) }))} style={[a.checkbox, i.done && a.checkboxOn]}>
+              <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: i.done }} onPress={() => { if (viewingOriginal) { update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); mobileToggleOriginalDone(a, i.id, !i.done); n.academy = a; return n; }); } else setSched((s) => ({ ...s, items: s.items.map((x) => x.id === i.id ? { ...x, done: !x.done } : x) })); }} style={[a.checkbox, i.done && a.checkboxOn]}>
                 {i.done ? <Text style={a.checkboxMark}>✓</Text> : null}
               </Pressable>
               <View style={{ flex: 1 }}>
@@ -424,10 +435,14 @@ function ScheduleScreen({ state, update, go }: ScreenProps) {
                   {i.notes ? <Text style={[st.muted, { fontSize: 13 }]}>{i.notes}</Text> : null}
                 </View>
                 {u ? <Text style={a.link} onPress={() => go({ tab: "study", unitId: u.id })}>Study: Unit {u.number} · {u.title}</Text> : null}
-                <View style={[st.row, { marginTop: 8 }]}>
+                <CoveragePanel state={state} update={update} commander={commander} itemId={i.id} />
+                {!viewingOriginal ? <View style={[st.row, { marginTop: 8 }]}>
+                  {commander ? <Button small title="▲ Move Up" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, -1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
+                  {commander ? <Button small title="▼ Move Down" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.moveCurriculumEntry(sc, a, "item:" + i.id, 1); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
+                  {commander ? <Button small title="Duplicate" kind="secondary" onPress={() => update((p) => { const n = JSON.parse(JSON.stringify(p)); const a = academyOf(n); const sc = JSON.parse(JSON.stringify(currentSchedule(n))); Core.duplicateCurriculumEntry(sc, a, "item:" + i.id); n.academy = a; n.schedule = sc; return n; })} style={{ marginRight: 8 }} /> : null}
                   <Button small title="Edit" kind="secondary" onPress={() => setEditing(i)} style={{ marginRight: 8 }} />
                   <Button small title="Delete" kind="danger" onPress={() => Alert.alert("Delete item", 'Delete "' + i.title + '" from the schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => setSched((s) => ({ ...s, items: s.items.filter((x) => x.id !== i.id) })) }])} />
-                </View>
+                </View> : null}
               </View>
             </View>
           </View>

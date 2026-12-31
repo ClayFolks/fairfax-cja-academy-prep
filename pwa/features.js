@@ -6,9 +6,9 @@
   "use strict";
   var C = window.AcademyCore;
   var H = null;
-  var MORE_ROUTES = ["sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule"];
+  var MORE_ROUTES = ["sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
   var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "03"], ["schedule", "Schedule", "04"], ["exams", "Practice Exams", "05"]];
-  var SECONDARY = [["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"]];
+  var SECONDARY = [["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
 
   var DEFAULT_CATEGORIES = [
     { id: "exam", label: "Exam", color: "#b45309" },
@@ -196,14 +196,17 @@
   /* ---------------- Unified schedule rows ---------------- */
   function shortDate(d) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); if (!m) return ""; return (+m[2]) + "/" + (+m[3]) + "/" + m[1]; }
   function normTitle(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
-  function allRows(dedupe) {
+  function allRows(dedupe, forceCustom) {
     var rows = [];
-    H.schedule().items.forEach(function (i) {
+    var useOriginal = !forceCustom && viewingOriginal();
+    var srcItems = useOriginal && H.displaySchedule ? H.displaySchedule().items : H.schedule().items;
+    var srcAssess = useOriginal ? C.originalAssessments() : A().assessments;
+    srcItems.forEach(function (i) {
       rows.push({ src: "item", id: i.id, title: i.title, week: i.week, day: i.day, date: C.itemDate(i, A().session), explicitDate: i.date, start: i.start, end: i.end, location: i.location, notes: i.notes, cat: itemCat(i), done: !!i.done, ref: i });
     });
     var itemKeys = {};
     rows.forEach(function (r) { itemKeys[normTitle(r.title) + "|" + r.date] = true; });
-    A().assessments.forEach(function (a) {
+    srcAssess.forEach(function (a) {
       if (!a.published && !commander()) return;
       var ad = a.date && C.parseISO(a.date) ? a.date : C.itemDate(a, A().session);
       if (dedupe && itemKeys[normTitle(a.title) + "|" + ad]) return;
@@ -212,6 +215,10 @@
     rows.sort(function (x, y) {
       if (x.date && y.date && x.date !== y.date) return x.date < y.date ? -1 : 1;
       if (x.week !== y.week) return x.week - y.week;
+      if (!useOriginal) {
+        var ox = Number(x.ref.customOrder || x.ref.order), oy = Number(y.ref.customOrder || y.ref.order);
+        if (ox > 0 && oy > 0 && ox !== oy) return ox - oy;
+      }
       return String(x.start).localeCompare(String(y.start));
     });
     return rows;
@@ -886,7 +893,7 @@
   }
 
   /* ---------------- Commander: birthdays/teams/directory/reminders tabs & wrapper ---------------- */
-  var EXTRA_TABS = [["schedule", "Schedule Editor"], ["colors", "Category Colors"], ["birthdays", "Birthdays"], ["teams", "Microsoft Teams Sync"], ["directory", "Directory"], ["reminders", "Reminders"], ["sheets", "Custom Sheets"]];
+  var EXTRA_TABS = [["order", "Curriculum & Schedule Order"], ["schedule", "Schedule Editor"], ["colors", "Category Colors"], ["birthdays", "Birthdays"], ["teams", "Microsoft Teams Sync"], ["directory", "Directory"], ["reminders", "Reminders"], ["sheets", "Custom Sheets"]];
   function cmdReminders() {
     return '<div class="section-card"><div class="section-head"><h2>Custom recruit reminders</h2></div><p class="muted small">Built-in library: ' + BUILTIN_REMINDERS.length + ' reminders. Add academy-specific reminders below; they rotate on the Home screen with the built-in library.</p>' +
       '<form id="rmForm"><div class="form-grid"><label class="field">Category<select name="category">' + REMINDER_CATEGORIES.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + "</option>"; }).join("") + '</select></label><label class="field full">Reminder text<textarea name="text" maxlength="400" required></textarea></label></div><div class="btn-row" style="margin-top:10px"><button class="btn" type="submit">Add reminder</button></div></form>' +
@@ -946,6 +953,7 @@
       var nextTitle = main.querySelector(".card .chip");
     }
     if (r.name === "schedule") {
+      decorateScheduleForRoutine();
       var actions = main.querySelector(".page-actions");
       if (actions) actions.insertAdjacentHTML("beforeend", '<button class="btn gold" data-action="print-open">Print Schedule Sheet</button>' + (commander() ? '<a class="btn" href="#/commander/schedule">Edit Schedule</a>' : ""));
       applyColorsToSchedule();
@@ -955,7 +963,13 @@
       if (tabs) {
         var tab = EXTRA_TABS.some(function (t) { return t[0] === r.a; }) ? r.a : null;
         tabs.insertAdjacentHTML("beforeend", EXTRA_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (t[0] === tab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join(""));
-        if (tab) {
+        if (r.a === "order") {
+          tabs.querySelectorAll("a.active").forEach(function (a) { if (a.getAttribute("href") !== "#/commander/order") { a.classList.remove("active"); a.setAttribute("aria-selected", "false"); } });
+          var nodeO = tabs.nextSibling;
+          while (nodeO) { var nxO = nodeO.nextSibling; nodeO.remove(); nodeO = nxO; }
+          tabs.insertAdjacentHTML("afterend", cmdOrderPanel());
+          renderOrderList();
+        } else if (tab) {
           tabs.querySelectorAll("a.active").forEach(function (a) { if (a.getAttribute("href") !== "#/commander/" + tab) { a.classList.remove("active"); a.setAttribute("aria-selected", "false"); } });
           var node = tabs.nextSibling;
           while (node) { var nx = node.nextSibling; node.remove(); node = nx; }
@@ -1017,6 +1031,8 @@
     if (action === "rem-filter") { remFilter = id; remCurrent = pickReminder(null); refreshReminderCard(); return true; }
     if (action === "rem-all") { allRemindersModal(); return true; }
     if (action === "print-open") { location.hash = "#/print-schedule"; return true; }
+    if (action.indexOf("rt-") === 0) { if (routineAction(action, t, id)) return true; }
+    if (viewingOriginal() && ["sched-edit", "sched-delete", "sched-add", "sched-rename", "sched-import", "sched-reset", "sched-clear"].indexOf(action) >= 0) { toast("The Original Standard Routine is read-only. Switch to Commander Schedule to make changes."); return true; }
     if (action === "print-now") { document.body.classList.add("print-mode"); window.print(); return true; }
     if (action === "legal-tab") { legalTab = id; viewLegal(); return true; }
     if (action === "pt-tab") { ptTab = id; viewPT(); return true; }
@@ -1196,6 +1212,210 @@
   }
 
   /* ---------------- Install hooks ---------------- */
+
+  /* ---------------- Routine Mode: Commander Custom Order vs Original Standard Routine ---------------- */
+  var orderFilter = { week: "all", q: "" };
+  function routine() { return C.routineOf(A()); }
+  function viewingOriginal() { return !!(H.viewedRoutine && H.viewedRoutine() === "original"); }
+  function customSched() { return H.schedule(); }
+  function template() { return H.data().template; }
+  function refreshAll() { save(); H.route(); }
+  function routinePanelHtml(context) {
+    var r = routine();
+    var cmd = commander();
+    var view = H.viewedRoutine ? H.viewedRoutine() : "custom";
+    var sum = C.routineSummary(customSched(), A(), template());
+    var showPills = cmd || r.offerBothRoutines;
+    var html = '<div class="card routine-panel" id="routinePanel" data-context="' + esc(context || "schedule") + '">';
+    html += '<div class="routine-head"><div><div class="eyebrow muted small routine-eyebrow">Routine</div><h3 style="margin:2px 0 4px">Showing: <span id="routineShowing">' + (view === "original" ? "Original Standard Routine" : "Commander Schedule") + '</span></h3></div>' +
+      '<span class="routine-badge ' + (sum.hasEdits ? "edited" : "same") + '" id="routineSummary">' + esc(sum.label) + "</span></div>";
+    if (showPills) {
+      html += '<div class="routine-pills" role="tablist" aria-label="Routine selector">' +
+        '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "custom" ? " on" : "") + '" aria-selected="' + (view === "custom") + '" data-action="rt-view" data-id="custom">' + (cmd ? "Commander Custom Order" : "Commander Schedule") + "</button>" +
+        '<button type="button" role="tab" class="pill-btn routine-pill' + (view === "original" ? " on" : "") + '" aria-selected="' + (view === "original") + '" data-action="rt-view" data-id="original">' + (cmd ? "Original Standard Routine" : "Original Routine") + "</button></div>";
+    } else {
+      html += '<p class="muted small" style="margin:6px 0 0">Your Commander selected this routine for recruits.</p>';
+    }
+    if (view === "original") html += '<p class="muted small routine-note">The Original Standard Routine is the built-in academy sequence. It is kept unchanged' + (cmd ? "; edits and reordering always apply to the Commander Custom Schedule." : " and is read-only.") + "</p>";
+    if (cmd) {
+      html += '<div class="routine-controls"><label class="routine-toggle"><input type="checkbox" data-action="rt-offer"' + (r.offerBothRoutines ? " checked" : "") + '> <span><b>Offer Both to Recruits</b> — recruits can switch between Commander Schedule and Original Routine</span></label>' +
+        '<div class="btn-row" style="margin-top:8px">' +
+        '<button type="button" class="btn small" data-action="rt-reset">Reset Custom to Original</button>' +
+        '<button type="button" class="btn small secondary" data-action="rt-restore"' + (r.lastCustomBackup ? "" : " disabled") + ">Restore Previous Custom Order</button>" +
+        (context === "order" ? "" : '<a class="btn small secondary" href="#/commander/order">Curriculum &amp; Schedule Order</a>') +
+        (r.lastReflowBackup ? '<button type="button" class="btn small secondary" data-action="rt-undo-reflow">Undo Holiday Auto-Reflow</button>' : "") +
+        "</div></div>";
+    }
+    return html + "</div>";
+  }
+  function phaseLabel(week) { return C.phaseForWeek(week, A().session) === "deputy" ? "Deputy School" : "Joint School"; }
+  function cmdOrderPanel() {
+    var seq = C.curriculumSequence(customSched(), A().assessments, A().session);
+    var weeks = [];
+    seq.forEach(function (e) { if (weeks.indexOf(Number(e.obj.week)) < 0) weeks.push(Number(e.obj.week)); });
+    weeks.sort(function (a, b) { return a - b; });
+    return routinePanelHtml("order") +
+      '<div class="section-card"><div class="section-head"><div><h2>Curriculum &amp; Schedule Order</h2><p class="muted small" style="margin:4px 0 0">Set the exact order of every class, practical, and exam in the Commander Custom Schedule. Use <b>Move Up</b> / <b>Move Down</b>, or <b>Edit</b> to set the sequence position, week (1–30), day, time, type, and Deputy School / Joint School phase. The Original Standard Routine is always preserved.</p></div>' +
+      '<div class="btn-row"><button class="btn" data-action="rt-add" data-kind="class">+ Add Class</button><button class="btn" data-action="rt-add" data-kind="practical">+ Add Practical</button><button class="btn" data-action="rt-add" data-kind="exam">+ Add Exam</button></div></div>' +
+      '<div class="btn-row" style="margin-bottom:10px"><button class="btn secondary small" data-action="rt-sort">Sort by Phase &amp; Week</button><button class="btn secondary small" data-action="rt-reflow">Auto-Reflow Around Holidays — Preserving Custom Order</button>' +
+      (routine().lastReflowBackup ? '<button class="btn secondary small" data-action="rt-undo-reflow">Undo Holiday Auto-Reflow</button>' : "") + '<a class="btn secondary small" href="#/schedule">Open Schedule</a></div>' +
+      '<div id="rtReflowLog" class="small"></div>' +
+      '<div class="toolbar" style="margin-bottom:10px"><label class="field grow">Search<input type="search" id="rtQ" placeholder="Search classes, practicals, exams" value="' + esc(orderFilter.q) + '"></label>' +
+      '<label class="field">Week<select id="rtWeek"><option value="all">All weeks</option>' + weeks.map(function (w) { return '<option value="' + w + '"' + (String(orderFilter.week) === String(w) ? " selected" : "") + ">Week " + w + "</option>"; }).join("") + "</select></label></div>" +
+      '<div id="rtOrderList"></div></div>';
+  }
+  function renderOrderList() {
+    var box = document.getElementById("rtOrderList");
+    if (!box) return;
+    var seq = C.curriculumSequence(customSched(), A().assessments, A().session);
+    var q = orderFilter.q.trim().toLowerCase();
+    var dayCount = {};
+    seq.forEach(function (e) { var k = e.obj.week + "|" + e.obj.day; dayCount[k] = (dayCount[k] || 0) + 1; e.pos = dayCount[k]; });
+    var rows = seq.filter(function (e) {
+      if (orderFilter.week !== "all" && String(e.obj.week) !== String(orderFilter.week)) return false;
+      if (q && String(e.obj.title || "").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    if (!rows.length) { box.innerHTML = '<div class="muted-box">No curriculum entries match.</div>'; return; }
+    var html = "", curWeek = null, curDay = null;
+    rows.forEach(function (e) {
+      var o = e.obj;
+      if (Number(o.week) !== curWeek) { curWeek = Number(o.week); curDay = null; html += '<div class="rt-week">Week ' + esc(o.week) + ' <span class="muted small">· ' + phaseLabel(o.week) + "</span></div>"; }
+      if (o.day !== curDay) { curDay = o.day; html += '<div class="day-head">' + esc(o.day) + " · " + esc(C.fmtDate(C.itemDate(o, A().session))) + "</div>"; }
+      var key = e.src + ":" + e.id;
+      var kind = e.src === "assessment" ? (o.kind === "practical" ? "Practical (exam record)" : "Written exam (exam record)") : ({ "class": "Class", pt: "PT session", practical: "Practical", exam: "Written exam", reading: "Reading assignment", other: "Other" }[o.type] || "Other");
+      var idx = seq.indexOf(e);
+      html += '<div class="rt-row" data-key="' + esc(key) + '"><div class="rt-seq" title="Sequence #' + e.seq + '">#' + e.seq + '</div><div class="rt-main"><div class="row-title">' + esc(o.title) + '</div><div class="muted small">' + esc(kind) + " · position " + e.pos + " of " + dayCount[o.week + "|" + o.day] + " on this day" + (o.start ? " · " + esc(o.start) + (o.end ? "–" + esc(o.end) : "") : "") + "</div></div>" +
+        '<div class="btn-row rt-actions"><button type="button" class="btn small secondary" data-action="rt-up" data-id="' + esc(key) + '"' + (idx === 0 ? " disabled" : "") + ' aria-label="Move up ' + esc(o.title) + '">▲ Move Up</button>' +
+        '<button type="button" class="btn small secondary" data-action="rt-down" data-id="' + esc(key) + '"' + (idx === seq.length - 1 ? " disabled" : "") + ' aria-label="Move down ' + esc(o.title) + '">▼ Move Down</button>' +
+        '<button type="button" class="btn small secondary" data-action="rt-edit" data-id="' + esc(key) + '">Edit</button>' +
+        '<button type="button" class="btn small secondary" data-action="rt-dup" data-id="' + esc(key) + '">Duplicate</button>' +
+        '<button type="button" class="btn small danger" data-action="rt-del" data-id="' + esc(key) + '">Delete</button></div></div>';
+    });
+    box.innerHTML = html;
+  }
+  function findSeqEntry(key) {
+    var seq = C.curriculumSequence(customSched(), A().assessments, A().session);
+    return seq.filter(function (e) { return e.src + ":" + e.id === key; })[0] || null;
+  }
+  function orderForm(key, addKind) {
+    var e = key ? findSeqEntry(key) : null;
+    var o = e ? e.obj : { week: 1, day: "Monday", start: "08:00", end: "09:00", type: addKind === "practical" ? "practical" : addKind === "exam" ? "exam" : "class", title: "", date: "" };
+    var isA = e ? e.src === "assessment" : false;
+    var weeks = [];
+    for (var w = 1; w <= Math.max(30, Number(A().session.weeks) || 30); w++) weeks.push(w);
+    var pos = 1, dayLen = 0;
+    if (e) {
+      var seq = C.curriculumSequence(customSched(), A().assessments, A().session);
+      seq.forEach(function (x) { if (Number(x.obj.week) === Number(o.week) && x.obj.day === o.day) { dayLen++; if (x === e) pos = dayLen; } });
+    }
+    var phase = C.phaseForWeek(o.week, A().session);
+    H.openModal("<h2>" + (e ? "Edit sequence, week, day &amp; time" : "Add " + (addKind === "practical" ? "practical" : addKind === "exam" ? "exam" : "class")) + '</h2><form id="rtForm" data-key="' + esc(key || "") + '" data-kind="' + esc(addKind || "") + '"><div class="form-grid">' +
+      '<label class="field full">Title<input type="text" name="title" required maxlength="160" value="' + esc(o.title) + '"></label>' +
+      (isA ? '<label class="field">Type<select name="kind"><option value="written"' + (o.kind !== "practical" ? " selected" : "") + '>Written exam</option><option value="practical"' + (o.kind === "practical" ? " selected" : "") + ">Practical</option></select></label>"
+        : '<label class="field">Type<select name="type">' + [["class", "Class"], ["pt", "PT session"], ["practical", "Practical"], ["exam", "Written exam"], ["reading", "Reading assignment"], ["other", "Other"]].map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === o.type ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</select></label>") +
+      '<label class="field">Phase<select name="phase"><option value="deputy"' + (phase === "deputy" ? " selected" : "") + '>Deputy School (weeks 1–' + (A().session.deputySchoolWeeks || 4) + ')</option><option value="joint"' + (phase === "joint" ? " selected" : "") + ">Joint School</option></select></label>" +
+      '<label class="field">Week<select name="week">' + weeks.map(function (n) { return '<option value="' + n + '"' + (Number(o.week) === n ? " selected" : "") + ">Week " + n + " · " + phaseLabel(n) + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field">Day<select name="day">' + C.DAYS.map(function (d) { return "<option" + (d === o.day ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></label>" +
+      '<label class="field">Date (optional)<input type="date" name="date" value="' + esc(o.date || "") + '"></label>' +
+      '<label class="field">Start<input type="time" name="start" value="' + esc(o.start || "") + '"></label>' +
+      '<label class="field">End<input type="time" name="end" value="' + esc(o.end || "") + '"></label>' +
+      (e ? '<label class="field">Order position on this day<input type="number" name="position" min="1" max="99" value="' + pos + '"></label>' : "") +
+      '</div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button type="submit" class="btn">Save</button></div></form>');
+  }
+  function decorateScheduleForRoutine() {
+    var main = H.main();
+    var head = main.querySelector(".page-head");
+    if (head && !document.getElementById("routinePanel")) head.insertAdjacentHTML("afterend", routinePanelHtml("schedule"));
+    var cmd = commander();
+    var original = viewingOriginal();
+    if (original) {
+      main.querySelectorAll('[data-action="sched-add"], [data-action="sched-rename"], [data-action="sched-import"], [data-action="sched-reset"], [data-action="sched-clear"], [data-action="sched-edit"], [data-action="sched-delete"]').forEach(function (b) { b.hidden = true; });
+    }
+    if (cmd && !original) {
+      var items = customSched().items;
+      var sorted = C.sortByCustomOrder(items);
+      main.querySelectorAll("#schedList .sched-item").forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        var idx = sorted.findIndex(function (i) { return i.id === id; });
+        var actions = el.querySelector(".sched-actions");
+        if (!actions || actions.querySelector('[data-action="rt-up"]')) return;
+        actions.insertAdjacentHTML("afterbegin", '<button type="button" class="btn secondary small" data-action="rt-up" data-id="item:' + esc(id) + '"' + (idx <= 0 ? " disabled" : "") + ">▲ Move Up</button>" +
+          '<button type="button" class="btn secondary small" data-action="rt-down" data-id="item:' + esc(id) + '"' + (idx < 0 || idx === sorted.length - 1 ? " disabled" : "") + ">▼ Move Down</button>" +
+          '<button type="button" class="btn secondary small" data-action="rt-dup" data-id="item:' + esc(id) + '">Duplicate</button>');
+      });
+    }
+  }
+  function routineAction(action, t, id) {
+    if (action === "rt-view") {
+      if (commander()) C.setRoutineMode(A(), id);
+      else { if (!routine().offerBothRoutines) return true; try { localStorage.setItem("fccja-recruit-routine-view", id === "original" ? "original" : "custom"); } catch (e) {} }
+      refreshAll(); return true;
+    }
+    if (action.indexOf("rt-") !== 0) return false;
+    if (!commander()) { toast("Commander Mode required."); return true; }
+    if (action === "rt-reset") {
+      if (confirm("Reset the Commander Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.")) { C.resetCustomToOriginal(customSched(), A(), template()); refreshAll(); toast("Custom Schedule reset to the Original Standard Routine."); }
+      return true;
+    }
+    if (action === "rt-restore") { if (C.restorePreviousCustomOrder(customSched(), A())) { refreshAll(); toast("Previous custom order restored."); } else toast("No previous custom order backup yet."); return true; }
+    if (action === "rt-up" || action === "rt-down") {
+      var moved = C.moveCurriculumEntry(customSched(), A(), id, action === "rt-up" ? -1 : 1);
+      save();
+      if (document.getElementById("rtOrderList")) renderOrderList(); else H.route();
+      if (moved) toast(action === "rt-up" ? "Moved up in the Commander order." : "Moved down in the Commander order.");
+      return true;
+    }
+    if (action === "rt-dup") { var nid = C.duplicateCurriculumEntry(customSched(), A(), id); save(); if (document.getElementById("rtOrderList")) renderOrderList(); else H.route(); toast(nid ? "Entry duplicated." : "Entry not found."); return true; }
+    if (action === "rt-del") { var en = findSeqEntry(id); if (en && confirm('Delete "' + en.obj.title + '" from the Commander Custom Schedule?')) { C.deleteCurriculumEntry(customSched(), A(), id); save(); if (document.getElementById("rtOrderList")) renderOrderList(); else H.route(); toast("Entry deleted."); } return true; }
+    if (action === "rt-edit") { orderForm(id); return true; }
+    if (action === "rt-add") { orderForm(null, t.getAttribute("data-kind") || "class"); return true; }
+    if (action === "rt-sort") { C.sortCurriculumByPhaseWeek(customSched(), A()); refreshAll(); toast("Commander Custom Schedule sorted by phase and week."); return true; }
+    if (action === "rt-reflow") {
+      var log = C.autoReflowPreserveOrder(customSched(), A());
+      save(); H.route();
+      var rl = document.getElementById("rtReflowLog");
+      if (rl) rl.innerHTML = log.length ? "<ul>" + log.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" : "Nothing needed to move.";
+      toast(log.length ? "Auto-reflow moved " + log.length + " item(s), keeping the custom order." : "Schedule already fits around holidays.");
+      return true;
+    }
+    if (action === "rt-undo-reflow") { if (C.undoReflow(customSched(), A())) { refreshAll(); toast("Holiday Auto-Reflow undone."); } else toast("No Auto-Reflow to undo."); return true; }
+    return false;
+  }
+  function routineSubmit(f) {
+    if (!f || f.id !== "rtForm") return false;
+    if (!commander()) { toast("Commander Mode required."); return true; }
+    var fd = new FormData(f);
+    var key = f.getAttribute("data-key");
+    var fields = { title: fd.get("title"), phase: fd.get("phase"), week: fd.get("week"), day: fd.get("day"), date: fd.get("date") || "", start: fd.get("start") || "", end: fd.get("end") || "", position: fd.get("position") };
+    if (fd.get("type")) fields.type = fd.get("type");
+    if (fd.get("kind")) fields.kind = fd.get("kind");
+    if (!String(fields.title || "").trim()) { toast("Enter a title."); return true; }
+    if (key) {
+      var en = findSeqEntry(key);
+      var phaseNow = en ? C.phaseForWeek(en.obj.week, A().session) : null;
+      if (phaseNow && fields.phase === phaseNow) delete fields.phase;
+      // If the week was changed explicitly, week wins over phase.
+      if (en && String(fields.week) !== String(en.obj.week)) delete fields.phase;
+      C.placeCurriculumEntry(customSched(), A(), key, fields);
+    } else {
+      var kind = f.getAttribute("data-kind") || "class";
+      var nid = C.addCurriculumEntry(customSched(), A(), kind === "exam" ? "written" : kind, { title: fields.title, week: fields.week, day: fields.day, date: fields.date, start: fields.start, end: fields.end, type: fields.type });
+      C.placeCurriculumEntry(customSched(), A(), (kind === "exam" ? "assessment:" : "item:") + nid, fields);
+    }
+    save(); H.closeModal(); H.route(); toast(key ? "Curriculum entry updated." : "Curriculum entry added.");
+    return true;
+  }
+  function routineChange(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.id === "rtQ" || t.id === "rtWeek") { orderFilter.q = document.getElementById("rtQ").value; orderFilter.week = document.getElementById("rtWeek").value; renderOrderList(); return; }
+    if (t.getAttribute && t.getAttribute("data-action") === "rt-offer") {
+      if (!commander()) return;
+      C.setOfferBoth(A(), t.checked); refreshAll(); toast(t.checked ? "Recruits can now switch between both routines." : "Recruits now see only the active routine.");
+    }
+  }
+
   function install() {
     var UI = window.AcademyUI;
     if (!UI || UI.__v4) return;
@@ -1221,10 +1441,12 @@
     };
     var origSubmit = UI.handleSubmit;
     UI.handleSubmit = function (f) {
-      if (H && onSubmit({ target: f, preventDefault: function () {} })) return true;
+      if (H && routineSubmit(f)) { return true; }
+    if (H && onSubmit({ target: f, preventDefault: function () {} })) return true;
       return origSubmit(f);
     };
-    document.addEventListener("change", function (e) { if (H) onChange(e); });
+    document.addEventListener("change", function (e) { if (H) { routineChange(e); onChange(e); } });
+    document.addEventListener("input", function (e) { if (H && e.target && e.target.id === "rtQ") routineChange(e); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMore(); });
   }
   install();

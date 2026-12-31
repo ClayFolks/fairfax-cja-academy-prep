@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v4";
+const CACHE = "fccja-academy-prep-v5";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -9,6 +9,7 @@ const ASSETS = [
   "./academy-core.js",
   "./academy.js",
   "./features.js",
+  "./control-tactics.js",
   "./features.css",
   "./videos.js",
   "./videos.css",
@@ -26,7 +27,12 @@ const ASSETS = [
   "./data/schedule-template.json",
   "./data/practical-checklists.json",
   "./data/videos-manifest.json",
-  "./handbook/Virginia_Law_Enforcement_and_Sheriffs_Office_Handbook.pdf"
+  "./handbook/Virginia_Law_Enforcement_and_Sheriffs_Office_Handbook.pdf",
+  "./handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf",
+  "./images/control-tactics/sterile-mat-protocol.svg",
+  "./images/control-tactics/use-of-force-spectrum.svg",
+  "./images/control-tactics/handcuffing-recovery.svg",
+  "./images/control-tactics/strike-zones-map.svg"
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,7 +1,14 @@
 // Fairfax County Criminal Justice Academy — Commander Console, practical checklists,
 // assessment/retake schedule, and mandatory monthly offline update screens (native app).
 import React, { useState } from "react";
-import { Alert, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Image, Linking, Modal, Pressable, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Asset } from "expo-asset";
+import * as DocumentPicker from "expo-document-picker";
+import * as FileSystem from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { VideoView, useVideoPlayer } from "expo-video";
+import { videoAssets } from "./video-assets";
+import videoManifest from "../../shared/videos-manifest.json";
 import * as Core from "./academy-core.js";
 import type { Academy, Assessment, AttemptRecord, Bundle, Conflict, ScheduleLike } from "./academy-core.js";
 import { GROUPS, handbook, scheduleTemplate, units, unitById } from "./content";
@@ -12,7 +19,7 @@ import { Button, C, Card, Chip, PageHead, Progress, Stat, st } from "./ui";
 export type Checklist = { id: string; title: string; category: string; unitId: string; summary: string; items: string[] };
 export const practicals = (practicalsJson as unknown as { checklists: Checklist[] }).checklists;
 
-export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates"; id?: string };
+export type AcademyNav = { screen: "commander" | "practicals" | "assessments" | "updates" | "control-tactics"; id?: string };
 type Update = (fn: (p: AppState) => AppState) => void;
 type Props = { state: AppState; update: Update; commander: boolean; setCommander: (v: boolean) => void; open: (n: AcademyNav) => void; exportJson: (filename: string, obj: unknown) => Promise<void>; importJson: () => Promise<unknown | null> };
 
@@ -323,7 +330,7 @@ export function SessionPanel({ state, commander, open }: { state: AppState; comm
 }
 
 /* ---------------- Commander console ---------------- */
-const CMD_TABS: [string, string][] = [["overview", "Overview"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Settings"]];
+const CMD_TABS: [string, string][] = [["overview", "Overview"], ["order", "Curriculum & Schedule Order"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Settings"]];
 
 export function CommanderScreen({ state, update, commander, setCommander, exportJson, importJson }: Props) {
   const [pin, setPin] = useState("");
@@ -384,6 +391,7 @@ export function CommanderScreen({ state, update, commander, setCommander, export
       {tab === "updates" ? <CmdUpdates ac={ac} state={state} mutate={mutate} update={update} exportJson={exportJson} importJson={importJson} /> : null}
       {tab === "holidays" ? <CmdHolidays ac={ac} state={state} mutate={mutate} /> : null}
       {tab === "timelapse" ? <CmdTimelapse ac={ac} state={state} mutate={mutate} /> : null}
+      {tab === "order" ? <><RoutinePanel state={state} update={update} commander={commander} order /><CurriculumOrderPanel state={state} update={update} /></> : null}
       {tab === "settings" ? <CmdSettings ac={ac} mutate={mutate} setCommander={setCommander} /> : null}
     </View>
   );
@@ -597,6 +605,7 @@ function CmdLocks({ ac, state, mutate }: { ac: Academy; state: AppState; mutate:
         <LockRow ac={ac} k="assessments" label="Exam & practical assessment schedule" mutate={mutate} />
         <LockRow ac={ac} k="practicals" label="All practical checklists" mutate={mutate} />
         <LockRow ac={ac} k="handbook" label="Handbook (PDF and quick reference)" mutate={mutate} />
+        <LockRow ac={ac} k="control-tactics" label="Control Tactics" sub="Mat room safety rules, use-of-force standards, diagrams, handbook, and instructor forms. Unlocked by default." mutate={mutate} />
       </Card>
       <Card>
         <Text style={st.h3}>Modules (phases)</Text>
@@ -695,7 +704,7 @@ function CmdHolidays({ ac, state, mutate }: { ac: Academy; state: AppState; muta
             </View>
           </View>
         )) : <Text style={m.alertOk}>No conflicts. Every scheduled item, exam, practical, and retake falls on an instructional day inside the session window.</Text>}
-        <Button title="Auto-Reflow to Fit Session Timelapse" onPress={() => { let l: string[] = []; mutate((a, s) => { l = Core.autoReflow(s, a); }); setLog(l); }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
+        <Button title="Auto-Reflow Around Holidays — Preserving Custom Order" onPress={() => { let l: string[] = []; mutate((a, s) => { l = Core.autoReflowPreserveOrder(s, a); }); setLog(l); }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
         {log.map((l, i) => <Text key={i} style={st.muted}>• {l}</Text>)}
       </Card>
       <Card>
@@ -770,7 +779,7 @@ function CmdTimelapse({ ac, state, mutate }: { ac: Academy; state: AppState; mut
         <Progress value={t.utilization} style={{ marginTop: 6 }} />
         {t.overflow ? <Text style={m.alertBad}>Timelapse Overflow Warning: {overflowText(t)}</Text> : <Text style={m.alertOk}>Curriculum fits within the session timelapse.</Text>}
         {t.requiredShortfall ? <Text style={m.alertWarn}>Scheduled curriculum ({t.scheduledHours} h) is below the minimum required {t.requiredHours} h.</Text> : null}
-        <Button title="Auto-Reflow to Fit Session Timelapse" onPress={() => { let l: string[] = []; mutate((a, sch) => { l = Core.autoReflow(sch, a); }); setLog(l.length ? l : ["Nothing needed to move."]); }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
+        <Button title="Auto-Reflow Around Holidays — Preserving Custom Order" onPress={() => { let l: string[] = []; mutate((a, sch) => { l = Core.autoReflowPreserveOrder(sch, a); }); setLog(l.length ? l : ["Nothing needed to move."]); }} style={{ marginTop: 10, alignSelf: "flex-start" }} />
         {log.map((l, i) => <Text key={i} style={st.muted}>• {l}</Text>)}
       </Card>
     </View>
@@ -833,3 +842,449 @@ const m = StyleSheet.create({
 });
 
 export { scheduleTemplate };
+
+/* ---------------- Routine Mode (native): Commander Custom Order vs Original Standard Routine ---------------- */
+type RoutineItem = ScheduleLike["items"][number] & { done?: boolean; order?: number; customOrder?: number; notes?: string; location?: string };
+type SeqEntry = { src: "item" | "assessment"; id: string; obj: RoutineItem & { kind?: string; type?: string }; seq: number };
+type CoreRoutine = typeof Core & {
+  routineOf: (a: Academy) => { mode: string; offerBothRoutines: boolean; lastCustomBackup: unknown; lastReflowBackup: unknown; originalDone: Record<string, boolean> };
+  viewedRoutine: (a: Academy, cmd: boolean, recruitView: string | null) => string;
+  originalScheduleFrom: (t: unknown) => ScheduleLike;
+  originalDoneMap: (a: Academy) => Record<string, boolean>;
+  sortByCustomOrder: <T>(items: T[]) => T[];
+  curriculumSequence: (s: ScheduleLike, assessments: Assessment[], session: Academy["session"]) => SeqEntry[];
+  moveCurriculumEntry: (s: ScheduleLike, a: Academy, key: string, dir: number) => boolean;
+  duplicateCurriculumEntry: (s: ScheduleLike, a: Academy, key: string, newId?: string) => string | null;
+  deleteCurriculumEntry: (s: ScheduleLike, a: Academy, key: string) => boolean;
+  addCurriculumEntry: (s: ScheduleLike, a: Academy, kind: string, fields: Record<string, unknown>, newId?: string) => string;
+  placeCurriculumEntry: (s: ScheduleLike, a: Academy, key: string, fields: Record<string, unknown>) => boolean;
+  sortCurriculumByPhaseWeek: (s: ScheduleLike, a: Academy) => number;
+  resetCustomToOriginal: (s: ScheduleLike, a: Academy, t: unknown) => boolean;
+  restorePreviousCustomOrder: (s: ScheduleLike, a: Academy) => boolean;
+  autoReflowPreserveOrder: (s: ScheduleLike, a: Academy) => string[];
+  undoReflow: (s: ScheduleLike, a: Academy) => boolean;
+  routineSummary: (s: ScheduleLike, a: Academy, t: unknown) => { label: string; hasEdits: boolean };
+  setRoutineMode: (a: Academy, mode: string) => void;
+  setOfferBoth: (a: Academy, v: boolean) => void;
+  phaseForWeek: (week: number, s: Academy["session"]) => string;
+};
+const RC = Core as unknown as CoreRoutine;
+let recruitRoutineChoice: string | null = null;
+
+export function mobileViewedRoutine(state: AppState, commander: boolean): string {
+  return RC.viewedRoutine(academyOf(state), commander, recruitRoutineChoice);
+}
+export function mobileDisplaySchedule(state: AppState, commander: boolean): ScheduleLike {
+  const custom = schedOf(state);
+  if (mobileViewedRoutine(state, commander) !== "original") return custom;
+  const ac = academyOf(state);
+  const orig = RC.originalScheduleFrom(scheduleTemplate) as ScheduleLike;
+  const done = RC.originalDoneMap(ac);
+  (orig.items as RoutineItem[]).forEach((it) => { const k = "item:" + it.id; if (done[k] !== undefined) it.done = !!done[k]; });
+  return orig;
+}
+export function mobileSortSchedule<T>(state: AppState, commander: boolean, items: T[]): T[] {
+  if (mobileViewedRoutine(state, commander) === "original") return items;
+  return RC.sortByCustomOrder(items);
+}
+export function mobileViewingOriginal(state: AppState, commander: boolean): boolean {
+  return mobileViewedRoutine(state, commander) === "original";
+}
+export function mobileToggleOriginalDone(a: Academy, id: string, done: boolean) { RC.originalDoneMap(a)["item:" + id] = done; }
+
+export function RoutinePanel({ state, update, commander, order }: { state: AppState; update: Update; commander: boolean; order?: boolean }) {
+  const [, force] = useState(0);
+  const ac = academyOf(state);
+  const r = RC.routineOf(ac);
+  const view = mobileViewedRoutine(state, commander);
+  const sum = RC.routineSummary(schedOf(state), ac, scheduleTemplate);
+  const mutate = (fn: (a: Academy, s: ScheduleLike) => void) => update((p) => { const n = clone(p); const a = academyOf(n); const s = schedOf(n); fn(a, s); n.academy = a; n.schedule = s as unknown as AppState["schedule"]; return n; });
+  const showPills = commander || r.offerBothRoutines;
+  const Pill = ({ id, label }: { id: string; label: string }) => (
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: view === id }} onPress={() => {
+      if (commander) mutate((a) => RC.setRoutineMode(a, id));
+      else if (r.offerBothRoutines) { recruitRoutineChoice = id; force((x) => x + 1); }
+    }} style={[m.choice, view === id && m.choiceOn, { marginRight: 6 }]}>
+      <Text style={[m.choiceText, view === id && { color: "#fff" }]}>{label}</Text>
+    </Pressable>
+  );
+  return (
+    <Card>
+      <Text style={st.label}>Routine</Text>
+      <Text style={st.h3}>Showing: {view === "original" ? "Original Standard Routine" : "Commander Schedule"}</Text>
+      <Text style={[st.muted, { fontSize: 13, marginBottom: 8 }]}>{sum.label}</Text>
+      {showPills ? (
+        <View style={st.row}>
+          <Pill id="custom" label={commander ? "Commander Custom Order" : "Commander Schedule"} />
+          <Pill id="original" label={commander ? "Original Standard Routine" : "Original Routine"} />
+        </View>
+      ) : <Text style={st.muted}>Your Commander selected this routine for recruits.</Text>}
+      {view === "original" ? <Text style={[st.muted, { fontSize: 13, marginTop: 6 }]}>The Original Standard Routine is the built-in academy sequence. It is kept unchanged{commander ? "; edits and reordering always apply to the Commander Custom Schedule." : " and is read-only."}</Text> : null}
+      {commander ? (
+        <View style={{ marginTop: 10 }}>
+          <View style={[st.row, { alignItems: "center" }]}>
+            <Switch value={r.offerBothRoutines} onValueChange={(v) => mutate((a) => RC.setOfferBoth(a, v))} accessibilityLabel="Offer Both to Recruits" />
+            <Text style={[st.body, { marginLeft: 8, flex: 1 }]}>Offer Both to Recruits — recruits can switch between Commander Schedule and Original Routine</Text>
+          </View>
+          <View style={[st.row, { marginTop: 8 }]}>
+            <Button small title="Reset Custom to Original" onPress={() => Alert.alert("Reset Custom to Original", "Reset the Commander Custom Schedule to the Original Standard Routine? Your current custom order is backed up and can be restored.", [{ text: "Cancel", style: "cancel" }, { text: "Reset", onPress: () => mutate((a, s) => { RC.resetCustomToOriginal(s, a, scheduleTemplate); }) }])} style={{ marginRight: 8, marginBottom: 8 }} />
+            <Button small kind="secondary" title="Restore Previous Custom Order" disabled={!r.lastCustomBackup} onPress={() => mutate((a, s) => { RC.restorePreviousCustomOrder(s, a); })} style={{ marginRight: 8, marginBottom: 8 }} />
+            {r.lastReflowBackup ? <Button small kind="secondary" title="Undo Holiday Auto-Reflow" onPress={() => mutate((a, s) => { RC.undoReflow(s, a); })} style={{ marginBottom: 8 }} /> : null}
+          </View>
+          {order ? (
+            <View style={st.row}>
+              <Button small kind="secondary" title="Sort by Phase & Week" onPress={() => mutate((a, s) => { RC.sortCurriculumByPhaseWeek(s, a); })} style={{ marginRight: 8, marginBottom: 8 }} />
+              <Button small kind="secondary" title="Auto-Reflow Around Holidays — Preserving Custom Order" onPress={() => mutate((a, s) => { RC.autoReflowPreserveOrder(s, a); })} style={{ marginBottom: 8 }} />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+export function CurriculumOrderPanel({ state, update }: { state: AppState; update: Update }) {
+  const ac = academyOf(state);
+  const sched = schedOf(state);
+  const seq = RC.curriculumSequence(sched, ac.assessments, ac.session);
+  const mutate = (fn: (a: Academy, s: ScheduleLike) => void) => update((p) => { const n = clone(p); const a = academyOf(n); const s = schedOf(n); fn(a, s); n.academy = a; n.schedule = s as unknown as AppState["schedule"]; return n; });
+  const [week, setWeek] = useState("all");
+  const [editing, setEditing] = useState<string | null>(null);
+  const weeks = Array.from(new Set(seq.map((e) => Number(e.obj.week)))).sort((x, y) => x - y);
+  const dayCount: Record<string, number> = {};
+  const shown = seq.filter((e) => week === "all" || String(e.obj.week) === week);
+  let lastWeek = -1, lastDay = "";
+  return (
+    <View>
+      <Text style={st.h2}>Curriculum &amp; Schedule Order</Text>
+      <Text style={st.muted}>Set the exact order of every class, practical, and exam in the Commander Custom Schedule with Move Up / Move Down, Duplicate, and Delete. The Original Standard Routine is always preserved.</Text>
+      <View style={[st.row, { marginVertical: 8 }]}>
+        <Button small title="+ Add Class" onPress={() => mutate((a, s) => { RC.addCurriculumEntry(s, a, "class", { title: "New class", week: 1, day: "Monday" }); })} style={{ marginRight: 8, marginBottom: 8 }} />
+        <Button small title="+ Add Practical" onPress={() => mutate((a, s) => { RC.addCurriculumEntry(s, a, "practical", { title: "New practical", week: 1, day: "Monday" }); })} style={{ marginRight: 8, marginBottom: 8 }} />
+        <Button small title="+ Add Exam" onPress={() => mutate((a, s) => { RC.addCurriculumEntry(s, a, "written", { title: "New written exam", week: 1, day: "Monday" }); })} style={{ marginBottom: 8 }} />
+      </View>
+      <Choices value={week} onChange={setWeek} options={[["all", "All weeks"], ...weeks.map((w) => [String(w), "Week " + w] as [string, string])]} />
+      {shown.map((e) => {
+        const key = e.src + ":" + e.id;
+        const idx = seq.indexOf(e);
+        const dk = e.obj.week + "|" + e.obj.day;
+        dayCount[dk] = (dayCount[dk] || 0) + 1;
+        const showWeek = Number(e.obj.week) !== lastWeek;
+        if (showWeek) { lastWeek = Number(e.obj.week); lastDay = ""; }
+        const showDay = e.obj.day !== lastDay;
+        lastDay = e.obj.day;
+        const phase = RC.phaseForWeek(Number(e.obj.week), ac.session) === "deputy" ? "Deputy School" : "Joint School";
+        const isEditing = editing === key;
+        return (
+          <View key={key}>
+            {showWeek ? <Text style={[st.h3, { marginTop: 12 }]}>Week {e.obj.week} · {phase}</Text> : null}
+            {showDay ? <Text style={[st.label, { marginTop: 6 }]}>{e.obj.day}</Text> : null}
+            <Card>
+              <Text style={st.body}>#{e.seq} · {e.obj.title}</Text>
+              <Text style={[st.muted, { fontSize: 13 }]}>{e.src === "assessment" ? (e.obj.kind === "practical" ? "Practical" : "Written exam") : (e.obj.type || "class")}{e.obj.start ? " · " + e.obj.start + (e.obj.end ? "–" + e.obj.end : "") : ""} · position {dayCount[dk]} on this day</Text>
+              <View style={[st.row, { marginTop: 8 }]}>
+                <Button small kind="secondary" title="▲ Move Up" disabled={idx === 0} onPress={() => mutate((a, s) => { RC.moveCurriculumEntry(s, a, key, -1); })} style={{ marginRight: 6, marginBottom: 6 }} />
+                <Button small kind="secondary" title="▼ Move Down" disabled={idx === seq.length - 1} onPress={() => mutate((a, s) => { RC.moveCurriculumEntry(s, a, key, 1); })} style={{ marginRight: 6, marginBottom: 6 }} />
+                <Button small kind="secondary" title={isEditing ? "Close" : "Edit"} onPress={() => setEditing(isEditing ? null : key)} style={{ marginRight: 6, marginBottom: 6 }} />
+                <Button small kind="secondary" title="Duplicate" onPress={() => mutate((a, s) => { RC.duplicateCurriculumEntry(s, a, key); })} style={{ marginRight: 6, marginBottom: 6 }} />
+                <Button small kind="danger" title="Delete" onPress={() => Alert.alert("Delete entry", 'Delete "' + e.obj.title + '" from the Commander Custom Schedule?', [{ text: "Cancel", style: "cancel" }, { text: "Delete", style: "destructive", onPress: () => mutate((a, s) => { RC.deleteCurriculumEntry(s, a, key); }) }])} style={{ marginBottom: 6 }} />
+              </View>
+              {isEditing ? <PlacementEditor entry={e} session={ac.session} position={dayCount[dk]} onSave={(fields) => { mutate((a, s) => { RC.placeCurriculumEntry(s, a, key, fields); }); setEditing(null); }} /> : null}
+            </Card>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+function PlacementEditor({ entry, session, position, onSave }: { entry: SeqEntry; session: Academy["session"]; position: number; onSave: (f: Record<string, unknown>) => void }) {
+  const o = entry.obj;
+  const [title, setTitle] = useState(String(o.title || ""));
+  const [week, setWeek] = useState(String(o.week));
+  const [day, setDay] = useState(String(o.day));
+  const [start, setStart] = useState(String(o.start || ""));
+  const [end, setEnd] = useState(String(o.end || ""));
+  const [pos, setPos] = useState(String(position));
+  const [phase, setPhase] = useState(RC.phaseForWeek(Number(o.week), session));
+  const weeks: [string, string][] = [];
+  for (let w = 1; w <= Math.max(30, Number(session.weeks) || 30); w++) weeks.push([String(w), String(w)]);
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Field label="Title" value={title} onChange={setTitle} />
+      <Text style={st.label}>Phase</Text>
+      <Choices value={phase} onChange={setPhase} options={[["deputy", "Deputy School"], ["joint", "Joint School"]]} />
+      <Text style={st.label}>Week (1–30)</Text>
+      <Choices value={week} onChange={setWeek} options={weeks} />
+      <Text style={st.label}>Day</Text>
+      <Choices value={day} onChange={setDay} options={Core.DAYS.slice(0, 5).map((d) => [d, d] as [string, string])} />
+      <Field label="Start" value={start} onChange={setStart} placeholder="08:00" />
+      <Field label="End" value={end} onChange={setEnd} placeholder="09:00" />
+      <Field label="Order position on this day" value={pos} onChange={setPos} keyboard="numeric" />
+      <Button small title="Save placement" onPress={() => {
+        const fields: Record<string, unknown> = { title, week, day, start, end, position: pos };
+        const phaseNow = RC.phaseForWeek(Number(o.week), session);
+        if (phase !== phaseNow && String(week) === String(o.week)) fields.phase = phase;
+        onSave(fields);
+      }} style={{ alignSelf: "flex-start", marginTop: 6 }} />
+    </View>
+  );
+}
+
+
+/* ---------------- Control Tactics (native) ---------------- */
+type CTData = { customRules: { id: string; section: string; title: string; body: string }[]; customDocs: { id: string; title: string; url?: string; body?: string }[]; formEdits: Record<string, string[]> };
+type CoverageEntry = { id: string; itemId: string; title: string; unavailable: boolean; mode: "tele" | "video"; date: string; time: string; url: string; meetingId: string; proctor: string; notes: string; videoSource: "builtin" | "url" | "upload"; videoFile: string; videoUrl: string; uploadUri?: string; uploadName?: string; attended?: boolean };
+type V4Any = { controlTactics?: CTData; coverage?: CoverageEntry[] } & Record<string, unknown>;
+const v4Of = (a: Academy): V4Any => { const x = a as unknown as { v4?: V4Any }; if (!x.v4 || typeof x.v4 !== "object") x.v4 = {}; return x.v4; };
+const ctOf = (a: Academy): CTData => { const v = v4Of(a); if (!v.controlTactics) v.controlTactics = { customRules: [], customDocs: [], formEdits: {} }; const c = v.controlTactics; c.customRules = c.customRules || []; c.customDocs = c.customDocs || []; c.formEdits = c.formEdits || {}; return c; };
+const coverageOf = (a: Academy): CoverageEntry[] => { const v = v4Of(a); if (!Array.isArray(v.coverage)) v.coverage = []; return v.coverage; };
+const CT_MAT: [string, string][] = [
+  ["Sterile mat / zero-live-weapons triple-check", "Before anyone steps on the mat, complete three checks: (1) instructor check of every recruit, (2) partner check confirmed aloud, and (3) self check plus instructor mat and bag sweep. Firearms, magazines, knives, OC, batons, TASERs, keys, and pens are removed and secured. Anyone who leaves the mat room is checked again before returning."],
+  ["Tap-out & verbal STOP rule", "Two taps on a partner or the mat, or a clear verbal \"STOP\", ends the drill immediately. Partners release at once and check on each other."],
+  ["Mandatory protective gear", "Wear the protective gear required by the instructor for the drill (mouthguard, groin protection, headgear, gloves, or training-weapon holsters). Gear is inspected before use."],
+  ["Progressive resistance & partner safety", "Resistance increases gradually as directed by the instructor. Control speed and power, protect your partner's head, neck, and joints, and match intensity to the drill."],
+  ["Medical stop / injury reporting", "Stop training immediately for injury, breathing difficulty, loss of consciousness, or medical distress. Notify the instructor, render aid, call for medical help when needed, and document the event on the Training Injury / Incident Documentation Checklist."],
+];
+const CT_LEGAL: [string, string][] = [
+  ["Graham v. Connor (1989)", "Use of force is judged by objective reasonableness from the perspective of a reasonable officer on the scene, considering the severity of the crime, whether the person poses an immediate threat, and whether the person is actively resisting or attempting to flee."],
+  ["Tennessee v. Garner (1985)", "Deadly force to stop a fleeing suspect is not justified unless the officer has probable cause to believe the suspect poses a significant threat of death or serious physical injury to the officer or others."],
+  ["Va. Code § 19.2-83.5 — deadly force & de-escalation", "Sets standards for the use of deadly force by law-enforcement officers, including de-escalation and other measures when feasible, warnings when feasible, and limits on deadly force. Verify the current text."],
+  ["Va. Code § 19.2-83.4 — neck restraint ban", "Prohibits neck restraints (chokeholds and carotid restraints) by law-enforcement officers except when deadly force is justified. Verify the current text."],
+  ["Positional asphyxia / recovery position & duty to render aid", "Avoid prolonged prone restraint. As soon as it is safe, move the person off the stomach, sit them upright or place them in the recovery position, monitor breathing, request medical help for any distress, and render aid."],
+  ["Duty to intervene", "Officers and recruits must intervene when they observe another officer using excessive or unauthorized force, when it is safe to do so, and report it as required by policy."],
+  ["Force articulation", "Document the facts known at the time: the person's actions, warnings and commands given, de-escalation attempted, the force used and why, injuries, and aid rendered."],
+];
+const CT_FORMS: { id: string; title: string; lines: string[] }[] = [
+  { id: "ct-sterile-log", title: "Sterile Mat & Weapons Safety Check Log", lines: ["Date", "Class / session", "Instructor", "Instructor check complete (initials)", "Partner checks complete (initials)", "Self check & mat sweep complete (initials)", "Weapons secured location", "Late arrivals / re-entries re-checked", "Notes"] },
+  { id: "ct-briefing", title: "Pre-Training Safety Briefing & Recruit Acknowledgement", lines: ["Date", "Briefing topics covered", "Recruit name", "Recruit signature", "Instructor signature", "Notes"] },
+  { id: "ct-competency", title: "Control Tactics Practical Competency & 2nd/3rd Attempt Remediation Form", lines: ["Recruit name", "Skill area: handcuffing / weapon retention / ground defense / takedowns / tool transitions", "1st attempt date, result, score", "Remediation completed before 2nd attempt", "2nd attempt date, result, score", "Remediation completed before 3rd attempt", "3rd attempt date, result, score", "Instructor comments", "Instructor signature"] },
+  { id: "ct-injury", title: "Training Injury / Incident Documentation Checklist", lines: ["Date & time", "Location", "Person(s) involved", "Drill in progress", "Description of injury / incident", "First aid rendered", "Medical help requested (EMS / clinic)", "Instructor notified", "Supervisor notified", "Witnesses", "Follow-up"] },
+  { id: "ct-gear", title: "Protective Gear & Mat Inspection Log", lines: ["Date", "Inspector", "Mats clean and intact", "Wall padding secure", "Protective gear available and clean", "Training weapons clearly marked inert", "Damaged gear removed from service", "Notes"] },
+];
+const CT_DIAGRAMS: { src: number; title: string }[] = [
+  { src: require("../assets/control-tactics/sterile-mat-protocol.png"), title: "Sterile Mat & Triple Weapons-Check Flow" },
+  { src: require("../assets/control-tactics/use-of-force-spectrum.png"), title: "Use-of-Force & De-Escalation Decision Spectrum" },
+  { src: require("../assets/control-tactics/handcuffing-recovery.png"), title: "Handcuffing Gap / Double-Lock & Recovery Position Guide" },
+  { src: require("../assets/control-tactics/strike-zones-map.png"), title: "Control Tactics Target Zones & Medical Caution Map" },
+];
+const CT_PDF_URL = "https://clayfolks.github.io/fairfax-cja-academy-prep/handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf";
+
+async function openControlTacticsHandbook() {
+  try {
+    const asset = Asset.fromModule(require("../assets/Fairfax_CJA_Control_Tactics_Handbook.pdf"));
+    await asset.downloadAsync();
+    const src = asset.localUri ?? asset.uri;
+    const dest = (FileSystem.cacheDirectory ?? "") + "Fairfax_CJA_Control_Tactics_Handbook.pdf";
+    await FileSystem.copyAsync({ from: src, to: dest });
+    if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(dest, { mimeType: "application/pdf", dialogTitle: "Control Tactics Handbook", UTI: "com.adobe.pdf" });
+    else await Linking.openURL(dest);
+  } catch {
+    Linking.openURL(CT_PDF_URL).catch(() => Alert.alert("Control Tactics Handbook", "The handbook PDF could not be opened on this device."));
+  }
+}
+
+export function ControlTacticsScreen({ state, update, commander }: { state: AppState; update: Update; commander: boolean }) {
+  const ac = academyOf(state);
+  const ct = ctOf(ac);
+  const [large, setLarge] = useState<number | null>(null);
+  const [openForm, setOpenForm] = useState<string | null>(null);
+  const mutate = (fn: (c: CTData) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(ctOf(a)); n.academy = a; return n; });
+  if (!commander && Core.locked(ac, "control-tactics")) return <LockedCard what="Control Tactics" />;
+  const rules = (title: string, list: [string, string][], section: string) => (
+    <Card>
+      <Text style={st.h2}>{title}</Text>
+      {list.map(([t, b]) => <View key={t} style={{ marginTop: 8 }}><Text style={st.h3}>{t}</Text><Text style={st.body}>{b}</Text></View>)}
+      {ct.customRules.filter((r) => r.section === section).map((r) => (
+        <View key={r.id} style={{ marginTop: 8 }}>
+          <Text style={st.h3}>{r.title} · Instructor rule</Text><Text style={st.body}>{r.body}</Text>
+          {commander ? <Button small kind="danger" title="Delete" onPress={() => mutate((c) => { c.customRules = c.customRules.filter((x) => x.id !== r.id); })} style={{ alignSelf: "flex-start", marginTop: 4 }} /> : null}
+        </View>
+      ))}
+      {commander ? <Button small title="+ Add custom rule" onPress={() => mutate((c) => { c.customRules.push({ id: "ctr-" + Date.now().toString(36), section, title: "New instructor rule", body: "Edit this rule text." }); })} style={{ alignSelf: "flex-start", marginTop: 10 }} /> : null}
+    </Card>
+  );
+  const formLines = (id: string) => { const f = CT_FORMS.find((x) => x.id === id); if (f) return { title: f.title, lines: ct.formEdits[id] || f.lines }; const d = ct.customDocs.find((x) => x.id === id); return d ? { title: d.title, lines: String(d.body || "").split("\n").filter(Boolean) } : null; };
+  const shown = openForm ? formLines(openForm) : null;
+  return (
+    <View>
+      <PageHead eyebrow="Control Tactics Instructors" title="Control Tactics" desc="Mat room and safety rules, Virginia legal and use-of-force standards, training reference diagrams, the Control Tactics Handbook, and instructor forms." />
+      <Card>
+        <Text style={st.h2}>Control Tactics Handbook</Text>
+        <Text style={st.muted}>Fairfax County Criminal Justice Academy — Control Tactics Handbook (PDF).</Text>
+        <View style={[st.row, { marginTop: 8 }]}>
+          <Button title="Open / Download PDF" kind="gold" onPress={openControlTacticsHandbook} style={{ marginRight: 8 }} />
+        </View>
+      </Card>
+      <Card>
+        <Text style={st.h2}>Training Reference Diagrams</Text>
+        <Text style={st.muted}>Tap a diagram to view it larger.</Text>
+        {CT_DIAGRAMS.map((d, i) => (
+          <Pressable key={d.title} onPress={() => setLarge(i)} accessibilityRole="imagebutton" accessibilityLabel={"View larger: " + d.title} style={{ marginTop: 10 }}>
+            <Image source={d.src} style={{ width: "100%", aspectRatio: 1.6, borderRadius: 8 }} resizeMode="contain" />
+            <Text style={[st.body, { fontWeight: "600" }]}>{d.title}</Text>
+          </Pressable>
+        ))}
+      </Card>
+      {rules("Mat Room & Safety Rules", CT_MAT, "mat")}
+      {rules("Virginia Legal & Use-of-Force Rules", CT_LEGAL, "legal")}
+      <Card>
+        <Text style={st.h2}>Instructor Documents & Forms</Text>
+        {CT_FORMS.map((f) => <Button key={f.id} small kind="secondary" title={f.title} onPress={() => setOpenForm(f.id)} style={{ alignSelf: "flex-start", marginTop: 6 }} />)}
+        {ct.customDocs.map((d) => (
+          <View key={d.id} style={{ marginTop: 8 }}>
+            <Text style={st.h3}>{d.title}</Text>
+            {d.body ? <Text style={st.body}>{d.body}</Text> : null}
+            {d.url && /^https?:\/\//i.test(d.url) ? <Text style={st.body} onPress={() => Linking.openURL(d.url as string).catch(() => {})}>{d.url}</Text> : null}
+            <View style={st.row}>
+              <Button small kind="secondary" title="Open / Print" onPress={() => setOpenForm(d.id)} style={{ marginRight: 6 }} />
+              {commander ? <Button small kind="danger" title="Delete" onPress={() => mutate((c) => { c.customDocs = c.customDocs.filter((x) => x.id !== d.id); })} /> : null}
+            </View>
+          </View>
+        ))}
+        {commander ? <Button small title="+ Add document link / notes" onPress={() => mutate((c) => { c.customDocs.push({ id: "ctd-" + Date.now().toString(36), title: "New instructor document", url: "", body: "Add notes or form lines here." }); })} style={{ alignSelf: "flex-start", marginTop: 10 }} /> : null}
+      </Card>
+      {shown ? (
+        <Card>
+          <Text style={st.h2}>{shown.title}</Text>
+          {shown.lines.map((l, i) => <Text key={i} style={[st.body, { marginTop: 6, borderBottomWidth: 1, borderBottomColor: "#cbd5e1", paddingBottom: 10 }]}>{l}: ____________________</Text>)}
+          <View style={[st.row, { marginTop: 10 }]}>
+            <Button small kind="secondary" title="Export / Print form" onPress={() => Share.share({ title: shown.title, message: shown.title + "\nFairfax County Criminal Justice Academy — Control Tactics\n\n" + shown.lines.map((l) => l + ": ____________").join("\n") }).catch(() => {})} style={{ marginRight: 8 }} />
+            {commander && CT_FORMS.some((f) => f.id === openForm) ? <Button small kind="secondary" title="Edit form fields" onPress={() => mutate((c) => { c.formEdits[openForm as string] = [...shown.lines, "Additional field"]; })} style={{ marginRight: 8 }} /> : null}
+            <Button small kind="secondary" title="Close" onPress={() => setOpenForm(null)} />
+          </View>
+        </Card>
+      ) : null}
+      <Modal visible={large !== null} transparent animationType="fade" onRequestClose={() => setLarge(null)}>
+        <Pressable onPress={() => setLarge(null)} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.85)", justifyContent: "center" }}>
+          {large !== null ? <Image source={CT_DIAGRAMS[large].src} style={{ width: "100%", aspectRatio: 1.6 }} resizeMode="contain" /> : null}
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+/* ---------------- Instructor Coverage (native) ---------------- */
+function CoverageVideo({ c }: { c: CoverageEntry }) {
+  const key = c.videoFile.replace(/^videos\//, "").replace(/\.mp4$/, "");
+  const bundled = c.videoSource === "builtin" ? videoAssets[key] : undefined;
+  const source = bundled ?? (c.videoSource === "upload" ? c.uploadUri : c.videoUrl);
+  const player = useVideoPlayer(source ?? null);
+  if (!source) return <Text style={st.muted}>No class video assigned yet.</Text>;
+  return <VideoView player={player} nativeControls contentFit="contain" allowsFullscreen style={{ width: "100%", height: 220, marginTop: 6 }} />;
+}
+
+export function CoverageBlock({ state, update, commander, entry }: { state: AppState; update: Update; commander: boolean; entry: CoverageEntry }) {
+  const [watch, setWatch] = useState(false);
+  const mutate = (fn: (list: CoverageEntry[]) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(coverageOf(a)); n.academy = a; return n; });
+  const url = /^https?:\/\//i.test(entry.url || "") ? entry.url : "";
+  return (
+    <View style={{ marginTop: 6, padding: 8, borderRadius: 8, backgroundColor: "#f8f5ea", borderWidth: 1, borderColor: "#e6d59a" }}>
+      <View style={st.row}>
+        <Chip label="Instructor Unavailable" />
+        <Chip label={entry.mode === "tele" ? "Tele-Course" : "Class Video Assigned"} />
+      </View>
+      {entry.date || entry.time ? <Text style={[st.muted, { fontSize: 13 }]}>{entry.date}{entry.time ? " · " + entry.time : ""}</Text> : null}
+      {entry.mode === "tele" ? (
+        url ? <Button small kind="gold" title="Join Tele-Course" onPress={() => Linking.openURL(url).catch(() => {})} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : <Text style={st.muted}>Tele-course link will be posted by the Commander.</Text>
+      ) : (
+        <Button small kind="gold" title={watch ? "Hide Class Video" : "Watch Class Video"} onPress={() => setWatch(!watch)} style={{ alignSelf: "flex-start", marginTop: 6 }} />
+      )}
+      {entry.mode === "video" && watch ? <CoverageVideo c={entry} /> : null}
+      {entry.meetingId ? <Text style={[st.muted, { fontSize: 13 }]}>Meeting ID: {entry.meetingId}</Text> : null}
+      {entry.proctor ? <Text style={[st.muted, { fontSize: 13 }]}>Proctor instructions: {entry.proctor}</Text> : null}
+      {entry.notes ? <Text style={[st.muted, { fontSize: 13 }]}>{entry.notes}</Text> : null}
+      <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: !!entry.attended }} onPress={() => mutate((list) => { const x = list.find((y) => y.id === entry.id); if (x) x.attended = !x.attended; })} style={[st.row, { alignItems: "center", marginTop: 6 }]}>
+        <View style={[{ width: 22, height: 22, borderWidth: 2, borderColor: "#1d3a6b", borderRadius: 4, alignItems: "center", justifyContent: "center", marginRight: 8 }, entry.attended && { backgroundColor: "#1d3a6b" }]}>{entry.attended ? <Text style={{ color: "#fff", fontWeight: "700" }}>✓</Text> : null}</View>
+        <Text style={st.body}>Completion / attendance check</Text>
+      </Pressable>
+      {commander ? <Button small kind="danger" title="Remove coverage" onPress={() => mutate((list) => { const i = list.findIndex((y) => y.id === entry.id); if (i >= 0) list.splice(i, 1); })} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : null}
+    </View>
+  );
+}
+
+export function CoveragePanel({ state, update, commander, itemId, home }: { state: AppState; update: Update; commander: boolean; itemId?: string; home?: boolean }) {
+  const ac = academyOf(state);
+  const list = coverageOf(ac);
+  const [editing, setEditing] = useState<CoverageEntry | null | "new">(null);
+  const mutate = (fn: (list: CoverageEntry[]) => void) => update((p) => { const n = clone(p); const a = academyOf(n); fn(coverageOf(a)); n.academy = a; return n; });
+  if (itemId) {
+    const c = list.find((x) => x.itemId === itemId);
+    if (!c && !commander) return null;
+    return (
+      <View>
+        {c ? <CoverageBlock state={state} update={update} commander={commander} entry={c} /> : null}
+        {commander ? <Button small kind="secondary" title={c ? "Edit Instructor Coverage" : "Instructor Coverage"} onPress={() => setEditing(c ?? "new")} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : null}
+        {editing ? <CoverageEditor entry={editing === "new" ? null : editing} itemId={itemId} onClose={() => setEditing(null)} onSave={(e) => { mutate((l) => { const i = l.findIndex((x) => x.id === e.id); if (i >= 0) l[i] = e; else { for (let k = l.length - 1; k >= 0; k--) if (l[k].itemId === itemId) l.splice(k, 1); l.push(e); } }); setEditing(null); }} /> : null}
+      </View>
+    );
+  }
+  const standalone = home ? list : list.filter((x) => !x.itemId);
+  if (!standalone.length && !commander) return null;
+  return (
+    <Card>
+      <Text style={st.h3}>Instructor Coverage (Tele-Course &amp; Class Video)</Text>
+      {!standalone.length ? <Text style={st.muted}>No standalone coverage entries. Use Instructor Coverage on any schedule item.</Text> : null}
+      {standalone.map((c) => <View key={c.id}><Text style={st.body}>{c.title}</Text><CoverageBlock state={state} update={update} commander={commander} entry={c} /></View>)}
+      {commander && !home ? <Button small title="+ Standalone coverage entry" onPress={() => setEditing("new")} style={{ alignSelf: "flex-start", marginTop: 8 }} /> : null}
+      {editing ? <CoverageEditor entry={editing === "new" ? null : editing} itemId="" onClose={() => setEditing(null)} onSave={(e) => { mutate((l) => { const i = l.findIndex((x) => x.id === e.id); if (i >= 0) l[i] = e; else l.push(e); }); setEditing(null); }} /> : null}
+    </Card>
+  );
+}
+
+function CoverageEditor({ entry, itemId, onClose, onSave }: { entry: CoverageEntry | null; itemId: string; onClose: () => void; onSave: (e: CoverageEntry) => void }) {
+  const [title, setTitle] = useState(entry?.title ?? "");
+  const [mode, setMode] = useState<"tele" | "video">(entry?.mode ?? "tele");
+  const [url, setUrl] = useState(entry?.url ?? "");
+  const [meetingId, setMeetingId] = useState(entry?.meetingId ?? "");
+  const [proctor, setProctor] = useState(entry?.proctor ?? "");
+  const [date, setDate] = useState(entry?.date ?? "");
+  const [time, setTime] = useState(entry?.time ?? "");
+  const [videoSource, setVideoSource] = useState<"builtin" | "url" | "upload">(entry?.videoSource ?? "builtin");
+  const [videoFile, setVideoFile] = useState(entry?.videoFile ?? "");
+  const [videoUrl, setVideoUrl] = useState(entry?.videoUrl ?? "");
+  const [uploadUri, setUploadUri] = useState(entry?.uploadUri ?? "");
+  const [uploadName, setUploadName] = useState(entry?.uploadName ?? "");
+  const [notes, setNotes] = useState(entry?.notes ?? "");
+  const vids = (videoManifest.videos as { title: string; file: string }[]);
+  const pick = async () => {
+    try {
+      const res = await DocumentPicker.getDocumentAsync({ type: ["video/mp4", "video/webm", "video/quicktime"], copyToCacheDirectory: true });
+      if (res.canceled || !res.assets || !res.assets[0]) return;
+      const f = res.assets[0];
+      if (!/\.(mp4|webm|mov)$/i.test(f.name || "")) { Alert.alert("Upload video", "Choose an .mp4, .webm, or .mov video."); return; }
+      const dest = (FileSystem.documentDirectory ?? "") + "coverage-" + Date.now().toString(36) + "-" + f.name.replace(/[^a-z0-9.]+/gi, "_");
+      await FileSystem.copyAsync({ from: f.uri, to: dest });
+      setUploadUri(dest); setUploadName(f.name); setVideoSource("upload");
+    } catch { Alert.alert("Upload video", "The video could not be saved on this device."); }
+  };
+  return (
+    <Card>
+      <Text style={st.h3}>Instructor Coverage</Text>
+      <Text style={st.muted}>Mark this class Instructor Unavailable and choose a Live Tele-Course or a Class Video.</Text>
+      <Field label="Class / coverage title" value={title} onChange={setTitle} />
+      <Choices value={mode} onChange={(v) => setMode(v as "tele" | "video")} options={[["tele", "Live Tele-Course"], ["video", "Class Video"]]} />
+      <Field label="Date (YYYY-MM-DD)" value={date} onChange={setDate} />
+      <Field label="Time (HH:MM)" value={time} onChange={setTime} />
+      {mode === "tele" ? (
+        <>
+          <Field label="Meeting URL (Teams, Zoom, Webex, or county link)" value={url} onChange={setUrl} placeholder="https://" />
+          <Field label="Meeting ID (optional)" value={meetingId} onChange={setMeetingId} />
+          <Field label="Proctor instructions" value={proctor} onChange={setProctor} multiline />
+        </>
+      ) : (
+        <>
+          <Choices value={videoSource} onChange={(v) => setVideoSource(v as "builtin" | "url" | "upload")} options={[["builtin", "Built-in academy video"], ["url", "Hosted video URL"], ["upload", "Uploaded video file"]]} />
+          {videoSource === "builtin" ? <Choices value={videoFile} onChange={setVideoFile} options={vids.map((v) => [v.file, v.title] as [string, string])} /> : null}
+          {videoSource === "url" ? <Field label="Hosted video URL" value={videoUrl} onChange={setVideoUrl} placeholder="https://" /> : null}
+          {videoSource === "upload" ? <Button small kind="secondary" title={uploadName ? "Replace uploaded video (" + uploadName + ")" : "Upload video (.mp4, .webm, .mov)"} onPress={pick} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : null}
+        </>
+      )}
+      <Field label="Notes" value={notes} onChange={setNotes} multiline />
+      <View style={[st.row, { marginTop: 8 }]}>
+        <Button small kind="secondary" title="Cancel" onPress={onClose} style={{ marginRight: 8 }} />
+        <Button small title="Save coverage" onPress={() => onSave({ id: entry?.id ?? "cov-" + Date.now().toString(36), itemId, title: title.trim() || "Instructor coverage", unavailable: true, mode, date, time, url: url.trim(), meetingId, proctor, notes, videoSource, videoFile, videoUrl: videoUrl.trim(), uploadUri, uploadName, attended: entry?.attended ?? false })} />
+      </View>
+    </Card>
+  );
+}

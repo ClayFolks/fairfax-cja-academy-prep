@@ -220,3 +220,56 @@ details.guide ol { padding-left: 20px; }
 }
 
 @media print { body.print-mode .sheet-doc { zoom: 0.86; } }
+
+/* Routine Mode: Commander Custom Order vs Original Standard Routine */
+.routine-panel { margin-bottom: 16px; border-top: 4px solid #b8922f; }
+.routine-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: flex-start; }
+.routine-eyebrow { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.routine-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600; }
+.routine-badge.edited { background: #fef3c7; color: #7c4a03; }
+.routine-badge.same { background: #dcfce7; color: #14532d; }
+.routine-pills { display: inline-flex; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 999px; background: #e8edf5; }
+.routine-pill { border-radius: 999px !important; }
+.routine-pill.on { background: #0f172a !important; color: #fff !important; }
+.routine-note { margin: 8px 0 0; }
+.routine-controls { margin-top: 12px; padding-top: 10px; border-top: 1px solid #e2e8f0; }
+.routine-toggle { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.routine-toggle input { margin-top: 4px; }
+.rt-week { margin: 16px 0 6px; font-weight: 700; font-size: 1.05rem; }
+.rt-row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; background: #fff; }
+.rt-seq { min-width: 42px; font-weight: 700; color: #475569; }
+.rt-main { flex: 1 1 220px; min-width: 0; }
+.rt-actions { flex: 0 1 auto; }
+@media (max-width: 640px) { .rt-row { flex-wrap: wrap; } .rt-actions { width: 100%; } }
+.exit-cmd-btn { background: #fff !important; color: #0f172a !important; border-color: #fff !important; font-weight: 700; margin-left: 6px; }
+.exit-cmd-btn[hidden] { display: none !important; }
+
+/* Control Tactics */
+.ct-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.ct-thumb { display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid #d8dfeb; border-radius: 12px; background: #fff; cursor: zoom-in; text-align: left; font: inherit; color: #0f1f3d; }
+.ct-thumb img { width: 100%; height: auto; border-radius: 8px; display: block; }
+.ct-thumb span { font-weight: 600; font-size: .9rem; }
+.ct-large { width: 100%; height: auto; display: block; }
+.ct-rule { padding: 10px 0; border-top: 1px solid #e6ebf3; }
+.ct-rule h3 { margin: 0 0 4px; color: #0f1f3d; }
+.ct-rule p { margin: 0; }
+.ct-rule.custom { border-left: 4px solid #c9a227; padding-left: 10px; }
+.ct-handbook-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.ct-handbook-viewer { margin-top: 12px; }
+.ct-handbook-viewer iframe { width: 100%; height: 640px; border: 1px solid #d8dfeb; border-radius: 10px; background: #f4f6fa; }
+@media (max-width: 760px) { .ct-handbook-viewer { display: none; } }
+.ct-form-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.ct-form-table th, .ct-form-table td { border: 1px solid #94a3b8; padding: 10px; text-align: left; vertical-align: top; }
+.ct-form-table th { width: 38%; background: #f4f6fa; color: #0f1f3d; }
+.ct-form-table td { height: 42px; }
+.ct-form-sheet .print-head { display: flex; gap: 12px; align-items: center; border-bottom: 4px solid #c9a227; padding-bottom: 8px; }
+.ct-form-sheet .print-head img { width: 52px; height: 52px; }
+.ct-form-sheet .print-head h1 { margin: 0; color: #0f1f3d; font-size: 1.3rem; }
+.cov-block { flex-basis: 100%; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #f8f5ea; border: 1px solid #e6d59a; }
+.cov-badge.tele { background: #1d3a6b; color: #fff; }
+.cov-badge.video { background: #0f766e; color: #fff; }
+.cov-badge.unavail { background: #b45309; color: #fff; }
+.cov-video { width: 100%; max-height: 420px; margin-top: 8px; border-radius: 8px; background: #000; }
+.cov-attend { display: flex; gap: 6px; align-items: center; margin-top: 6px; font-size: .9rem; }
+.cov-standalone { padding: 8px 0; border-top: 1px solid #e6ebf3; }
+.sched-item { flex-wrap: wrap; }

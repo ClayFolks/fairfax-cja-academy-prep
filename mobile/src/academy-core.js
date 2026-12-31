@@ -269,7 +269,7 @@
   function blankAttempt() { return { status: "pending", score: "", date: "", windowStart: "", windowEnd: "", notes: "" }; }
   function normalizeAcademy(raw, now) {
     var d = defaultAcademy(now);
-    if (!raw || typeof raw !== "object") return d;
+    if (!raw || typeof raw !== "object") { d.routine = defaultRoutine(); return d; }
     var out = d;
     if (typeof raw.pin === "string" && raw.pin) out.pin = raw.pin;
     if (raw.locks && typeof raw.locks === "object") out.locks = raw.locks;
@@ -281,6 +281,7 @@
     if (raw.update && typeof raw.update === "object") Object.keys(d.update).forEach(function (k) { if (raw.update[k] !== undefined) out.update[k] = raw.update[k]; });
     out.simulateOverdue = !!raw.simulateOverdue;
     if (raw.v4 && typeof raw.v4 === "object") out.v4 = JSON.parse(JSON.stringify(raw.v4));
+    out.routine = normalizeRoutine(raw.routine);
     return upgradeSampleSession(out, raw);
   }
   function normalizeAssessment(x) {
@@ -303,6 +304,8 @@
       attempts: { 1: att(1), 2: att(2), 3: att(3) },
       done: typeof x.done === "boolean" ? x.done : undefined,
       category: typeof x.category === "string" ? x.category : "",
+      order: (Number(x.order) > 0 ? Number(x.order) : undefined),
+      customOrder: (Number(x.customOrder) > 0 ? Number(x.customOrder) : (Number(x.order) > 0 ? Number(x.order) : undefined)),
       notes: typeof x.notes === "string" ? x.notes : ""
     };
   }
@@ -681,6 +684,10 @@
       customClosures: JSON.parse(JSON.stringify(academy.customClosures || [])),
       retakeRules: JSON.parse(JSON.stringify(academy.retakeRules)),
       commanderData: academy.v4 ? JSON.parse(JSON.stringify(academy.v4)) : null
+      ,routineMode: routineOf(academy).mode,
+      offerBothRoutines: routineOf(academy).offerBothRoutines,
+      customSchedule: scheduleObj ? JSON.parse(JSON.stringify(scheduleObj)) : null,
+      customAssessments: JSON.parse(JSON.stringify(academy.assessments || []))
     };
     if (payload.commanderData) delete payload.commanderData.__norm;
     payload.checksum = "sha256:" + sha256(canonical(payload));
@@ -738,6 +745,17 @@
     academy.update.bundleVersion = bundle.bundleVersion;
     academy.update.policyRevision = bundle.policyRevision || academy.update.policyRevision;
     if (bundle.policyNotes !== undefined) academy.update.policyNotes = bundle.policyNotes;
+    if (bundle.routineMode !== undefined || bundle.offerBothRoutines !== undefined || bundle.customSchedule || bundle.customAssessments) {
+      var rt = routineOf(academy);
+      if (bundle.routineMode !== undefined) rt.mode = bundle.routineMode === "original" ? "original" : "custom";
+      if (bundle.offerBothRoutines !== undefined) rt.offerBothRoutines = bundle.offerBothRoutines !== false;
+      if (bundle.customSchedule && Array.isArray(bundle.customSchedule.items)) {
+        Object.keys(scheduleObj).forEach(function (k) { delete scheduleObj[k]; });
+        var cs = JSON.parse(JSON.stringify(bundle.customSchedule));
+        Object.keys(cs).forEach(function (k) { scheduleObj[k] = cs[k]; });
+      }
+      if (Array.isArray(bundle.customAssessments)) academy.assessments = bundle.customAssessments.map(normalizeAssessment);
+    }
     academy.simulateOverdue = false;
     return academy;
   }
@@ -745,6 +763,341 @@
     academy.update.history = (academy.update.history || []).concat([{ bundleVersion: academy.update.bundleVersion, appliedAt: todayISO(now), policyRevision: academy.update.policyRevision, sync: true }]).slice(-24);
     academy.update.lastUpdateAt = todayISO(now);
     academy.simulateOverdue = false;
+  }
+
+
+  /* ---------------- Dual routine: Original Standard Routine + Commander Custom Schedule ---------------- */
+  function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
+  function defaultRoutine() {
+    return { mode: "custom", offerBothRoutines: true, lastCustomBackup: null, lastReflowBackup: null, originalDone: {}, customAssessments: null };
+  }
+  function normalizeRoutine(raw) {
+    var d = defaultRoutine();
+    if (!raw || typeof raw !== "object") return d;
+    d.mode = raw.mode === "original" ? "original" : "custom";
+    d.offerBothRoutines = raw.offerBothRoutines !== false;
+    if (raw.lastCustomBackup && typeof raw.lastCustomBackup === "object") d.lastCustomBackup = cloneJson(raw.lastCustomBackup);
+    if (raw.lastReflowBackup && typeof raw.lastReflowBackup === "object") d.lastReflowBackup = cloneJson(raw.lastReflowBackup);
+    if (raw.originalDone && typeof raw.originalDone === "object") d.originalDone = cloneJson(raw.originalDone);
+    if (Array.isArray(raw.customAssessments)) d.customAssessments = raw.customAssessments.map(normalizeAssessment);
+    return d;
+  }
+  function routineOf(academy) {
+    if (!academy.routine || typeof academy.routine !== "object") academy.routine = defaultRoutine();
+    return academy.routine;
+  }
+  function orderValue(x) {
+    var n = Number(x && (x.customOrder !== undefined ? x.customOrder : x.order));
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function setOrder(x, n) { x.order = n; x.customOrder = n; }
+  function dayIndex(day) { var i = DAYS.indexOf(day); return i < 0 ? 0 : i; }
+  function slotKey(x) { return (Math.max(1, parseInt(x.week, 10) || 1)) * 10 + dayIndex(x.day); }
+  function baseCompare(a, b) {
+    var wa = Math.max(1, parseInt(a.week, 10) || 1), wb = Math.max(1, parseInt(b.week, 10) || 1);
+    if (wa !== wb) return wa - wb;
+    var da = dayIndex(a.day), db = dayIndex(b.day);
+    if (da !== db) return da - db;
+    return String(a.start || "").localeCompare(String(b.start || ""));
+  }
+  /* Unified curriculum sequence: schedule items + exams/practicals (assessments). */
+  function routineTitle(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function curriculumSequence(scheduleObj, assessments, session) {
+    var list = [];
+    ((scheduleObj && scheduleObj.items) || []).forEach(function (it, i) { if (it) list.push({ src: "item", id: String(it.id), obj: it, idx: i }); });
+    // Exams/practicals that already appear as schedule items (same title and date) are represented by that schedule item.
+    var itemKeys = {};
+    list.forEach(function (e) { itemKeys[routineTitle(e.obj.title) + "|" + itemDate(e.obj, session)] = true; });
+    (assessments || []).forEach(function (a, i) {
+      if (!a) return;
+      if (itemKeys[routineTitle(a.title) + "|" + itemDate(a, session)]) return;
+      list.push({ src: "assessment", id: String(a.id), obj: a, idx: 100000 + i });
+    });
+    var missing = list.some(function (e) { return orderValue(e.obj) === null; });
+    if (missing) {
+      var known = list.filter(function (e) { return orderValue(e.obj) !== null; });
+      if (!known.length) {
+        var sorted = list.slice().sort(function (x, y) { return baseCompare(x.obj, y.obj) || (x.idx - y.idx); });
+        sorted.forEach(function (e, n) { setOrder(e.obj, n + 1); });
+      } else {
+        // Keep the Commander's existing order; slot new entries (added elsewhere) at the end of their day.
+        list.filter(function (e) { return orderValue(e.obj) === null; }).forEach(function (e) {
+          var slot = slotKey(e.obj);
+          var maxSame = 0, minAfter = null;
+          list.forEach(function (o) {
+            var ov = orderValue(o.obj);
+            if (o === e || ov === null) return;
+            if (slotKey(o.obj) === slot && ov > maxSame) maxSame = ov;
+            if (slotKey(o.obj) > slot && (minAfter === null || ov < minAfter)) minAfter = ov;
+          });
+          var val;
+          if (maxSame) val = maxSame + 0.5;
+          else if (minAfter !== null) val = minAfter - 0.5;
+          else val = 0.5;
+          setOrder(e.obj, val);
+        });
+      }
+    }
+    list.sort(function (x, y) {
+      var sx = slotKey(x.obj), sy = slotKey(y.obj);
+      if (sx !== sy) return sx - sy;
+      var ox = orderValue(x.obj), oy = orderValue(y.obj);
+      if (ox !== oy) return ox - oy;
+      return baseCompare(x.obj, y.obj) || (x.idx - y.idx);
+    });
+    list.forEach(function (e, n) { e.seq = n + 1; });
+    return list;
+  }
+  function renumber(list) { list.forEach(function (e, n) { setOrder(e.obj, n + 1); }); }
+  function adoptSlot(obj, from) {
+    obj.week = Math.max(1, parseInt(from.week, 10) || 1);
+    obj.day = DAYS.indexOf(from.day) >= 0 ? from.day : "Monday";
+    obj.date = typeof from.date === "string" ? from.date : "";
+  }
+  function findSeq(list, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].src + ":" + list[i].id === key) return i;
+    return -1;
+  }
+  /* Move an entry one step earlier/later in the exact Commander sequence.
+     Crossing into another day/week moves the entry onto that day (taking that slot). */
+  function moveCurriculumEntry(scheduleObj, academy, key, dir) {
+    var list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    var i = findSeq(list, key);
+    if (i < 0) return false;
+    var j = dir < 0 ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length) return false;
+    var me = list[i], other = list[j];
+    if (slotKey(me.obj) !== slotKey(other.obj)) adoptSlot(me.obj, other.obj);
+    list[i] = other; list[j] = me;
+    renumber(list);
+    return true;
+  }
+  function phaseForWeek(week, session) {
+    var deputy = phaseWeeks(session && session.deputySchoolWeeks, 4);
+    return Number(week) <= deputy ? "deputy" : "joint";
+  }
+  /* Direct editor: week / day / date / time / type / phase / position within the day. */
+  function placeCurriculumEntry(scheduleObj, academy, key, fields) {
+    fields = fields || {};
+    var list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    var i = findSeq(list, key);
+    if (i < 0) return false;
+    var obj = list[i].obj;
+    var deputy = phaseWeeks(academy.session.deputySchoolWeeks, 4);
+    if (fields.phase === "deputy" || fields.phase === "joint") {
+      var cur = phaseForWeek(obj.week, academy.session);
+      if (cur !== fields.phase) {
+        obj.week = fields.phase === "deputy" ? 1 : deputy + 1;
+        obj.date = "";
+      }
+    }
+    if (fields.week !== undefined && fields.week !== "") { var w = parseInt(fields.week, 10); if (w >= 1) { if (w !== Number(obj.week)) obj.date = ""; obj.week = w; } }
+    if (fields.day && DAYS.indexOf(fields.day) >= 0) { if (fields.day !== obj.day) obj.date = ""; obj.day = fields.day; }
+    if (fields.date !== undefined) obj.date = fields.date && parseISO(fields.date) ? fields.date : "";
+    if (obj.date) { var wd = weekDayForDate(obj.date, academy.session); if (wd.week >= 1) { obj.week = wd.week; obj.day = wd.day; } }
+    if (fields.start !== undefined) obj.start = String(fields.start || "");
+    if (fields.end !== undefined) obj.end = String(fields.end || "");
+    if (fields.title !== undefined && String(fields.title).trim()) obj.title = String(fields.title).trim();
+    if (fields.type && list[i].src === "item") obj.type = String(fields.type);
+    if (fields.kind && list[i].src === "assessment") obj.kind = fields.kind === "practical" ? "practical" : "written";
+    // Re-sequence: pull entry out, then insert at requested position within its day (default: keep relative spot / end of day).
+    list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    i = findSeq(list, key);
+    var entry = list.splice(i, 1)[0];
+    var slot = slotKey(entry.obj);
+    var dayIdx = [];
+    list.forEach(function (e, n) { if (slotKey(e.obj) === slot) dayIdx.push(n); });
+    var insertAt;
+    var pos = parseInt(fields.position, 10);
+    if (pos >= 1) {
+      if (!dayIdx.length) {
+        insertAt = list.length;
+        for (var n = 0; n < list.length; n++) if (slotKey(list[n].obj) > slot) { insertAt = n; break; }
+      } else if (pos <= dayIdx.length) insertAt = dayIdx[pos - 1];
+      else insertAt = dayIdx[dayIdx.length - 1] + 1;
+    } else {
+      // keep it after the entries that were before it in sequence and share... simplest: end of its day
+      if (dayIdx.length) insertAt = dayIdx[dayIdx.length - 1] + 1;
+      else { insertAt = list.length; for (var m = 0; m < list.length; m++) if (slotKey(list[m].obj) > slot) { insertAt = m; break; } }
+    }
+    list.splice(insertAt, 0, entry);
+    renumber(list);
+    return true;
+  }
+  function duplicateCurriculumEntry(scheduleObj, academy, key, newId) {
+    var list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    var i = findSeq(list, key);
+    if (i < 0) return null;
+    var e = list[i];
+    var copy = cloneJson(e.obj);
+    copy.id = newId || (e.src === "item" ? "item" : "as") + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    copy.title = String(copy.title || "") + " (copy)";
+    copy.done = false;
+    if (e.src === "assessment") copy.attempts = { 1: blankAttempt(), 2: blankAttempt(), 3: blankAttempt() };
+    if (e.src === "item") scheduleObj.items.push(copy); else academy.assessments.push(copy);
+    list.splice(i + 1, 0, { src: e.src, id: copy.id, obj: copy });
+    renumber(list);
+    return copy.id;
+  }
+  function deleteCurriculumEntry(scheduleObj, academy, key) {
+    var p = String(key).split(":"); var src = p[0], id = p.slice(1).join(":");
+    if (src === "item") scheduleObj.items = (scheduleObj.items || []).filter(function (x) { return String(x.id) !== id; });
+    else academy.assessments = (academy.assessments || []).filter(function (x) { return String(x.id) !== id; });
+    renumber(curriculumSequence(scheduleObj, academy.assessments, academy.session));
+    return true;
+  }
+  function addCurriculumEntry(scheduleObj, academy, kind, fields, newId) {
+    fields = fields || {};
+    var week = Math.max(1, parseInt(fields.week, 10) || 1);
+    var day = DAYS.indexOf(fields.day) >= 0 ? fields.day : "Monday";
+    var obj;
+    if (kind === "written" || kind === "practical-assessment") {
+      obj = normalizeAssessment({ id: newId, kind: kind === "written" ? "written" : "practical", title: fields.title || "New exam", week: week, day: day, date: fields.date || "", start: fields.start || "09:00", end: fields.end || "11:00", location: fields.location || "" });
+      academy.assessments.push(obj);
+    } else {
+      obj = { id: newId || "item-" + Date.now().toString(36), week: week, day: day, date: fields.date || "", start: fields.start || "08:00", end: fields.end || "09:00", type: fields.type || (kind === "practical" ? "practical" : kind === "exam" ? "exam" : "class"), title: fields.title || "New class", unitId: "", location: fields.location || "", notes: "", done: false };
+      scheduleObj.items.push(obj);
+    }
+    var list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    var src = (kind === "written" || kind === "practical-assessment") ? "assessment" : "item";
+    var i = findSeq(list, src + ":" + obj.id);
+    var entry = list.splice(i, 1)[0];
+    var slot = slotKey(obj), at = list.length;
+    var last = -1;
+    list.forEach(function (e, n) { if (slotKey(e.obj) === slot) last = n; });
+    if (last >= 0) at = last + 1; else { at = list.length; for (var m = 0; m < list.length; m++) if (slotKey(list[m].obj) > slot) { at = m; break; } }
+    list.splice(at, 0, entry);
+    renumber(list);
+    return obj.id;
+  }
+  /* Sort by Phase & Week: chronological order (phase, week, day, start time). */
+  function sortCurriculumByPhaseWeek(scheduleObj, academy) {
+    var list = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    list.sort(function (x, y) { return slotKey(x.obj) - slotKey(y.obj) || String(x.obj.start || "").localeCompare(String(y.obj.start || "")); });
+    renumber(list);
+    return list.length;
+  }
+  function snapshotCustom(scheduleObj, academy) {
+    return { schedule: cloneJson(scheduleObj), assessments: cloneJson(academy.assessments || []), savedAt: new Date().toISOString() };
+  }
+  function restoreSnapshot(scheduleObj, academy, snap) {
+    if (!snap || !snap.schedule) return false;
+    Object.keys(scheduleObj).forEach(function (k) { delete scheduleObj[k]; });
+    var s = cloneJson(snap.schedule);
+    Object.keys(s).forEach(function (k) { scheduleObj[k] = s[k]; });
+    academy.assessments = cloneJson(snap.assessments || []);
+    return true;
+  }
+  function originalScheduleFrom(template) {
+    var t = cloneJson(template || { format: "va-academy-prep-schedule", version: 1, sessionName: "Original Standard Routine", items: [] });
+    (t.items || []).forEach(function (it, n) { setOrder(it, n + 1); });
+    return t;
+  }
+  function originalAssessments() {
+    var list = seedAssessments().map(normalizeAssessment);
+    list.forEach(function (a, n) { setOrder(a, n + 1); });
+    return list;
+  }
+  function resetCustomToOriginal(scheduleObj, academy, template) {
+    var r = routineOf(academy);
+    r.lastCustomBackup = snapshotCustom(scheduleObj, academy);
+    var orig = originalScheduleFrom(template);
+    Object.keys(scheduleObj).forEach(function (k) { delete scheduleObj[k]; });
+    Object.keys(orig).forEach(function (k) { scheduleObj[k] = orig[k]; });
+    academy.assessments = originalAssessments();
+    r.mode = "custom";
+    return true;
+  }
+  function restorePreviousCustomOrder(scheduleObj, academy) {
+    var r = routineOf(academy);
+    if (!r.lastCustomBackup) return false;
+    var current = snapshotCustom(scheduleObj, academy);
+    restoreSnapshot(scheduleObj, academy, r.lastCustomBackup);
+    r.lastCustomBackup = current;
+    r.mode = "custom";
+    return true;
+  }
+  /* Holiday auto-reflow that keeps the Commander's exact custom sequence (relative order). */
+  function autoReflowPreserveOrder(scheduleObj, academy) {
+    var r = routineOf(academy);
+    var before = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    var orderById = {};
+    before.forEach(function (e, n) { orderById[e.src + ":" + e.id] = n + 1; });
+    r.lastReflowBackup = snapshotCustom(scheduleObj, academy);
+    var log = autoReflow(scheduleObj, academy);
+    var after = curriculumSequence(scheduleObj, academy.assessments, academy.session);
+    // Within each day, keep the pre-reflow relative sequence of entries.
+    var groups = {};
+    after.forEach(function (e) { var k = slotKey(e.obj); (groups[k] = groups[k] || []).push(e); });
+    Object.keys(groups).forEach(function (k) {
+      var g = groups[k];
+      var slots = g.map(function (e) { return orderValue(e.obj); }).sort(function (a, b) { return a - b; });
+      g.sort(function (x, y) { return orderById[x.src + ":" + x.id] - orderById[y.src + ":" + y.id]; });
+      g.forEach(function (e, n) { setOrder(e.obj, slots[n]); });
+    });
+    if (!log.length) r.lastReflowBackup = r.lastReflowBackup; // keep snapshot even if nothing moved
+    return log;
+  }
+  function undoReflow(scheduleObj, academy) {
+    var r = routineOf(academy);
+    if (!r.lastReflowBackup) return false;
+    var current = snapshotCustom(scheduleObj, academy);
+    restoreSnapshot(scheduleObj, academy, r.lastReflowBackup);
+    r.lastReflowBackup = current;
+    return true;
+  }
+  function routineSummary(scheduleObj, academy, template) {
+    var orig = originalScheduleFrom(template);
+    var origA = originalAssessments();
+    var oItems = {}; orig.items.forEach(function (i) { oItems[i.id] = i; });
+    var oAs = {}; origA.forEach(function (a) { oAs[a.id] = a; });
+    var added = 0, edited = 0, removed = 0, moved = 0;
+    var fields = ["title", "week", "day", "date", "start", "end", "type", "location", "notes"];
+    var seen = {};
+    (scheduleObj.items || []).forEach(function (it) {
+      seen[it.id] = true;
+      var o = oItems[it.id];
+      if (!o) { added++; return; }
+      var changed = fields.some(function (f) { return String(it[f] == null ? "" : it[f]) !== String(o[f] == null ? "" : o[f]); });
+      if (changed) edited++;
+    });
+    orig.items.forEach(function (o) { if (!seen[o.id]) removed++; });
+    var seenA = {};
+    (academy.assessments || []).forEach(function (a) {
+      seenA[a.id] = true;
+      var o = oAs[a.id];
+      if (!o) { added++; return; }
+      if (["title", "week", "day", "date", "start", "end", "kind"].some(function (f) { return String(a[f] == null ? "" : a[f]) !== String(o[f] == null ? "" : o[f]); })) edited++;
+    });
+    origA.forEach(function (o) { if (!seenA[o.id]) removed++; });
+    // Reordered: compare relative order of shared schedule items against original order.
+    var shared = (scheduleObj.items || []).filter(function (it) { return oItems[it.id]; });
+    var seq = curriculumSequence({ items: shared }, [], academy.session).map(function (e) { return e.id; });
+    var origSeq = orig.items.filter(function (o) { return shared.some(function (s) { return s.id === o.id; }); }).slice().sort(baseCompare).map(function (o) { return o.id; });
+    for (var i = 0; i < seq.length; i++) if (seq[i] !== origSeq[i]) moved++;
+    var total = added + edited + removed + moved;
+    return { added: added, edited: edited, removed: removed, reordered: moved, total: total, hasEdits: total > 0,
+      label: total > 0 ? "Custom Schedule has edits vs. Original: " + moved + " reordered · " + added + " added · " + edited + " edited · " + removed + " removed" : "Custom Schedule matches the Original Standard Routine" };
+  }
+  /* Which routine a viewer sees. recruitView is the recruit's local pill choice ("custom" | "original" | null). */
+  function viewedRoutine(academy, isCommanderRole, recruitView) {
+    var r = routineOf(academy);
+    if (isCommanderRole) return r.mode;
+    if (r.offerBothRoutines && (recruitView === "custom" || recruitView === "original")) return recruitView;
+    return r.mode;
+  }
+  function setRoutineMode(academy, mode) { routineOf(academy).mode = mode === "original" ? "original" : "custom"; }
+  function setOfferBoth(academy, value) { routineOf(academy).offerBothRoutines = !!value; }
+  /* Original routine check-offs are stored separately so the built-in template is never modified. */
+  function originalDoneMap(academy) { return routineOf(academy).originalDone || (routineOf(academy).originalDone = {}); }
+  function sortByCustomOrder(items) {
+    return (items || []).slice().sort(function (a, b) {
+      var s = slotKey(a) - slotKey(b);
+      if (s) return s;
+      var oa = orderValue(a), ob = orderValue(b);
+      if (oa !== null && ob !== null && oa !== ob) return oa - ob;
+      return String(a.start || "").localeCompare(String(b.start || ""));
+    });
   }
 
   return {
@@ -755,6 +1108,13 @@
     itemDate: itemDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,
     locked: locked, unitLocked: unitLocked, setLock: setLock, unitsForWeek: unitsForWeek,
-    updateStatus: updateStatus, sha256: sha256, hmac: hmac, canonical: canonical, pinIsSet: pinIsSet, setPin: setPin, checkPin: checkPin, buildBundle: buildBundle, verifyBundle: verifyBundle, applyBundle: applyBundle, approvedSync: approvedSync
+    updateStatus: updateStatus, sha256: sha256, hmac: hmac, canonical: canonical, pinIsSet: pinIsSet, setPin: setPin, checkPin: checkPin, buildBundle: buildBundle, verifyBundle: verifyBundle, applyBundle: applyBundle, approvedSync: approvedSync,
+    routineOf: routineOf, normalizeRoutine: normalizeRoutine, curriculumSequence: curriculumSequence, moveCurriculumEntry: moveCurriculumEntry,
+    placeCurriculumEntry: placeCurriculumEntry, duplicateCurriculumEntry: duplicateCurriculumEntry, deleteCurriculumEntry: deleteCurriculumEntry,
+    addCurriculumEntry: addCurriculumEntry, sortCurriculumByPhaseWeek: sortCurriculumByPhaseWeek, originalScheduleFrom: originalScheduleFrom,
+    originalAssessments: originalAssessments, resetCustomToOriginal: resetCustomToOriginal, restorePreviousCustomOrder: restorePreviousCustomOrder,
+    autoReflowPreserveOrder: autoReflowPreserveOrder, undoReflow: undoReflow, routineSummary: routineSummary, viewedRoutine: viewedRoutine,
+    setRoutineMode: setRoutineMode, setOfferBoth: setOfferBoth, originalDoneMap: originalDoneMap, sortByCustomOrder: sortByCustomOrder,
+    phaseForWeek: phaseForWeek, snapshotCustom: snapshotCustom
   };
 });
