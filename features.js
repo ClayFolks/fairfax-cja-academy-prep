@@ -178,7 +178,7 @@
     if (x.notes) entry.notes = str(x.notes, 1000);
     var ta = C.migrateTabAccess ? C.migrateTabAccess(x.tabAccess, x.tabAccessVersion) : C.normalizeTabAccess(x.tabAccess);
     entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : ta;
-    entry.tabAccessVersion = 3;
+    entry.tabAccessVersion = Number(x.tabAccessVersion) >= 4 ? 4 : 3;
     return entry;
   }
   function normGym(g) {
@@ -1689,6 +1689,8 @@
       if (accessBoxes.length) d.tabAccess = C.normalizeTabAccess(Array.prototype.filter.call(accessBoxes, function (b) { return b.checked; }).map(function (b) { return b.value; })) || [];
       else if (previous && Array.isArray(previous.tabAccess)) d.tabAccess = previous.tabAccess.slice();
       else if (!did) d.tabAccess = [];
+      // Keep an administrator's saved tab choices from being replaced by the one-time responsible-instructor defaults.
+      d.tabAccessVersion = 4;
       if (did) V().directory = V().directory.map(function (y) { return y.id === did ? d : y; }); else V().directory.push(d);
       save(); H.closeModal(); H.route(); toast("Staff member saved."); return true;
     }

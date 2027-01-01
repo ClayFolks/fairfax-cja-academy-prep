@@ -160,7 +160,8 @@
         bullets([
           "<b>Full Admin (All Tabs):</b> every console tool, plus Agency Update Alerts and staff permission changes.",
           "<b>Instructors and staff:</b> see every console tab, including this How to Use guide, but can only edit the tab areas assigned to them. Other tabs show their content without edit, upload, or delete buttons, plus a note that the area is managed by authorized staff.",
-          "<b>View Only</b> staff can read every tab but cannot change anything."
+          "<b>View Only</b> staff can read every tab but cannot change anything.",
+           "<b>Default page ownership:</b> Ms. Couch edits Scheduling (Schedule Editor, weekly verification, holidays, curriculum order, session timelapse, print sheets, and exams &amp; retakes). Ms. August edits the Athletic Trainer page. Bork and MPO Mulhorn edit Control Tactics. Full Admin can edit every page and can change these assignments in Manage Staff Tab Access."
         ]) +
         '<h3>Assigning tab access <span class="howto-role">Full Admin, or staff with Directory &amp; Staff Access</span></h3>' +
         steps([

@@ -285,6 +285,7 @@
     ["waple", "MDS Waple", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
     ["depoto", "SPO Depoto", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["mulhorn", "MPO Mulhorn", "Academy Instructor (Sworn Staff)", "Academy", []],
+    ["bork", "Bork", "Control Tactics Instructor", "Academy", []],
     ["skowronski", "MPO Skowronski", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["lascola", "MPO Lascola", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["foster", "2nd Lt. Jennifer Foster", "General Instructor · Stress Management & ABLE", "Fairfax County Sheriff's Office", ["jennifer","jen","jenny"]],
@@ -312,9 +313,11 @@
     { id: "instructor", label: "Instructor", access: ["schedule", "controlTactics", "sheets", "teleCourse"] },
     { id: "scheduling", label: "Scheduling & Exams", access: ["schedule", "exams", "locks", "sheets", "directory"] },
     { id: "athletic", label: "Athletic Trainer", access: ["athleticTrainer", "sheets"] },
+    { id: "control", label: "Control Tactics", access: ["controlTactics"] },
     { id: "view", label: "View Only", access: [] }
   ];
-  var STAFF_DEFAULT_PRESET = { kim: "full", bowers: "full", couch: "scheduling", august: "athletic" };
+  var STAFF_DEFAULT_PRESET = { kim: "full", bowers: "full", couch: "scheduling", august: "athletic", mulhorn: "control", bork: "control" };
+  var RESPONSIBLE_PERMS_VERSION = 4;
   function tabAccessPreset(id) {
     var p = TAB_ACCESS_PRESETS.filter(function (x) { return x.id === id; })[0];
     return p ? p.access.slice() : [];
@@ -342,13 +345,65 @@
     }
     return normalizeTabAccess(norm);
   }
+  function responsibleRoleOf(entry) {
+    if (!entry) return "";
+    if (entry.id === "dir-staff-couch") return "couch";
+    if (entry.id === "dir-staff-august") return "august";
+    if (entry.id === "dir-staff-mulhorn") return "mulhorn";
+    if (entry.id === "dir-staff-bork") return "bork";
+    var key = staffKeyOf(entry);
+    if (key === "couch" || key === "august" || key === "mulhorn" || key === "bork") return key;
+    return "";
+  }
+  function applyResponsibleInstructorAccess(entry) {
+    var role = responsibleRoleOf(entry);
+    if (!role) return;
+    if (Number(entry.tabAccessVersion) >= RESPONSIBLE_PERMS_VERSION) return;
+    var access = normalizeTabAccess(entry.tabAccess);
+    if (!access) access = defaultTabAccessFor(entry);
+    function add(k) { if (access.indexOf(k) < 0) access.push(k); }
+    function drop(k) { access = access.filter(function (x) { return x !== k; }); }
+    if (role === "couch") {
+      add("schedule");
+      add("exams");
+      drop("athleticTrainer");
+      drop("controlTactics");
+    } else if (role === "august") {
+      add("athleticTrainer");
+      drop("schedule");
+      drop("exams");
+      drop("controlTactics");
+    } else {
+      add("controlTactics");
+      drop("schedule");
+      drop("exams");
+      drop("athleticTrainer");
+    }
+    entry.tabAccess = normalizeTabAccess(access) || [];
+    entry.tabAccessVersion = RESPONSIBLE_PERMS_VERSION;
+  }
+  function ensureBork(v) {
+    if (!v || !Array.isArray(v.directory)) return;
+    var already = v.directory.some(function (d) { return Number(d && d.tabAccessVersion) >= RESPONSIBLE_PERMS_VERSION; });
+    var present = v.directory.some(function (d) {
+      if (!d) return false;
+      if (d.id === "dir-staff-bork") return true;
+      return directoryTokens(d.name).indexOf("bork") >= 0;
+    });
+    if (present || already) return;
+    var def = defaultDirectory().filter(function (d) { return d.id === "dir-staff-bork"; })[0];
+    if (def) v.directory.push(def);
+  }
   function backfillTabAccess(v) {
     if (!v || !Array.isArray(v.directory)) return v;
+    ensureBork(v);
     v.directory.forEach(function (d) {
       if (!d || typeof d !== "object") return;
+      var keptVersion = Number(d.tabAccessVersion) >= RESPONSIBLE_PERMS_VERSION ? RESPONSIBLE_PERMS_VERSION : 3;
       var norm = migrateTabAccess(d.tabAccess, d.tabAccessVersion);
       d.tabAccess = norm === null ? defaultTabAccessFor(d) : norm;
-      d.tabAccessVersion = 3;
+      d.tabAccessVersion = keptVersion;
+      applyResponsibleInstructorAccess(d);
     });
     return v;
   }
@@ -367,7 +422,8 @@
   }
   function defaultDirectory() {
     return DIRECTORY_STAFF.map(function (s) {
-      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccessVersion: 3, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
+      var responsible = s[0] === "couch" || s[0] === "august" || s[0] === "mulhorn" || s[0] === "bork";
+      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccessVersion: responsible ? RESPONSIBLE_PERMS_VERSION : 3, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
     });
   }
   function directoryTokens(name) {

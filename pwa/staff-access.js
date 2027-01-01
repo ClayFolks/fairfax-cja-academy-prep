@@ -81,13 +81,13 @@
 
   var ACTION_TAB = {};
   function map(key, list) { list.forEach(function (a) { ACTION_TAB[a] = key; }); }
-  map("schedule", ["sched-add", "sched-edit", "sched-delete", "sched-rename", "sched-import", "sched-import-replace", "sched-import-merge", "sched-clear", "sched-reset",
+  map("schedule", ["reflow", "sched-add", "sched-edit", "sched-delete", "sched-rename", "sched-import", "sched-import-replace", "sched-import-merge", "sched-clear", "sched-reset",
     "rt-add", "rt-del", "rt-down", "rt-dup", "rt-edit", "rt-offer", "rt-reflow", "rt-reset", "rt-restore", "rt-sort", "rt-undo-reflow", "rt-up",
     "ed-add", "ed-cat", "ed-delete", "ed-edit", "ed-toggle", "closure-delete", "conflict-apply",
     "col-delete", "col-pick", "col-preset", "col-rename", "col-reset"]);
   map("exams", ["as-add", "as-attempts", "as-delete", "as-edit", "as-publish", "attempts-auto", "retake-suggest", "rules-save"]);
   map("locks", ["lock-all-units", "lock-phase", "lock-toggle", "lock-unlock-all", "lock-week"]);
-  map("controlTactics", ["ct-doc-add", "ct-doc-del", "ct-doc-down", "ct-doc-edit", "ct-doc-up", "ct-export", "ct-form-edit", "ct-form-reset", "ct-rule-add", "ct-rules-reset"]);
+  map("controlTactics", ["ct-item-edit", "ct-item-up", "ct-item-down", "ct-item-del", "ct-doc-add", "ct-doc-del", "ct-doc-down", "ct-doc-edit", "ct-doc-up", "ct-export", "ct-form-edit", "ct-form-reset", "ct-rule-add", "ct-rules-reset"]);
   map("sheets", ["cs-add", "cs-delete", "cs-edit"]);
   map("teleCourse", ["cov-del", "cov-edit", "cov-new", "cov-new-tele", "cov-new-video", "cov-set"]);
   map("athleticTrainer", ["at-add", "at-clinic", "at-delete", "at-down", "at-edit", "at-reset", "at-up"]);
@@ -236,6 +236,7 @@
     if (r.a && r.a !== "overview") return;
     var card = '<div class="card staff-access-card" id="staffAccessCard"><h3>Staff Tab Access</h3>' +
       '<p class="muted small">Assign which tabs each staff member can manage (Session Recruits, Schedule &amp; Holidays, Exams &amp; Attempts, Course Locks, Control Tactics, Field Sheets &amp; MSR, Tele-Course, Athletic Trainer, Directory, Monthly Updates). Use <b>Acting as</b> to operate or test as a staff member.</p>' +
+      '<p class="muted small" id="responsibleInstructorNote"><b>Default page ownership:</b> Ms. Couch edits Scheduling. Ms. August edits Athletic Trainer. Bork and MPO Mulhorn edit Control Tactics. Full Admin can edit every page and can change any staff member\'s permissions here.</p>' +
       actingSelectHtml("actingAsPanel") +
       '<div class="btn-row" style="margin-top:10px"><a class="btn small" href="#/directory">Manage Staff Tab Access →</a></div></div>';
     var grid = main.querySelector(".grid.grid-2");
