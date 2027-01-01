@@ -25,6 +25,14 @@ Free for academy and recruit use. All features unlocked.
 
 Commander Mode → **Curriculum & Schedule Order** lets commanders set the exact order of classes, practicals, and exams with Move Up / Move Down, a direct week (1–30), day, time, type, phase (Deputy School / Joint School), and day-position editor, plus Add, Duplicate, and Delete. The built-in **Original Standard Routine** is always preserved separately from the **Commander Custom Schedule**. Commanders can switch the active routine, turn **Offer Both to Recruits** on or off (recruits then see a Commander Schedule | Original Routine switch), reset the custom schedule to the original with one click, and restore the previous custom order from the automatic backup. Holiday Auto-Reflow keeps the custom order and can be undone. Monthly update bundles carry the routine mode, the Offer Both setting, and the custom schedule.
 
+## Admin agency update alerts
+
+The authenticated Full Admin Console displays **Agency Update Alerts** from pwa/data/agency-alerts.json. Keep the root data/agency-alerts.json and pwa/data/agency-alerts.json copies synchronized.
+
+The feed contains lastChecked (an ISO 8601 timestamp), monitoredAgencies (an array of agency names), and alerts (an array, newest first). Each alert has a stable, unique id, severity (urgent, update, or info), agency, date (YYYY-MM-DD), title, summary, and an HTTPS sourceUrl. Optional sourceLabel and additional sources (label and url) are supported. Add only verified agency updates, and do not include personal or confidential information because the deployed feed is a static file. Preserve existing IDs so saved read and dismissed states remain associated with the correct alerts. Read and dismissed states are stored in the browser's local storage.
+
+**Refresh Alerts** reloads the published feed using a cache-busting request. The service worker loads this feed from the network first and uses its saved copy when offline.
+
 ## Videos library
 
 The Videos library contains legal unit videos, class course videos, exam reviews, and practical demonstrations. It is free and unlocked by default; a commander can lock or unlock the Videos Library under Commander Mode → Lock / Unlock. The web app caches videos as they are watched for offline replay. Native iOS and Android builds bundle the same compressed videos from `pwa/videos/`, so keep the repository's folder structure when building the mobile app.

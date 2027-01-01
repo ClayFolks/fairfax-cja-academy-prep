@@ -259,7 +259,10 @@
   }
 
   function refresh() {
-    try { decorateDirectory(); decorateAdminPanel(); enforce(); } catch (e) { if (window.console) console.warn("staff access", e); }
+    try {
+      if (window.AgencyAlerts) window.AgencyAlerts.syncAccess();
+      decorateDirectory(); decorateAdminPanel(); enforce();
+    } catch (e) { if (window.console) console.warn("staff access", e); }
   }
   var pending = false;
   function scheduleRefresh() { if (pending) return; pending = true; setTimeout(function () { pending = false; refresh(); }, 0); }

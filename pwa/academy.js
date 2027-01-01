@@ -11,7 +11,7 @@
   function A() { return H.state().academy; }
   function esc(s) { return H.esc(s); }
   function commander() { return role === "commander"; }
-  function setRole(r) { role = r; try { sessionStorage.setItem("fccja-role", r); } catch (e) {} updateHeader(); }
+  function setRole(r) { role = r; try { sessionStorage.setItem("fccja-role", r); } catch (e) {} if (r !== "commander" && window.AgencyAlerts) window.AgencyAlerts.clear(); updateHeader(); }
 
   function updateHeader() {
     var b = document.getElementById("roleBtn");
@@ -264,6 +264,7 @@
     else body = cmdSettings();
     H.main().innerHTML = H.pageHead("Instructor / Admin Mode", "Admin Console", "Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse.") +
       '<div class="tabs cmd-tabs" role="tablist">' + CMD_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (t[0] === cmdTab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join("") + "</div>" + body;
+    if (window.AgencyAlerts) window.AgencyAlerts.mount(commander);
   }
 
   function cmdOverview() {

@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v18";
+const CACHE = "fccja-academy-prep-v19";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -17,6 +17,9 @@ const ASSETS = [
   "./control-tactics.js",
   "./howto.js",
   "./staff-access.js",
+  "./agency-alerts.js",
+  "./agency-alerts.css",
+  "./data/agency-alerts.json",
   "./features.css",
   "./videos.js",
   "./videos.css",
@@ -204,6 +207,34 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   if (req.method !== "GET") return;
+  if (url.pathname === new URL("./data/agency-alerts.json", self.registration.scope).pathname) {
+    const task = (async () => {
+      let response = null;
+      try {
+        response = await fetch(new Request(req.url, { cache: "no-store", credentials: "same-origin" }));
+        if (response.ok) {
+          try {
+            const cache = await caches.open(CACHE);
+            await cache.put("./data/agency-alerts.json", response.clone());
+          } catch (e) { /* Offline storage unavailable; still return fresh alerts. */ }
+          return response;
+        }
+      } catch (e) { /* Fall back to the saved feed when offline. */ }
+      try {
+        const cache = await caches.open(CACHE);
+        const cached = await cache.match("./data/agency-alerts.json");
+        if (cached) {
+          const headers = new Headers(cached.headers);
+          headers.set("X-Agency-Alerts-Cache", "offline");
+          return new Response(await cached.blob(), { status: cached.status, statusText: cached.statusText, headers });
+        }
+      } catch (e) { /* No saved feed available. */ }
+      return response || Response.error();
+    })();
+    event.respondWith(task);
+    event.waitUntil(task.catch(() => {}));
+    return;
+  }
   if (req.mode === "navigate") {
     event.respondWith(fetch(req).then((res) => {
       const copy = res.clone();

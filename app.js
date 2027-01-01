@@ -748,6 +748,7 @@
   /* ---------------- Router ---------------- */
   function route() {
     var r = parseRoute();
+    if (window.AgencyAlerts && r.name !== "commander") window.AgencyAlerts.clear();
     if (window.AcademyVideos) window.AcademyVideos.stop();
     var active = r.name;
     if (r.name === "unit") active = "study";

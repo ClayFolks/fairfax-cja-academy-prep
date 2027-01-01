@@ -1,0 +1,35 @@
+{
+  "lastChecked": "2027-01-01T06:06:00Z",
+  "monitoredAgencies": [
+    "Virginia DCJS",
+    "Virginia LIS (Code of Virginia)",
+    "Fairfax County Criminal Justice Academy",
+    "Fairfax County Sheriff's Office"
+  ],
+  "alerts": [
+    {
+      "id": "agency-monitoring-active-2027-01-01",
+      "severity": "info",
+      "agency": "Academy Prep System",
+      "date": "2027-01-01",
+      "title": "Agency Monitoring Active — Weekly & Daily Checks Enabled",
+      "summary": "Weekly and weekday checks are enabled for the monitored agencies. This is an initial system status notice. Verified agency updates found by these checks will appear here for Admin review.",
+      "sourceUrl": "https://www.dcjs.virginia.gov/",
+      "sourceLabel": "Virginia DCJS",
+      "sources": [
+        {
+          "label": "Virginia DCJS",
+          "url": "https://www.dcjs.virginia.gov/"
+        },
+        {
+          "label": "Virginia Legislative Information System",
+          "url": "https://law.lis.virginia.gov/"
+        },
+        {
+          "label": "Fairfax County Sheriff's Office",
+          "url": "https://www.fairfaxcounty.gov/sheriff/"
+        }
+      ]
+    }
+  ]
+}
