@@ -412,10 +412,12 @@
   }
   function unitCard(u) {
     var m = unitMastery(u);
-    return '<a class="unit-card" href="#/unit/' + esc(u.id) + '"><div class="unit-num">' + u.number + '</div><div><h3>' + esc(u.title) + "</h3><p>" + esc(u.summary) + '</p><div class="unit-meta">' +
+    var card = '<a class="unit-card" href="#/unit/' + esc(u.id) + '"><div class="unit-num">' + u.number + '</div><div><h3>' + esc(u.title) + "</h3><p>" + esc(u.summary) + '</p><div class="unit-meta">' +
       '<span class="chip">' + (u.notes || []).length + ' notes</span><span class="chip">' + u.cards.length + ' cards</span><span class="chip">' + u.questions.length + " questions</span>" +
       (state.readUnits[u.id] ? '<span class="chip ok">Read</span>' : "") +
       '<div class="progress" title="Mastery ' + m.overall + '%"><span style="width:' + m.overall + '%"></span></div><span class="muted small">' + m.overall + "%</span></div></div></a>";
+    var videoLinks = window.AcademyVideos && window.AcademyVideos.unitLinks ? window.AcademyVideos.unitLinks(u, false) : "";
+    return videoLinks ? '<div class="unit-video-card">' + card + videoLinks + "</div>" : card;
   }
 
   function viewUnit(id, tab) {
@@ -445,6 +447,7 @@
     }
     main.innerHTML = '<p><a href="#/study">← Study materials</a></p>' +
       pageHead("Unit " + u.number + " · " + u.topic, u.title, esc(u.summary)) +
+      (window.AcademyVideos && window.AcademyVideos.unitLinks ? window.AcademyVideos.unitLinks(u, true) : "") +
       '<div class="stat-row"><div class="stat"><b>' + m.overall + '%</b><span>Unit mastery</span></div><div class="stat"><b>' + m.known + " / " + m.cards + '</b><span>Flashcards known</span></div><div class="stat"><b>' + (m.quiz ? m.quizPct + "%" : "—") + '</b><span>Last quiz score</span></div><div class="stat"><b>' + (u.notes || []).length + '</b><span>Study-note sections</span></div></div>' +
       '<div class="tabs" role="tablist">' + tabs.map(function (t) {
         return '<a role="tab" href="#/unit/' + esc(u.id) + "/" + t[0] + '"' + (t[0] === tab ? ' aria-selected="true" class="active"' : ' aria-selected="false"') + ">" + t[1] + "</a>";

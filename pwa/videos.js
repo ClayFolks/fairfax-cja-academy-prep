@@ -71,6 +71,81 @@
       '<span class="go">Open Videos →</span></a>';
   }
 
+  // Video numbers follow the original lesson order, which differs from the study unit order.
+  // Match by stable study unit ID and video topic, never by the numeric position alone.
+  var unitVideoMap = {
+    "civil-criminal": [["unit-01", "Civil vs Criminal; Using the Code"]],
+    "court-documents": [["unit-02", "Court Documents Officers Must Recognize"]],
+    "arrest-warrants": [["unit-03", "Arrest Warrants"]],
+    "warrantless-arrest": [["unit-04", "Warrantless Arrest"]],
+    "terry-stops": [["unit-05", "Fourth Amendment Foundations; Terry Stops"]],
+    "search-warrants": [["unit-06", "Search Warrants & Exceptions"]],
+    "vehicle-searches": [["unit-07", "Vehicle Searches"]],
+    "miranda": [["unit-08", "Miranda, Custody, Voluntariness"]],
+    "use-of-force": [["unit-10", "Use of Force: Graham & Garner + Virginia Chapter 7.1"]],
+    "robbery-carjacking": [["unit-11", "Robbery & Carjacking"]],
+    "assault-domestic": [["unit-13", "Assault, Wounding, Domestic Assault"]],
+    "larceny": [["unit-16", "Larceny, Stolen Property, Embezzlement"]],
+    "dwi": [["unit-20", "DUI / DWI Core Statutes"], ["unit-21", "SFST Clues & DUI Process Map"], ["extra-dui-sfst-first-person", "DUI SFST: First-Person Walkthrough"], ["extra-dui-sfst-pov", "DUI SFST: Point of View"]],
+    "burglary": [["unit-12", "Burglary Spectrum"]],
+    "juvenile": [["unit-18", "Juvenile Law Essentials"]],
+    "courts-testimony": [["unit-27", "Court Structure & Testimony Law Basics"], ["class-10", "Perjury"]],
+    "evidence": [["unit-19", "Evidence & Chain of Custody"]],
+    "homicide": [["unit-15", "Homicide Ladder & Death-Related Crimes"]],
+    "firearms": [["unit-23", "Weapons Offenses Snapshot"]],
+    "abduction": [["unit-26", "Abduction & Disorderly / Ancillary Street Crimes"]],
+    "trespass-disorderly": [["unit-26", "Abduction & Disorderly / Ancillary Street Crimes"]],
+    "traffic-essentials": [["unit-22", "Motor Vehicle Law Essentials (Title 46.2)"]],
+    "edwards-invocation": [["unit-09", "Edwards Rule & Invocation"]],
+    "domestic-procedure": [["unit-14", "Domestic Procedure: Arrest & EPO"]],
+    "search-of-persons": [["unit-28", "Search of Persons; Seizure; Asset Forfeiture Intro"]],
+    "constitutional-amendments": [["unit-24", "Constitutional Amendments Map (4th/5th/6th/14th)"]],
+    "ethics-professionalism": [["class-04", "Ethics and Professionalism"], ["class-06", "Biased-Based Policing"]],
+    "liability-civil-rights": [["unit-25", "Liability, False Arrest, Civil Rights"]],
+    "records-privacy": [["class-11", "Records Privacy and Security"]]
+  };
+  function forUnit(u) {
+    if (!u || !H) return [];
+    var out = [], seen = {};
+    function add(v) { if (v && !seen[v.id]) { seen[v.id] = true; out.push(v); } }
+    if (Object.prototype.hasOwnProperty.call(unitVideoMap, u.id)) {
+      unitVideoMap[u.id].forEach(function (pair) {
+        var v = byId(pair[0]);
+        if (v && v.title === pair[1]) add(v);
+      });
+    }
+    list().forEach(function (v) {
+      var explicit = v.unitId === u.id ||
+        (Array.isArray(v.studyUnitIds) && v.studyUnitIds.indexOf(u.id) >= 0);
+      if (explicit) add(v);
+    });
+    return out;
+  }
+  function unitLinks(u, detail) {
+    var vs = forUnit(u);
+    if (!vs.length) return "";
+    if (!detail && window.AcademyUI && window.AcademyUI.unitLocked && window.AcademyUI.unitLocked(u.id)) return "";
+    var links = vs.map(function (v) {
+      var duration = v.durationLabel || "";
+      if (!duration && Number(v.durationSec) > 0) {
+        var sec = Math.round(Number(v.durationSec));
+        duration = Math.floor(sec / 60) + ":" + (sec % 60 < 10 ? "0" : "") + (sec % 60);
+      }
+      var text = detail || vs.length > 1 ? "Watch Video: " + v.title : "Watch Video";
+      return '<a class="' + (detail ? "btn unit-video-button" : "unit-video-link") + '" href="#/videos/' + esc(encodeURIComponent(v.id)) +
+        '" data-unit-video="' + esc(v.id) + '" aria-label="' + esc("Watch Video: " + v.title + (duration ? " (" + duration + ")" : "")) + '">' +
+        '<span aria-hidden="true">▶</span><span>' + esc(text) + (locked() ? " (Locked by Admin)" : "") + "</span>" +
+        (duration ? '<span class="unit-video-duration">' + esc(duration) + "</span>" : "") + "</a>";
+    }).join("");
+    if (!detail) return '<div class="unit-card-videos" role="group" aria-label="' + esc("Videos for " + u.title) + '">' + links + "</div>";
+    return '<section class="unit-video-bar" aria-label="Corresponding Video"><div class="unit-video-heading">' +
+      (vs.length > 1 ? "Corresponding Videos" : "Corresponding Video") + '</div><div class="unit-video-actions">' + links + "</div></section>";
+  }
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest && e.target.closest("[data-unit-video]");
+    if (link) e.stopPropagation();
+  });
+
   function render(routeId) {
     var main = H.main();
     if (locked()) {
@@ -82,7 +157,13 @@
       main.innerHTML = H.pageHead("Academy Prep", "Videos", "") + '<div class="card empty">The video library could not be loaded. Connect to the internet and reload the app.<div class="btn-row" style="margin-top:12px"><button type="button" class="btn secondary" data-video-action="retry">Try again</button></div></div>';
       return;
     }
-    if (routeId && byId(routeId)) selected = routeId;
+    var requested = routeId || requestedVideo();
+    var deep = !!(requested && byId(requested));
+    if (deep) {
+      selected = requested;
+      category = "all";
+      query = "";
+    }
     if (!byId(selected)) selected = list()[0].id;
     var cats = [["all", "All"], ["legal", "Legal Units"], ["class", "Class Courses"], ["extra", "Exams & Practicals"]];
     main.innerHTML = H.pageHead("Academy Prep", "Videos Library", "Watch legal unit reviews, class courses, exam reviews, and practical demonstrations. Videos you watch are saved on this device for offline replay when offline storage is available.") +
@@ -95,6 +176,60 @@
       '<div class="card video-playlist"><div class="video-list-head"><div><h2>Playlist</h2><div class="muted small" id="videoResults" aria-live="polite"></div></div><span class="chip gold" id="videoProgress"></span></div><div class="video-list" id="videoList"></div></div></section>';
     renderPlayer();
     renderList();
+    if (deep) openDeepLink(selected);
+  }
+
+  function requestedVideo() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var split = h.indexOf("?");
+    var path = split < 0 ? h : h.slice(0, split);
+    var parts = path.split("/").filter(Boolean);
+    if (parts[0] !== "videos") return "";
+    if (parts[1]) {
+      try { return decodeURIComponent(parts[1]); } catch (e) { return ""; }
+    }
+    return split < 0 ? "" : (new URLSearchParams(h.slice(split + 1)).get("v") || "");
+  }
+
+  var linkedVideoId = "";
+  var deepLinkTimer = null;
+  function openDeepLink(id) {
+    linkedVideoId = id;
+    var box = document.getElementById("videoFeatured");
+    var player = document.getElementById("academyVideo");
+    if (!box || !player) return;
+    box.classList.add("video-deep-link");
+    box.setAttribute("data-linked-video", id);
+    var playlist = document.getElementById("videoList");
+    var active = playlist && playlist.querySelector(".video-card.active");
+    if (active && playlist.scrollHeight > playlist.clientHeight) {
+      playlist.scrollTop += active.getBoundingClientRect().top - playlist.getBoundingClientRect().top;
+    }
+    if (deepLinkTimer) clearTimeout(deepLinkTimer);
+    deepLinkTimer = setTimeout(function () {
+      deepLinkTimer = null;
+      if (!box.isConnected || requestedVideo() !== id) return;
+      var rect = box.getBoundingClientRect();
+      var header = document.querySelector(".topbar");
+      var hh = header ? header.getBoundingClientRect().height : 0;
+      window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - hh - 12), behavior: "auto" });
+      box.focus({ preventScroll: true });
+    }, 0);
+    try {
+      var playing = player.play();
+      if (playing && typeof playing.catch === "function") {
+        playing.catch(function (err) {
+          if (!player.isConnected || !err || err.name !== "NotAllowedError") return;
+          var notice = document.createElement("p");
+          notice.className = "muted small video-play-notice";
+          notice.setAttribute("role", "status");
+          notice.textContent = "Press play to watch this video.";
+          var controls = box.querySelector(".video-controls");
+          if (controls) controls.parentNode.insertBefore(notice, controls);
+          player.addEventListener("play", function () { notice.remove(); }, { once: true });
+        });
+      }
+    } catch (e) { /* Native video controls remain available. */ }
   }
 
   function renderPlayer() {
@@ -195,10 +330,27 @@
     var card = document.getElementById("homeVideosCard");
     if (card) card.outerHTML = homeCard();
   }
+  function syncDeepLink() {
+    if (!linkedVideoId) return;
+    if (requestedVideo()) {
+      try {
+        history.replaceState(history.state, "", location.pathname + location.search + "#/videos/" + encodeURIComponent(selected));
+      } catch (e) { /* The selected video still opens without updating the address. */ }
+    }
+    linkedVideoId = "";
+    if (deepLinkTimer) { clearTimeout(deepLinkTimer); deepLinkTimer = null; }
+    var box = document.getElementById("videoFeatured");
+    if (box) {
+      box.classList.remove("video-deep-link");
+      box.removeAttribute("data-linked-video");
+    }
+  }
+
   function select(id, scroll) {
     if (locked()) { stop(); render(); return; }
     if (!byId(id)) return;
     selected = id;
+    syncDeepLink();
     renderPlayer();
     renderList();
     if (scroll) {
@@ -290,6 +442,7 @@
   }
   window.AcademyVideos = {
     init: function (host, m) { H = host; setManifest(m); },
+    unitLinks: unitLinks,
     render: render, stop: stop, homeCard: homeCard, locked: locked,
     reset: function () { memoryWatched = {}; try { localStorage.removeItem(KEY); } catch (e) {} }
   };

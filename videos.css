@@ -65,3 +65,28 @@
   .video-thumb { width: 30px; height: 38px; }
   .video-card-main { gap: 7px; padding: 8px 5px; }
 }
+
+/* Corresponding videos for study units */
+.unit-video-card { display: flex; flex-direction: column; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.unit-video-card:hover { border-color: var(--gold); }
+.unit-video-card > .unit-card { flex: 1; min-width: 0; border: 0; box-shadow: none; background: transparent; }
+.unit-video-card > .unit-card > * { min-width: 0; }
+.unit-card-videos { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+.unit-video-link { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; box-sizing: border-box; padding: 5px 11px; border: 1px solid #e6d3a1; border-radius: 999px; background: var(--gold-soft); color: var(--navy); font-size: .86rem; font-weight: 700; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
+.unit-video-link:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.unit-video-duration { flex: none; font-size: .82em; font-weight: 500; }
+.unit-video-duration::before { content: "· "; }
+.unit-video-bar { background: var(--gold-soft); border: 1px solid #e6d3a1; border-left: 4px solid var(--gold); border-radius: var(--radius); padding: 14px 16px; margin: 0 0 18px; }
+.unit-video-heading { color: var(--gold-ink); font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 9px; }
+.unit-video-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.unit-video-button { max-width: 100%; box-sizing: border-box; text-align: left; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }
+.video-featured.video-deep-link { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft), 0 0 0 4px var(--gold); outline: none; }
+.video-play-notice { margin: 0 0 10px; }
+@media (max-width: 760px) {
+  .unit-card-videos { padding: 10px 12px 12px; }
+  .unit-video-link { min-height: 38px; border-radius: 18px; }
+  .unit-video-bar { padding: 12px; }
+  .unit-video-actions { flex-direction: column; }
+  .unit-video-button { width: 100%; min-height: 44px; }
+}
+@media print { .unit-card-videos, .unit-video-bar { display: none !important; } }

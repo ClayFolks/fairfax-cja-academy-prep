@@ -686,7 +686,9 @@
           var div = document.createElement("div");
           div.className = "unit-card locked";
           div.innerHTML = '<div class="unit-num">🔒</div><div><h3>' + esc((card.querySelector("h3") || {}).textContent || "") + "</h3><p>" + esc((card.querySelector("p") || {}).textContent || "") + '</p><div class="unit-meta">' + lockBadge() + "</div></div>";
-          card.replaceWith(div);
+          var videoWrapper = card.parentElement;
+          if (videoWrapper && videoWrapper.classList.contains("unit-video-card")) videoWrapper.replaceWith(div);
+          else card.replaceWith(div);
         } else if (commander() && C.unitLocked(A(), id, groups())) {
           var meta = card.querySelector(".unit-meta");
           if (meta) meta.insertAdjacentHTML("beforeend", '<span class="chip lock-chip">🔒 Locked for recruits</span>');
