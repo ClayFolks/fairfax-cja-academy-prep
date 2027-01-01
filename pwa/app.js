@@ -310,6 +310,18 @@
     var box = document.getElementById("studyResults");
     var q = studyQuery.trim();
     var html = "";
+    var duiPdf = "handbook/Field_Sobriety_Testing_Illustrated_Handbook.pdf";
+    var duiDescription = "Illustrated 42-page guide to the NHTSA standardized field sobriety tests (SFSTs): Horizontal Gaze Nystagmus (HGN), Walk-and-Turn, and One-Leg Stand. Also covers driving and personal-contact DUI clues, medical considerations, scoring, report writing, and testimony, aligned with Virginia DCJS academy training.";
+    var duiSearch = ("DUI / SFST Illustrated Handbook (PDF) DWI driving under the influence field sobriety testing " + duiDescription).toLowerCase();
+    var duiMatch = !q || q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return duiSearch.indexOf(w) >= 0; });
+    var duiHtml = duiMatch ? '<section class="group" id="duiHandbookSection" aria-labelledby="duiHandbookTitle"><div class="group-head"><h2>Illustrated Handbooks</h2></div>' +
+      '<div class="card" id="duiHandbookCard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-left:4px solid var(--gold)">' +
+      '<div style="flex:1 1 320px;min-width:0"><div class="unit-meta"><span class="chip gold">PDF</span><span class="chip">42 pages</span><span class="chip">7.2 MB</span></div>' +
+      '<h3 id="duiHandbookTitle" style="margin:10px 0 6px">DUI / SFST Illustrated Handbook (PDF)</h3>' +
+      '<p class="muted" style="margin:0">' + duiDescription + '</p></div>' +
+      '<div class="btn-row"><a class="btn gold" id="duiHandbookOpen" href="' + duiPdf + '" target="_blank" rel="noopener" aria-label="Open DUI / SFST Illustrated Handbook PDF">Open PDF</a>' +
+      '<a class="btn secondary" id="duiHandbookDownload" href="' + duiPdf + '" download="Field_Sobriety_Testing_Illustrated_Handbook.pdf" aria-label="Download DUI / SFST Illustrated Handbook PDF">Download PDF</a></div>' +
+      '</div></section>' : "";
     var total = 0;
     GROUPS.forEach(function (g) {
       var units = g.units.map(unitById).filter(Boolean).filter(function (u) { return unitMatches(u, q); });
@@ -322,9 +334,9 @@
     GROUPS.forEach(function (g) { g.units.forEach(function (id) { grouped[id] = true; }); });
     var others = DATA.units.filter(function (u) { return !grouped[u.id] && unitMatches(u, q); });
     if (others.length) { total += others.length; html += '<section class="group"><div class="group-head"><h2>Additional units</h2></div><div class="unit-list">' + others.map(unitCard).join("") + "</div></section>"; }
-    if (!total) html = '<div class="card empty">No study material matches “' + esc(q) + '”.</div>';
+    if (!total) html = duiMatch ? "" : '<div class="card empty">No study material matches “' + esc(q) + '”.</div>';
     else if (q) html = '<p class="muted small">' + total + " unit" + (total === 1 ? "" : "s") + " match “" + esc(q) + "”.</p>" + html;
-    box.innerHTML = html;
+    box.innerHTML = duiHtml + html;
   }
   function unitCard(u) {
     var m = unitMastery(u);

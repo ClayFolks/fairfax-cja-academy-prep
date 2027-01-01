@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v20";
+const CACHE = "fccja-academy-prep-v21";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -235,6 +235,55 @@ self.addEventListener("fetch", (event) => {
     event.waitUntil(task.catch(() => {}));
     return;
   }
+  // Large illustrated handbook: cache only after the user opens or downloads it.
+  // Handle navigation here so the PDF is never stored as the app's offline index.
+  const duiUrl = new URL("./handbook/Field_Sobriety_Testing_Illustrated_Handbook.pdf", self.registration.scope).href;
+  if (url.origin + url.pathname === duiUrl) {
+    const task = (async () => {
+      let cache = null;
+      let saved = null;
+      try {
+        cache = await caches.open(CACHE);
+        saved = await cache.match(duiUrl);
+      } catch (e) { /* Continue with the network. */ }
+      if (!saved) {
+        const response = await fetch(duiUrl);
+        if (!response.ok || response.status !== 200) return response;
+        saved = new Response(await response.blob(), {
+          status: 200,
+          headers: { "Content-Type": response.headers.get("Content-Type") || "application/pdf" }
+        });
+        if (cache) {
+          try { await cache.put(duiUrl, saved.clone()); }
+          catch (e) { /* Storage unavailable or full; still return the PDF. */ }
+        }
+      }
+      const rangeHeader = req.headers.get("range");
+      if (rangeHeader) {
+        const blob = await saved.blob();
+        const range = parseRange(rangeHeader, blob.size);
+        if (range && range.invalid) {
+          return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + blob.size } });
+        }
+        if (range) {
+          return new Response(blob.slice(range.start, range.end + 1, "application/pdf"), {
+            status: 206,
+            headers: {
+              "Content-Type": "application/pdf",
+              "Content-Range": "bytes " + range.start + "-" + range.end + "/" + blob.size,
+              "Content-Length": String(range.end - range.start + 1),
+              "Accept-Ranges": "bytes"
+            }
+          });
+        }
+      }
+      return saved;
+    })();
+    event.respondWith(task);
+    event.waitUntil(task.catch(() => {}));
+    return;
+  }
+
   if (req.mode === "navigate") {
     event.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
