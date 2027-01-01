@@ -489,3 +489,20 @@ html { scroll-padding-top: calc(150px + env(safe-area-inset-top, 0px)); }
   .dui-feature-card { padding: 10px 12px; gap: 8px; }
   .dui-feature-title { font-size: 1.12rem; }
 }
+
+/* Full Admin only: agency licensing notice */
+.agency-license-notice {
+  margin: 14px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line-strong, #c3cbd9);
+  border-left: 4px solid var(--gold, #c9a24a);
+  border-radius: 8px;
+  background: var(--gold-soft, #f8f1de);
+  color: var(--text, #0f172a);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.agency-license-notice h3 { margin: 0 0 8px; font-size: 1.12rem; line-height: 1.35; color: inherit; }
+.agency-license-notice p { margin: 0; line-height: 1.55; }
+.agency-license-notice .agency-license-privacy { margin-top: 8px; font-size: .95rem; }
+.admin-it-card .btn-row .btn, #ahowto-it .btn-row .btn { max-width: 100%; white-space: normal; text-align: center; }

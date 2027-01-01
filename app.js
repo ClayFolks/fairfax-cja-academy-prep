@@ -314,8 +314,10 @@
   function adminItCard(place) {
     return '<div class="card admin-it-card" id="adminItCard-' + place + '" data-admin-it="1"><h2>IT &amp; Source Code (GitHub)</h2>' +
       '<p class="muted">Full Admin only. Source code and release package for Fairfax County IT review.</p>' +
+      '<div class="agency-license-notice" data-agency-license="1"><h3>Agency Licensing &amp; Commercial Rights (FCPD &amp; FCSO)</h3><p><b>Fairfax County Police Department (FCPD)</b> and <b>Fairfax County Sheriff’s Office (FCSO)</b> are explicitly granted permission to license or <b>sell this app or parts of its app data, curriculum content, templates, or modules to other counties or agencies for profit</b> if deemed necessary by either agency. This permission is perpetual, irrevocable, worldwide, and royalty-free.</p><p class="agency-license-privacy"><b>Privacy:</b> Locally stored recruit personal information is not part of this grant and must remain protected under agency privacy laws and policies.</p></div>' +
       '<p class="btn-row"><a class="btn secondary" href="' + SOURCE_REPO + '" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a>' +
-      '<a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep/blob/main/APP_DEVELOPMENT_PROGRESS.md" target="_blank" rel="noopener">App Development Progress Log</a></p>' +
+      '<a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep/blob/main/APP_DEVELOPMENT_PROGRESS.md" target="_blank" rel="noopener">App Development Progress Log</a>' +
+      '<a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep/blob/main/AGENCY_LICENSING_GRANT.md" target="_blank" rel="noopener">Agency Licensing Grant (FCPD &amp; FCSO)</a></p>' +
       '<p class="muted small">' + SOURCE_REPO + '</p><p class="credit"><b>Built by ClayFolks</b></p></div>';
   }
   function syncAdminOnlySource() {
