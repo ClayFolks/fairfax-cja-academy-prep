@@ -8,7 +8,7 @@
   var H = null;
   var MORE_ROUTES = ["athletic-trainer", "tele-course", "sheets", "legal", "pt", "directory", "teams", "commander", "settings", "updates", "practicals", "assessments", "flashcards", "reference", "print-schedule", "control-tactics"];
   var PRIMARY = [["home", "Home", "01"], ["study", "Study Materials", "02"], ["videos", "Videos", "03"], ["schedule", "Schedule", "04"], ["exams", "Practice Exams", "05"]];
-  var SECONDARY = [["athletic-trainer", "Athletic Trainer"], ["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
+  var SECONDARY = [["reminders", "Reminders & Equipment Checklist"], ["athletic-trainer", "Athletic Trainer"], ["flashcards", "Flashcards"], ["reference", "Reference & Handbook"], ["legal", "Legal Courses"], ["sheets", "Field Sheets"], ["pt", "PT / CT & Gym"], ["directory", "Directory"], ["teams", "Teams Materials"], ["control-tactics", "Control Tactics"]];
 
   var DEFAULT_CATEGORIES = [
     { id: "exam", label: "Exam", color: "#b45309" },
@@ -176,10 +176,9 @@
     if (x.custom && typeof x.custom === "object") Object.keys(x.custom).forEach(function (k) { custom[k] = str(x.custom[k], 200); });
     var entry = { id: str(x.id) || uid("dir"), name: name, rank: str(x.rank || x.title, 120), division: str(x.division || x.subject, 120), phone: str(x.phone, 40), email: str(x.email, 120), office: str(x.office || x.room, 80), custom: custom, example: !!x.example };
     if (x.notes) entry.notes = str(x.notes, 1000);
-    var ta = C.normalizeTabAccess(x.tabAccess);
-    if (ta && x.tabAccessVersion !== 2 && C.TAB_ACCESS_KEYS.filter(function (k) { return k !== "recruits"; }).every(function (k) { return ta.indexOf(k) >= 0; })) ta.push("recruits");
-    entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : C.normalizeTabAccess(ta);
-    entry.tabAccessVersion = 2;
+    var ta = C.migrateTabAccess ? C.migrateTabAccess(x.tabAccess, x.tabAccessVersion) : C.normalizeTabAccess(x.tabAccess);
+    entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : ta;
+    entry.tabAccessVersion = 3;
     return entry;
   }
   function normGym(g) {
@@ -340,7 +339,7 @@
   }
   function openMore() {
     var active = currentRoute();
-    var items = [["athletic-trainer", "Athletic Trainer", "Injury Care Clinic, warm-ups, stretching, and recovery"], ["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, MSR, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
+    var items = [["reminders", "Reminders &amp; Equipment Checklist", "Daily equipment by training stage and recruit reminders"], ["athletic-trainer", "Athletic Trainer", "Injury Care Clinic, warm-ups, stretching, and recovery"], ["tele-course", "Tele-Course", "Join a live tele-course or watch a class video"], ["flashcards", "Flashcards", "Flip, mark known, track mastery"], ["reference", "Reference &amp; Handbook", "Quick reference and handbook PDF"], ["legal", "Legal Courses", "Virginia legal study units"], ["sheets", "Field Sheets", "Tow, crime scene log, EPO, ECO, TDO, MSR, Merrifield"], ["pt", "PT / CT &amp; Gym", "Gym sheets, home exercises, PT log"], ["directory", "Directory", "Instructors &amp; supervisors"], ["teams", "Teams Materials", "Materials shared from Microsoft Teams"], ["assessments", "Exam &amp; Practical Dates", "Published assessments and retakes"], ["practicals", "Practical Checklists", "Skills checklists"], ["print-schedule", "Print Schedule Sheet", "Color-coded sheet for the bulletin board"], ["updates", "Monthly Update", "30-day offline update center"], ["commander", "Admin Console", commander() ? "Admin Mode is on" : "Admin PIN required"], ["settings", "Backup &amp; Settings", "Backup, restore, install"]];
     var root = document.getElementById("moreRoot");
     root.innerHTML = '<div class="more-backdrop" data-action="more-close"><div class="more-sheet" role="dialog" aria-modal="true" aria-label="More pages"><div class="section-head"><h2>More pages</h2><button type="button" class="btn secondary small" data-action="more-close">Close</button></div><div class="more-grid">' +
       items.map(function (i) { return '<a href="#/' + i[0] + '" data-action="more-link"' + (i[0] === active ? ' aria-current="page"' : "") + ">" + i[1] + "<small>" + i[2] + "</small></a>"; }).join("") + "</div></div></div>";
@@ -1369,7 +1368,7 @@
   /* ---------------- Commander: birthdays/teams/directory/reminders tabs & wrapper ---------------- */
   var EXTRA_TABS = [["order", "Curriculum & Schedule Order"], ["schedule", "Schedule Editor"], ["colors", "Category Colors"], ["birthdays", "Birthdays"], ["teams", "Microsoft Teams Sync"], ["directory", "Directory"], ["reminders", "Reminders"], ["sheets", "Custom Sheets"]];
   function cmdReminders() {
-    return '<div class="section-card"><div class="section-head"><h2>Custom recruit reminders</h2></div><p class="muted small">Built-in library: ' + BUILTIN_REMINDERS.length + ' reminders. Add academy-specific reminders below; they rotate on the Home screen with the built-in library.</p>' +
+    return (window.EquipmentChecklist ? window.EquipmentChecklist.adminHtml() : "") + '<div class="section-card"><div class="section-head"><h2>Custom recruit reminders</h2></div><p class="muted small">Built-in library: ' + BUILTIN_REMINDERS.length + ' reminders. Add academy-specific reminders below; they rotate on the Home screen with the built-in library.</p>' +
       '<form id="rmForm"><div class="form-grid"><label class="field">Category<select name="category">' + REMINDER_CATEGORIES.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + "</option>"; }).join("") + '</select></label><label class="field full">Reminder text<textarea name="text" maxlength="400" required></textarea></label></div><div class="btn-row" style="margin-top:10px"><button class="btn" type="submit">Add reminder</button></div></form>' +
       '<div style="margin-top:14px">' + (V().reminders.length ? V().reminders.map(function (r) { return '<div class="teams-item"><div class="grow"><span class="cat-badge" style="--c:' + remCatInfo(r.category)[2] + '">' + esc(remCatInfo(r.category)[1]) + "</span><div>" + esc(r.text) + '</div></div><div class="btn-row"><button class="btn small secondary" data-action="rm-edit" data-id="' + esc(r.id) + '">Edit</button><button class="btn small danger" data-action="rm-delete" data-id="' + esc(r.id) + '">Delete</button></div></div>'; }).join("") : '<div class="muted-box">No custom reminders yet.</div>') + "</div></div>" +
       '<div class="section-card"><h2>Built-in reminder library</h2>' + REMINDER_CATEGORIES.map(function (c) { return '<h3 style="margin-top:10px"><span class="cat-badge" style="--c:' + c[2] + '">' + esc(c[1]) + "</span></h3><ul>" + BUILTIN_REMINDERS.filter(function (r) { return r[0] === c[0]; }).map(function (r) { return "<li>" + esc(r[1]) + "</li>"; }).join("") + "</ul>"; }).join("") + "</div>";
@@ -1967,5 +1966,11 @@
     weekVerification: weekVerification,
     canVerifyWeeklySchedule: canVerifyWeeklySchedule
   };
+  if (window.EquipmentChecklist) window.EquipmentChecklist.setReminderContent(function () {
+    return reminderCardHtml() + '<details class="section-card eq-all-reminders"><summary>All recruit reminders (' + reminderLibrary().length + ')</summary>' +
+      REMINDER_CATEGORIES.map(function (c) {
+        return '<h3 style="margin-top:14px">' + esc(c[1]) + "</h3><ul>" + reminderLibrary().filter(function (r) { return r.category === c[0]; }).map(function (r) { return "<li>" + esc(r.text) + "</li>"; }).join("") + "</ul>";
+      }).join("") + "</details>";
+  });
   install();
 })();

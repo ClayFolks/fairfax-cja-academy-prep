@@ -303,7 +303,8 @@
     { key: "teleCourse", label: "Tele-Course & Videos", desc: "Manage live tele-course links and class coverage videos" },
     { key: "athleticTrainer", label: "Athletic Trainer", desc: "Edit Injury Care Clinic hours and contact, stretching and recovery guides, and handouts" },
     { key: "directory", label: "Directory & Staff Access", desc: "Add, edit, or delete staff and manage staff tab access permissions" },
-    { key: "updates", label: "Monthly Offline Updates", desc: "Export, import, or publish monthly offline update bundles and admin settings" }
+    { key: "updates", label: "Monthly Offline Updates", desc: "Export, import, or publish monthly offline update bundles and admin settings" },
+    { key: "reminders", label: "Reminders & Equipment", desc: "Manage recruit reminders, training stages, and the equipment carry checklist" }
   ];
   var TAB_ACCESS_KEYS = TAB_ACCESS_AREAS.map(function (a) { return a.key; });
   var TAB_ACCESS_PRESETS = [
@@ -331,14 +332,23 @@
     if (!key) return [];
     return tabAccessPreset(STAFF_DEFAULT_PRESET[key] || "instructor");
   }
+  function migrateTabAccess(list, version) {
+    var norm = normalizeTabAccess(list);
+    if (!norm || version === 3) return norm;
+    var baseFull = TAB_ACCESS_KEYS.filter(function (k) { return k !== "recruits" && k !== "reminders"; }).every(function (k) { return norm.indexOf(k) >= 0; });
+    if (baseFull) {
+      if (version !== 2 && norm.indexOf("recruits") < 0) norm.push("recruits");
+      if (norm.indexOf("recruits") >= 0 && norm.indexOf("reminders") < 0) norm.push("reminders");
+    }
+    return normalizeTabAccess(norm);
+  }
   function backfillTabAccess(v) {
     if (!v || !Array.isArray(v.directory)) return v;
     v.directory.forEach(function (d) {
       if (!d || typeof d !== "object") return;
-      var norm = normalizeTabAccess(d.tabAccess);
-      if (norm && d.tabAccessVersion !== 2 && TAB_ACCESS_KEYS.filter(function (k) { return k !== "recruits"; }).every(function (k) { return norm.indexOf(k) >= 0; })) norm.push("recruits");
-      d.tabAccess = norm === null ? defaultTabAccessFor(d) : normalizeTabAccess(norm);
-      d.tabAccessVersion = 2;
+      var norm = migrateTabAccess(d.tabAccess, d.tabAccessVersion);
+      d.tabAccess = norm === null ? defaultTabAccessFor(d) : norm;
+      d.tabAccessVersion = 3;
     });
     return v;
   }
@@ -357,7 +367,7 @@
   }
   function defaultDirectory() {
     return DIRECTORY_STAFF.map(function (s) {
-      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccessVersion: 2, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
+      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccessVersion: 3, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
     });
   }
   function directoryTokens(name) {
@@ -1189,6 +1199,9 @@
     payload.commanderData = migrateDirectory(payload.commanderData);
     payload.commanderData.controlTactics = ctSnapshot(payload.commanderData.controlTactics);
     payload.commanderData.sheetFiles = Array.isArray(payload.commanderData.sheetFiles) ? payload.commanderData.sheetFiles : [];
+    if (typeof window !== "undefined" && window.EquipmentChecklist) {
+      payload.commanderData.equipmentChecklist = window.EquipmentChecklist.normalize(payload.commanderData.equipmentChecklist);
+    }
     payload.controlTacticsRules = ctCopy(payload.commanderData.controlTactics);
     delete payload.commanderData.__norm;
     payload.checksum = "sha256:" + sha256(canonical(payload));
@@ -1244,6 +1257,12 @@
       var previousV4 = academy.v4 || {};
       academy.v4 = JSON.parse(JSON.stringify(bundle.commanderData));
       migrateDirectory(academy.v4);
+      // Older monthly bundles predate the stage-based equipment checklist.
+      if (Object.prototype.hasOwnProperty.call(bundle.commanderData, "equipmentChecklist")) {
+        if (typeof window !== "undefined" && window.EquipmentChecklist) academy.v4.equipmentChecklist = window.EquipmentChecklist.normalize(bundle.commanderData.equipmentChecklist);
+      } else if (previousV4.equipmentChecklist) {
+        academy.v4.equipmentChecklist = JSON.parse(JSON.stringify(previousV4.equipmentChecklist));
+      }
       // Older monthly bundles predate the Athletic Trainer page.
       if (!Object.prototype.hasOwnProperty.call(bundle.commanderData, "athleticTrainer") && previousV4.athleticTrainer) {
         academy.v4.athleticTrainer = JSON.parse(JSON.stringify(previousV4.athleticTrainer));
@@ -1627,7 +1646,7 @@
     builtinHolidays: builtinHolidays, allClosures: allClosures, closureOn: closureOn, isBusinessDay: isBusinessDay, nextBusinessDay: nextBusinessDay, prevBusinessDay: prevBusinessDay,
     CT_RULE_SECTIONS: CT_RULE_SECTIONS, ctRules: ctRules, ctCommitRules: ctCommitRules, ctFormItems: ctFormItems, ctFormLine: ctFormLine, ctSetFormItems: ctSetFormItems, ctReset: ctReset, ctValidSection: ctValidSection,
     defaultDirectory: defaultDirectory, migrateDirectory: migrateDirectory,
-    TAB_ACCESS_AREAS: TAB_ACCESS_AREAS, TAB_ACCESS_KEYS: TAB_ACCESS_KEYS, TAB_ACCESS_PRESETS: TAB_ACCESS_PRESETS, tabAccessPreset: tabAccessPreset, normalizeTabAccess: normalizeTabAccess, defaultTabAccessFor: defaultTabAccessFor, backfillTabAccess: backfillTabAccess, tabAccessLabel: tabAccessLabel, isFullTabAccess: isFullTabAccess, matchingPreset: matchingPreset, staffKeyOf: staffKeyOf,
+    TAB_ACCESS_AREAS: TAB_ACCESS_AREAS, TAB_ACCESS_KEYS: TAB_ACCESS_KEYS, TAB_ACCESS_PRESETS: TAB_ACCESS_PRESETS, tabAccessPreset: tabAccessPreset, normalizeTabAccess: normalizeTabAccess, migrateTabAccess: migrateTabAccess, defaultTabAccessFor: defaultTabAccessFor, backfillTabAccess: backfillTabAccess, tabAccessLabel: tabAccessLabel, isFullTabAccess: isFullTabAccess, matchingPreset: matchingPreset, staffKeyOf: staffKeyOf,
     defaultAcademy: defaultAcademy, normalizeAcademy: normalizeAcademy, migrateStoredState: migrateStoredState, sessionPhases: sessionPhases, sessionHolidays: sessionHolidays, normalizeAssessment: normalizeAssessment, blankAttempt: blankAttempt,
     itemDate: itemDate, calendarDateLabel: calendarDateLabel, scheduleWeekRange: scheduleWeekRange, scheduleDayDate: scheduleDayDate, weekDayForDate: weekDayForDate, hoursOf: hoursOf, sessionEnd: sessionEnd, timelapse: timelapse,
     detectConflicts: detectConflicts, applyDate: applyDate, autoReflow: autoReflow,

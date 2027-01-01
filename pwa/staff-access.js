@@ -69,6 +69,7 @@
       if (["holidays", "timelapse", "order", "schedule", "colors"].indexOf(a) >= 0) return "schedule";
       if (a === "directory") return "directory";
       if (a === "recruits") return "recruits";
+      if (a === "reminders") return "reminders";
       if (a === "sheets") return "sheets";
       if (!a || a === "overview") return "overview";
       if (a === "how-to") return "overview"; /* Admin & Instructor How to Use: open to every logged-in admin, instructor, and staff member */
@@ -92,7 +93,9 @@
   map("athleticTrainer", ["at-add", "at-clinic", "at-delete", "at-down", "at-edit", "at-reset", "at-up"]);
   map("directory", ["dir-add", "dir-delete", "dir-edit", "df-delete"]);
   map("updates", ["upd-generate", "upd-simulate", "upd-sync", "cmd-reset-academy"]);
-  map("full", ["bd-add", "bd-delete", "bd-edit", "bd-export", "bd-import-file", "bd-import-paste", "tm-add", "tm-delete", "tm-edit", "tm-import-file", "tm-import-paste", "tm-required", "rm-delete", "rm-edit", "gym-delete", "gym-edit", "gym-upload", "tl-delete", "tl-edit"]);
+  map("full", ["bd-add", "bd-delete", "bd-edit", "bd-export", "bd-import-file", "bd-import-paste", "tm-add", "tm-delete", "tm-edit", "tm-import-file", "tm-import-paste", "tm-required", "gym-delete", "gym-edit", "gym-upload", "tl-delete", "tl-edit"]);
+
+  map("reminders", ["rm-delete", "rm-edit"]);
 
   var FORM_TAB = {
     srRecruitForm: "recruits", srGroupsForm: "recruits", srNoteForm: "recruits",
@@ -104,7 +107,7 @@
     atClinicForm: "athleticTrainer", atItemForm: "athleticTrainer",
     dirForm: "directory", dfForm: "directory",
     bundleForm: "updates", pinChangeForm: "updates",
-    bdForm: "full", tmForm: "full", tlForm: "full", tlEditForm: "full", rmForm: "full", rmEditForm: "full", gymForm: "full", gymEditForm: "full"
+    bdForm: "full", tmForm: "full", tlForm: "full", tlEditForm: "full", rmForm: "reminders", rmEditForm: "reminders", gymForm: "full", gymEditForm: "full"
   };
 
   function actionKey(action, el) {

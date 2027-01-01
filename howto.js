@@ -229,7 +229,8 @@
         bullets([
           '<b><a href="#/commander/directory">Directory</a></b> <span class="howto-role">Full Admin and staff with Directory &amp; Staff Access</span>: add staff with <b>+ Add Staff</b>, or <b>Edit</b> a staff card to update names, roles, contact details, and tab access.',
           '<b><a href="#/commander/birthdays">Birthdays</a></b> <span class="howto-role">Admin Mode</span>: add recruits one at a time or use <b>Bulk import roster</b> from a spreadsheet. Upcoming birthdays appear as reminders on Home.',
-          '<b><a href="#/commander/reminders">Reminders</a></b> <span class="howto-role">Admin Mode</span>: manage the built-in reminder library and add custom recruit reminders shown on Home.'
+          '<b><a href="#/commander/reminders">Reminders</a></b> <span class="howto-role">Admin Mode</span>: manage the built-in reminder library and add custom recruit reminders shown on Home.',
+          '<b>Recruit Equipment Carry Checklist</b> in <a href="#/commander/reminders">Reminders</a>: Full Admin and staff with Reminders access can set the current active stage and add, edit, reorder, or remove training stages and equipment. Customizations are included in Monthly Update Bundles.'
         ])) +
 
       section("ahowto-print", "Everyone in Admin Mode", "Printing schedule sheets",
