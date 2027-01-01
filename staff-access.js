@@ -236,7 +236,7 @@
     if (r.a && r.a !== "overview") return;
     var card = '<div class="card staff-access-card" id="staffAccessCard"><h3>Staff Tab Access</h3>' +
       '<p class="muted small">Assign which tabs each staff member can manage (Session Recruits, Schedule &amp; Holidays, Exams &amp; Attempts, Course Locks, Control Tactics, Field Sheets &amp; MSR, Tele-Course, Athletic Trainer, Directory, Monthly Updates). Use <b>Acting as</b> to operate or test as a staff member.</p>' +
-      '<p class="muted small" id="responsibleInstructorNote"><b>Default page ownership:</b> Ms. Couch edits Scheduling. Ms. August edits Athletic Trainer. Bork and MPO Mulhorn edit Control Tactics. Full Admin can edit every page and can change any staff member\'s permissions here.</p>' +
+      '<p class="muted small" id="responsibleInstructorNote"><b>Default page ownership:</b> Ms. Couch edits Scheduling. Ms. August edits Athletic Trainer. MPO Bork and MPO Mulhorn edit Control Tactics. Full Admin can edit every page and can change any staff member\'s permissions here.</p>' +
       actingSelectHtml("actingAsPanel") +
       '<div class="btn-row" style="margin-top:10px"><a class="btn small" href="#/directory">Manage Staff Tab Access →</a></div></div>';
     var grid = main.querySelector(".grid.grid-2");

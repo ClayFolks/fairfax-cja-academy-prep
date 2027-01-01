@@ -285,7 +285,7 @@
     ["waple", "MDS Waple", "Academy Instructor / Staff", "Fairfax County Sheriff's Office", []],
     ["depoto", "SPO Depoto", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["mulhorn", "MPO Mulhorn", "Academy Instructor (Sworn Staff)", "Academy", []],
-    ["bork", "Bork", "Control Tactics Instructor", "Academy", []],
+    ["bork", "MPO Bork", "Control Tactics Instructor", "Academy", []],
     ["skowronski", "MPO Skowronski", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["lascola", "MPO Lascola", "Academy Instructor (Sworn Staff)", "Academy", []],
     ["foster", "2nd Lt. Jennifer Foster", "General Instructor · Stress Management & ABLE", "Fairfax County Sheriff's Office", ["jennifer","jen","jenny"]],
@@ -399,6 +399,7 @@
     ensureBork(v);
     v.directory.forEach(function (d) {
       if (!d || typeof d !== "object") return;
+      if (d.id === "dir-staff-bork" && d.name === "Bork") d.name = "MPO Bork";
       var keptVersion = Number(d.tabAccessVersion) >= RESPONSIBLE_PERMS_VERSION ? RESPONSIBLE_PERMS_VERSION : 3;
       var norm = migrateTabAccess(d.tabAccess, d.tabAccessVersion);
       d.tabAccess = norm === null ? defaultTabAccessFor(d) : norm;

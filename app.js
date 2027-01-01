@@ -37,6 +37,20 @@
       var d = defaultState();
       Object.keys(d).forEach(function (k) { if (p[k] !== undefined && p[k] !== null) d[k] = p[k]; });
       if (p.schedule === null) d.schedule = null;
+      // Persist the MPO Bork name correction without clearing or replacing other saved data.
+      var savedDirectory = d.academy && d.academy.v4 && d.academy.v4.directory;
+      if (Array.isArray(savedDirectory)) {
+        var renamed = false;
+        savedDirectory.forEach(function (entry) {
+          if (entry && entry.id === "dir-staff-bork" && entry.name === "Bork") {
+            entry.name = "MPO Bork";
+            renamed = true;
+          }
+        });
+        if (renamed) {
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+        }
+      }
       return d;
     } catch (e) { return defaultState(); }
   }
