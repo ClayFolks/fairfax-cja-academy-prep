@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-31T16:01:26Z",
-  "totalCount": 42,
-  "totalBytes": 68385255,
+  "updatedAt": "2027-01-01T15:48:57Z",
+  "totalCount": 43,
+  "totalBytes": 69792006,
   "videos": [
     {
       "id": "unit-01",
@@ -596,6 +596,22 @@
       "durationLabel": "2:17",
       "bytes": 1898742,
       "sizeLabel": "1.9 MB",
+      "width": 720,
+      "height": 1280
+    },
+    {
+      "id": "class-12",
+      "category": "class",
+      "categoryLabel": "Class Course",
+      "number": 12,
+      "class": 12,
+      "title": "Disclosure of Favorable Information",
+      "subtitle": "DCJS CMTS 2.6",
+      "file": "videos/class-12.mp4",
+      "durationSec": 101,
+      "durationLabel": "1:41",
+      "bytes": 1406751,
+      "sizeLabel": "1.4 MB",
       "width": 720,
       "height": 1280
     },

@@ -40,6 +40,7 @@ export const videoAssets: Record<string, number> = {
   "class-09": require("../../pwa/videos/class-09.mp4"),
   "class-10": require("../../pwa/videos/class-10.mp4"),
   "class-11": require("../../pwa/videos/class-11.mp4"),
+  "class-12": require("../../pwa/videos/class-12.mp4"),
   "extra-exam-2-full-review": require("../../pwa/videos/extra-exam-2-full-review.mp4"),
   "extra-dui-sfst-first-person": require("../../pwa/videos/extra-dui-sfst-first-person.mp4"),
   "extra-dui-sfst-pov": require("../../pwa/videos/extra-dui-sfst-pov.mp4"),
