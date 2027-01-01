@@ -152,6 +152,8 @@
           "Tap <b>Admin</b> at the top right. The first time on a device, set the Admin PIN; afterwards enter that PIN.",
           "The <a href=\"#/commander\">Admin Console</a> opens. Use the tabs across the top to move between tools.",
           "To check what recruits see, use <b>Preview Recruit view (stay unlocked)</b> on the Overview tab.",
+          "<b>Individual instructor PINs:</b> every instructor and staff member has their own PIN. Entering the <b>Main Admin / Supervisor PIN</b> opens Full Admin. Entering an individual instructor PIN signs you in directly as that staff member (for example <b>Signed in as Ms. Couch</b>) and locks the session to that person: you can edit only your assigned pages, and the <b>Acting as</b> switcher, <b>Staff PINs &amp; Credentials</b>, <b>Manage Staff Tab Access</b>, and <b>IT &amp; Source Code</b> are not available.",
+          "<b>Forgot PIN? Verify by phone:</b> on the PIN sign-in window, tap <b>Forgot PIN? Verify by phone</b> if a supervisor is not available. Choose <b>Instructor / Staff</b> and your name, or <b>Main Admin (Supervisor)</b>, then enter your registered recovery phone number. If it matches the number on file, you can set a new unique PIN and you are signed in right away. If no recovery phone is on file, ask a Supervisor to add one in <b>Staff PINs &amp; Credentials</b>.",
           "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or <b>Exit Admin</b> on the Overview tab) to return to Recruit view. Always exit before handing a shared device to a recruit."
         ])) +
 
@@ -169,6 +171,15 @@
           'Under <b>Tab Access Permissions</b>, pick a role preset: <b>Full Admin</b>, <b>Instructor</b>, <b>Scheduling &amp; Exams</b>, <b>Athletic Trainer</b>, or <b>View Only</b>.',
           'Fine-tune the nine tab areas: <b>Schedule &amp; Holidays</b>, <b>Exams &amp; Attempts</b>, <b>Course Locks &amp; Content</b>, <b>Control Tactics</b>, <b>Field Sheets &amp; MSR</b>, <b>Tele-Course &amp; Videos</b>, <b>Athletic Trainer</b>, <b>Directory &amp; Staff Access</b>, and <b>Monthly Offline Updates</b>. Then tap <b>Save Staff</b>.',
           'Switch <b>Acting as</b> back to <b>Full Admin (All Tabs)</b> to restore every control.'
+        ]) +
+        '<h3>Staff PINs &amp; Credentials <span class="howto-role full">Main Admin (Supervisors) only</span></h3>' +
+        '<p>Main Admin (Supervisors) can open <b>Staff PINs &amp; Credentials</b> from the Admin Mode bar, the Overview <b>Staff Tab Access</b> card, or <a href="#/commander/credentials">Admin Console → Staff PINs &amp; Credentials</a> (also shown on the Directory / Manage Staff Tab Access page). It lists every staff member\'s name, role or title, assigned pages, PIN, and recovery phone number.</p>' +
+        steps([
+          "PINs are masked by default. Use <b>Show</b> / <b>Hide</b> on a row, <b>Show All</b> / <b>Hide All</b>, or <b>Copy PIN</b>.",
+          "Use <b>Change / Set PIN</b> to set a custom 4–6 digit PIN, or <b>Regenerate PIN</b> for a new random PIN. PINs must be unique and cannot match the Main Admin PIN. <b>Reset Default Staff PINs</b> restores the originally assigned PINs.",
+          "Set the <b>Main Admin (Supervisor) recovery phone</b> at the top of the panel, and each staff member's <b>Recovery phone number</b> (pre-filled from the Directory phone). These numbers are used by <b>Forgot PIN? Verify by phone</b>.",
+          "Use <b>Print Credentials Sheet</b>, <b>Export CSV</b>, or <b>Export JSON</b> to keep a supervisor copy. PINs are stored locally on the device and are included in Admin Backup/Export.",
+          "New staff members added to the Directory automatically receive a unique PIN. Instructors signed in with their own PIN never see this list."
         ]) +
         '<p>The Directory shows a <b>Tab Access</b> line on every staff card. Staff tab access is saved on this device and travels with Monthly Offline Update Bundles.</p>') +
 

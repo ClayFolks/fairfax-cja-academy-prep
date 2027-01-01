@@ -238,11 +238,25 @@
   /* ---------------- Commander console ---------------- */
   var CMD_TABS = [["overview", "Overview"], ["recruits", "Recruits"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Admin Settings"]];
 
+  function afterPinHash() { return /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/[a-z0-9-]+(?:[/?]|$)/i.test(location.hash) ? location.hash.split("?")[0] : "#/commander"; }
+  function completePinSignIn(staffId, prefix) {
+    var SA = window.StaffAccess;
+    setRole("commander");
+    if (staffId) { if (SA && SA.startInstructorSession) SA.startInstructorSession(staffId); }
+    else if (SA && SA.startSupervisorSession) SA.startSupervisorSession();
+    else { try { sessionStorage.removeItem("fccja-acting-as"); sessionStorage.removeItem("fccja-pin-staff"); } catch (e) {} }
+    H.closeModal();
+    location.hash = afterPinHash();
+    rerender();
+    if (staffId && SA) H.toast((prefix || "") + "Signed in as " + SA.actingName() + ".");
+    else H.toast((prefix || "") + "Admin Mode unlocked.");
+  }
+
   function openPinModal() {
     if (!C.pinIsSet(A())) {
-      H.openModal('<h2>Admin Mode</h2><p class="muted">Set a Admin PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">New Admin PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Admin Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Set a Admin PIN for this device. Use 4–12 digits. You will need it the next time you open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">New Admin PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><label class="field">Confirm PIN<input type="password" inputmode="numeric" name="pin2" id="pinConfirm" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div>' + '<div class="forgot-pin-row"><button type="button" class="btn small secondary" data-forgot-action="open" id="forgotPinBtn">Forgot PIN? Verify by phone</button></div>' + '<div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Save PIN and open Admin Mode</button></div></form>');
     } else {
-      H.openModal('<h2>Admin Mode</h2><p class="muted">Enter the Admin PIN to open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">Admin PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div><div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Admin Mode</button></div></form>');
+      H.openModal('<h2>Admin Mode</h2><p class="muted">Enter the Main Admin / Supervisor PIN, or your own individual instructor / staff PIN, to open the Instructor / Admin Console.</p><form id="pinForm"><label class="field">Admin or Instructor PIN<input type="password" inputmode="numeric" name="pin" id="pinInput" autocomplete="off" maxlength="12"></label><div id="pinError" class="small" style="color:#991b1b"></div>' + '<div class="forgot-pin-row"><button type="button" class="btn small secondary" data-forgot-action="open" id="forgotPinBtn">Forgot PIN? Verify by phone</button></div>' + '<div class="modal-actions"><button type="button" class="btn secondary" data-action="modal-close">Cancel</button><button class="submit btn" type="submit">Unlock Admin Mode</button></div></form>');
     }
     var i = document.getElementById("pinInput"); if (i) i.focus();
   }
@@ -250,7 +264,7 @@
   function viewCommander(tab) {
     if (window.SessionRecruits) window.SessionRecruits.leave();
     if (!commander()) {
-      H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Admin Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
+      H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Admin Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Main Admin PIN or your individual instructor PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
       setTimeout(openPinModal, 50);
       return;
     }
@@ -446,7 +460,7 @@
     var a;
     switch (action) {
       case "cmd-recruit-view": location.hash = "#/home"; H.toast("Showing Recruit view. Admin Mode stays unlocked."); return true;
-      case "cmd-exit": setRole("recruit"); location.hash = "#/home"; rerender(); H.toast("Exited Admin Mode."); return true;
+      case "cmd-exit": if (window.StaffAccess && window.StaffAccess.clearSessions) window.StaffAccess.clearSessions(); setRole("recruit"); location.hash = "#/home"; rerender(); H.toast("Exited Admin Mode."); return true;
       case "cmd-reset-academy":
         if (confirm("Reset commander data (locks, assessments, session, closures, update status) to defaults?")) { H.state().academy = C.defaultAcademy(); H.save(); rerender(); }
         return true;
@@ -553,17 +567,25 @@
       var pinFd = new FormData(f);
       var pin = String(pinFd.get("pin") || "").trim();
       var er = document.getElementById("pinError");
+      var SA = window.StaffAccess;
+      if (SA && SA.ensureStaffPins) SA.ensureStaffPins();
       if (!C.pinIsSet(A())) {
+        var staffHit = SA && SA.identifyPin ? SA.identifyPin(pin) : null;
+        if (staffHit && staffHit.kind === "staff") { completePinSignIn(staffHit.id); return true; }
         var pin2 = String(pinFd.get("pin2") || "").trim();
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
+        if (SA && SA.staffPinTaken && SA.staffPinTaken(pin)) { if (er) er.textContent = "That PIN is already assigned to a staff member. Choose a different Main Admin PIN."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/[a-z0-9-]+(?:[/?]|$)/i.test(location.hash) ? location.hash.split("?")[0] : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
+        completePinSignIn("", "Admin PIN saved. ");
         return true;
       }
-      if (C.checkPin(A(), pin)) {
+      var hit = SA && SA.identifyPin ? SA.identifyPin(pin) : (C.checkPin(A(), pin) ? { kind: "admin" } : null);
+      if (hit && hit.kind === "admin") {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/[a-z0-9-]+(?:[/?]|$)/i.test(location.hash) ? location.hash.split("?")[0] : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
+        completePinSignIn("");
+      } else if (hit && hit.kind === "staff") {
+        completePinSignIn(hit.id);
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }
@@ -627,6 +649,7 @@
       var p1 = String(fd.get("pin") || ""), p2 = String(fd.get("pin2") || "");
       if (!/^\d{4,12}$/.test(p1)) { H.toast("PIN must be 4–12 digits."); return true; }
       if (p1 !== p2) { H.toast("PINs do not match."); return true; }
+      if (window.StaffAccess && window.StaffAccess.staffPinTaken && window.StaffAccess.staffPinTaken(p1)) { H.toast("That PIN is already assigned to a staff member. Choose a different Main Admin PIN."); return true; }
       C.setPin(A(), p1); H.save(); H.toast("Admin PIN changed.");
       return true;
     }
@@ -742,6 +765,7 @@
   window.AcademyUI = {
     init: function (host) {
       H = host;
+      window.AcademyHost = host;
       var hostState = H.state();
       C.migrateStoredState(hostState);
       H.save();
@@ -781,6 +805,8 @@
     deckFilter: deckFilter,
     questionFilter: questionFilter,
     isCommander: commander,
+    openPinModal: openPinModal,
+    completePinSignIn: completePinSignIn,
     unitLocked: unitLocked,
     applyBundleObject: applyBundleObject,
     navActive: function (name) { return name; }
