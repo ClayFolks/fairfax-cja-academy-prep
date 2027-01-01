@@ -25,6 +25,7 @@
 | **12** | Jan 1, 2027 | `4ddf5b7` | **Ms. Couch Weekly Schedule Verification** | Dedicated weekly schedule verification for Ms. Couch (`dir-staff-couch`) and Full Admin; recruits can view and print weekly sheets only when this week or the upcoming week is verified. |
 | **13** | Jan 1, 2027 | `73500ed` | **Session Recruits Roster & Recruit Intake** | Local on-device Session Recruits roster for commanders and authorized instructors, with whole-session view, editable platoon and breakout-group tabs, recruit profiles and photos, course and practical progress, and recruit self-submission that locks after submission until an administrator restores access. |
 | **14** | Jan 1, 2027 | `d4b3946` | **Stage-Based Recruit Equipment Carry Checklist & Admin Editor** | Cumulative equipment checklist in Recruit Reminders, showing newly added and carried-forward items with persistent daily checks and reset; editable stages, active stage, and equipment in Admin Console → Reminders; checklist distribution through Monthly Update Bundles; offline cache v26. |
+| **15** | Jan 1, 2027 | `d08eb73` | **Study Unit Video Links** | Direct links from Study Materials cards and individual study units to all matching videos, matched by topic; deep links open, highlight, scroll to, and play the selected video. 29 of 35 study units link to corresponding videos; units without a matching video show no video button. Offline cache v27. |
 
 ---
 
