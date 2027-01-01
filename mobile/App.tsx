@@ -296,6 +296,21 @@ function HowToScreen({ go }: { go: (n: Nav) => void }) {
 }
 
 /* ---------------- Home ---------------- */
+function PledgeOfAllegiance() {
+  return (
+    <View style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.lineStrong, borderTopWidth: 4, borderTopColor: C.navy, borderRadius: 12, padding: 16, marginBottom: 14 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+        <Text accessibilityRole="header" style={{ color: C.navy, fontSize: 19, fontWeight: "700" }}>Pledge of Allegiance</Text>
+        <Text style={{ color: C.goldInk, fontSize: 12, fontWeight: "700" }}>4 U.S.C. § 4</Text>
+      </View>
+      <Text style={{ color: C.navy, fontSize: 17, lineHeight: 27, marginBottom: 12 }}>“I pledge allegiance to the Flag of the United States of America, and to the Republic for which it stands, one Nation under God, indivisible, with liberty and justice for all.”</Text>
+      <Text style={{ color: C.slate, fontSize: 14, lineHeight: 20, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 10 }}>
+        <Text style={{ fontWeight: "700", color: C.navy }}>Recruit etiquette: </Text>In uniform, face the Flag and render the military salute; in civilian attire, stand at attention facing the Flag with your right hand over your heart.
+      </Text>
+    </View>
+  );
+}
+
 function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   const totals = useMemo(() => {
     let cards = 0, questions = 0, notes = 0, known = 0;
@@ -327,6 +342,7 @@ function HomeScreen({ state, go }: { state: AppState; go: (n: Nav) => void }) {
   ];
   return (
     <View>
+      <PledgeOfAllegiance />
       <UpdateBar state={state} open={(n) => go({ tab: "home", academy: n })} />
       <View style={a.hero}>
         <Text style={a.heroEyebrow}>FREE FOR AGENCY & RECRUIT USE</Text>
@@ -1010,6 +1026,7 @@ function ReferenceScreen({ state, commander }: { state: AppState; commander: boo
   return (
     <View>
       <PageHead eyebrow="Reference & Handbook" title="Reference & handbook" desc="Quick-reference guides drawn from the Virginia Law Enforcement & Sheriff's Office Handbook, the full handbook PDF, and official source links." />
+      <PledgeOfAllegiance />
       <View style={a.handbook}>
         <Text style={a.handbookTitle}>Virginia Law Enforcement & Sheriff's Office Handbook</Text>
         <Text style={a.handbookText}>Statutes, field procedures, radio communications, emergency resources, and detachable reminder cards. Bundled inside the app for offline use (32 pages).</Text>
