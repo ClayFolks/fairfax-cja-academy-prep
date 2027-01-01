@@ -1,0 +1,49 @@
+/* Admin Staff Info records — local-only staff personal, credential, and vehicle profiles */
+.si-page { margin-top: 14px; }
+.si-header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.si-eyebrow { color: var(--gold-ink, #7a5b12); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.76rem; }
+.si-header h2 { margin: 2px 0 4px; }
+.si-header p { margin: 0; color: #334155; }
+.si-privacy { display: flex; gap: 10px; align-items: flex-start; background: #f8f1de; border: 1px solid #e2c478; border-left: 5px solid #c9a24a; border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px; color: #1f2937; }
+.si-privacy strong { display: block; }
+.si-toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; align-items: end; margin: 8px 0; }
+.si-actions { margin: 6px 0 10px; flex-wrap: wrap; }
+.si-count { margin: 4px 0 8px; }
+.si-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.si-card { background: #fff; border: 1px solid #d6dbe3; border-top: 4px solid #0f172a; border-radius: 10px; padding: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.06); min-width: 0; }
+.si-card-head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.si-card-title h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.si-sub { color: #475569; font-size: 0.9rem; }
+.si-chip { display: inline-block; margin: 4px 4px 0 0; padding: 1px 8px; border-radius: 999px; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 700; }
+.si-chip-custom { background: #c9a24a; color: #1a1405; }
+.si-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid #c9a24a; flex: 0 0 auto; }
+.si-avatar-lg { width: 84px; height: 84px; }
+.si-initials { display: inline-flex; align-items: center; justify-content: center; background: #172540; color: #e2c478; font-weight: 700; }
+.si-sections { display: grid; gap: 8px; }
+.si-sections section { border-top: 1px solid #e5e7eb; padding-top: 6px; }
+.si-sections h4 { margin: 0 0 4px; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: #7a5b12; }
+.si-sections dl { margin: 0; display: grid; gap: 2px; }
+.si-kv { display: grid; grid-template-columns: minmax(110px, 42%) 1fr; gap: 8px; font-size: 0.92rem; }
+.si-kv dt { color: #475569; }
+.si-kv dd { margin: 0; overflow-wrap: anywhere; }
+.si-empty { color: #94a3b8; font-style: italic; }
+.si-card-actions { margin-top: 10px; }
+.si-form { margin: 12px 0 16px; border: 1px solid #c9a24a; }
+.si-fieldset { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px 12px; margin: 0 0 12px; min-width: 0; }
+.si-fieldset legend { font-weight: 700; color: #0f172a; padding: 0 6px; }
+.si-photo-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.si-hint { display: block; color: #64748b; font-size: 0.8rem; font-weight: 400; }
+.si-error { color: #991b1b; font-weight: 600; min-height: 1.2em; margin-bottom: 6px; }
+.si-print { display: none; }
+@media (max-width: 720px) {
+  .si-toolbar { grid-template-columns: 1fr; }
+  .si-list { grid-template-columns: 1fr; }
+  .si-kv { grid-template-columns: 1fr; gap: 0; margin-bottom: 4px; }
+  .si-actions .btn { flex: 1 1 auto; }
+}
+@media print {
+  body.si-printing .topbar, body.si-printing .bottomnav, body.si-printing .cmd-tabs, body.si-printing .page-head, body.si-printing .si-page > :not(.si-print), body.si-printing .admin-acting, body.si-printing footer { display: none !important; }
+  body.si-printing .si-print { display: block !important; }
+  .si-print table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .si-print th, .si-print td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; }
+}

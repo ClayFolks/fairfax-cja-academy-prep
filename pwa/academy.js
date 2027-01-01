@@ -271,7 +271,8 @@
     var isCoreTab = !tab || CMD_TABS.some(function (t) { return t[0] === tab; });
     if (tab && isCoreTab) cmdTab = tab;
     var body = "";
-    if (!isCoreTab) body = "";
+    if (tab === "staff-info") body = '<div id="staffInfoMount"></div>';
+    else if (!isCoreTab) body = "";
     else if (cmdTab === "overview") body = cmdOverview();
     else if (cmdTab === "recruits") body = '<div id="srMount"></div>';
     else if (cmdTab === "assessments") body = cmdAssessments();
@@ -285,6 +286,7 @@
     if (window.AgencyAlerts && isCoreTab && cmdTab !== "recruits") window.AgencyAlerts.mount(commander);
     else if (window.AgencyAlerts) window.AgencyAlerts.clear();
     if (cmdTab === "recruits" && window.SessionRecruits) window.SessionRecruits.mount(commander);
+    if (tab === "staff-info" && window.StaffInfo) window.StaffInfo.refresh();
   }
 
   function cmdOverview() {

@@ -83,6 +83,7 @@
       if (a === "sheets") return "sheets";
       if (!a || a === "overview") return "overview";
       if (a === "how-to") return "overview"; /* Admin & Instructor How to Use: open to every logged-in admin, instructor, and staff member */
+      if (a === "staff-info") return "overview"; /* Staff Info: every logged-in admin or instructor; the page itself limits instructors to their own profile */
       return "full";
     }
     if (n === "teams" || n === "pt") return "full";
