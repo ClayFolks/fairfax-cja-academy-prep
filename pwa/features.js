@@ -1576,7 +1576,7 @@
     if (action === "dir-delete") { if (confirm("Delete this staff member from the directory?")) { V().directory = V().directory.filter(function (d) { return d.id !== id; }); save(); H.route(); } return true; }
     if (action === "df-delete") { if (confirm("Remove this custom field from all directory entries?")) { V().directoryFields = V().directoryFields.filter(function (f) { return f.id !== id; }); save(); H.route(); } return true; }
     if (action === "rm-edit") { x = V().reminders.filter(function (r) { return r.id === id; })[0]; if (x) reminderForm(x); return true; }
-    if (action === "rm-delete") { V().reminders = V().reminders.filter(function (r) { return r.id !== id; }); save(); H.route(); return true; }
+    if (action === "rm-delete") { var yRm = window.scrollY; V().reminders = V().reminders.filter(function (r) { return r.id !== id; }); save(); H.route(); window.scrollTo(0, yRm); return true; }
     if (action === "cs-add") { customSheetForm(null); return true; }
     if (action === "cs-edit") { x = V().customSheets.filter(function (c) { return c.id === id; })[0]; if (x) customSheetForm(x); return true; }
     if (action === "cs-delete") { if (confirm("Delete this custom sheet?")) { V().customSheets = V().customSheets.filter(function (c) { return c.id !== id; }); save(); location.hash = "#/sheets"; H.route(); } return true; }
@@ -1704,7 +1704,7 @@
       var rid = f.getAttribute("data-id");
       var rem = { id: rid || uid("rm"), category: fd.get("category") || "officer-safety", text: text.slice(0, 400) };
       if (rid) V().reminders = V().reminders.map(function (y) { return y.id === rid ? rem : y; }); else V().reminders.push(rem);
-      save(); H.closeModal(); H.route(); toast("Reminder saved."); return true;
+      var yRm = window.scrollY; save(); H.closeModal(); H.route(); window.scrollTo(0, yRm); toast("Reminder saved."); return true;
     }
     if (f.id === "gymForm" || f.id === "gymEditForm") {
       var gid = f.getAttribute("data-id");

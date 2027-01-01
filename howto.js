@@ -45,9 +45,23 @@
   }
 
   /* ---------------- Recruit guide (public) ---------------- */
-  function view() {
+  function viewAdminStandalone() {
+    var main = document.getElementById("main");
+    if (!main) return;
+    main.innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Admin &amp; Instructor Guide · 4th Edition · Session 93</div><h1>Admin &amp; Instructor How to Use</h1>' +
+      '<p>You are signed in to Admin Mode. This guide covers the Admin Console, staff tab access, equipment checklist, scheduling, and academy tools.</p></div>' +
+      '<div class="page-actions"><a class="btn" href="#/commander">Open Admin Console</a><a class="btn secondary small" href="#/how-to/recruit">Preview Recruit Guide</a></div></div>' +
+      adminGuideHtml();
+    var inserted = main.querySelector("#adminHowTo");
+    if (inserted) inserted.setAttribute("data-full-admin", isFullAdmin() ? "1" : "0");
+    bindJump(main);
+  }
+
+  function view(previewRecruit) {
     var main = document.getElementById("main");
     main.innerHTML =
+      (previewRecruit && isAdmin() ? '<div class="card" id="adminRecruitPreviewBar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px"><span><b>Previewing Recruit Guide</b> — Recruits see this page when logged out.</span><a class="btn small" href="#/how-to">← Back to Admin &amp; Instructor Guide</a></div>' : "") +
       '<div class="page-head"><div><div class="eyebrow">Recruit Guide · 4th Edition · Session 93</div><h1>How to Use Academy Prep</h1>' +
       '<p>A quick guide for recruits. Everything here works offline after the first visit, and your progress stays on this device.</p></div>' +
       '<div class="page-actions"><a class="btn secondary" href="#/home">Back to Home</a></div></div>' +
@@ -326,8 +340,15 @@
       });
     }
     var more = document.querySelector(".more-grid");
-    if (more && !more.querySelector('a[href="#/how-to"]')) {
-      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Recruit guide: study tools, install, and offline use</small></a>");
+    if (more) {
+      var moreLink = more.querySelector('a[href="#/how-to"]');
+      var moreDesc = isAdmin() ? "Admin &amp; Instructor guide: console, staff access, and tools" : "Recruit guide: study tools, install, and offline use";
+      if (!moreLink) {
+        more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>" + moreDesc + "</small></a>");
+      } else {
+        var sm = moreLink.querySelector("small");
+        if (sm) sm.innerHTML = moreDesc;
+      }
     }
     // Admin guide links exist only while Admin Mode is on.
     if (!isAdmin()) {
@@ -337,8 +358,13 @@
 
   function decorateHome() {
     var main = document.getElementById("main");
-    if (!main || main.querySelector("#howToHome")) return;
-    var html = '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">New here?</div><h3>How to Use Academy Prep</h3><p>Install on your phone, study with flashcards and practice exams, find videos, and use the app offline.</p></div><span class="go">Open guide →</span></a>';
+    if (!main) return;
+    var existing = main.querySelector("#howToHome");
+    if (existing) existing.remove();
+    var admin = isAdmin();
+    var html = admin
+      ? '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">Admin Mode</div><h3>Admin &amp; Instructor How to Use</h3><p>Console tabs, staff tab access, weekly schedule verification, equipment checklist, and session tools.</p></div><span class="go">Open Admin guide →</span></a>'
+      : '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">New here?</div><h3>How to Use Academy Prep</h3><p>Install on your phone, study with flashcards and practice exams, find videos, and use the app offline.</p></div><span class="go">Open guide →</span></a>';
     var hero = main.querySelector(".hero");
     if (hero) hero.insertAdjacentHTML("afterend", html); else main.insertAdjacentHTML("afterbegin", html);
   }
@@ -348,7 +374,11 @@
     if (!UI) { setTimeout(install, 30); return; }
     var origGuard = UI.guard;
     UI.guard = function (r) {
-      if (r && r.name === "how-to") { view(); return true; }
+      if (r && r.name === "how-to") {
+        if (isAdmin() && r.a !== "recruit") { viewAdminStandalone(); return true; }
+        view(r.a === "recruit");
+        return true;
+      }
       return origGuard ? origGuard(r) : false;
     };
     var origAfter = UI.afterRender;

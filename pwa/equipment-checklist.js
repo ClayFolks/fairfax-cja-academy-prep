@@ -239,25 +239,25 @@
 
   function itemForm(kind, it) {
     var edit = kind === "save-item";
-    return '<form class="eq-form" data-eq-form="' + kind + '"' + (it ? ' data-eq-id="' + esc(it.id) + '"' : "") + ">" +
+    return '<form class="eq-form" action="javascript:void(0)" data-eq-form="' + kind + '"' + (it ? ' data-eq-id="' + esc(it.id) + '"' : "") + ">" +
       '<label class="field eq-grow">' + (edit ? "Equipment item" : "New equipment item") + '<input type="text" name="name" maxlength="160" required value="' + esc(it ? it.name : "") + '" placeholder="e.g., Reflective gloves"></label>' +
       '<label class="field eq-grow">Carry note (optional)<input type="text" name="note" maxlength="240" value="' + esc(it ? it.note : "") + '" placeholder="Short instruction for recruits"></label>' +
       '<label class="field">Requirement<select name="required"><option value="yes"' + (!it || it.required ? " selected" : "") + '>Required</option><option value="no"' + (it && !it.required ? " selected" : "") + ">Optional</option></select></label>" +
       '<div class="eq-form-actions"><button type="submit" class="btn small">' + (edit ? "Save Item" : "+ Add Item") + "</button>" + (edit ? btn("cancel-item", "Cancel") : "") + "</div></form>";
   }
 
-  function adminHtml() {
+  function adminInnerHtml() {
     var d = data();
     if (!canEdit()) {
       var ai = Math.max(0, indexOf(d, d.activeStageId));
-      return '<section class="section-card" id="equipmentChecklistAdmin"><h2>Recruit Equipment Carry Checklist</h2><p class="muted">Current active stage: <strong>' + esc(label(d.stages[ai], ai)) + '</strong>. Only Full Admin and staff with Reminders access can edit this checklist.</p><a class="btn secondary small" href="#/reminders">View Equipment Checklist</a></section>';
+      return '<h2>Recruit Equipment Carry Checklist</h2><p class="muted">Current active stage: <strong>' + esc(label(d.stages[ai], ai)) + '</strong>. Only Full Admin and staff with Reminders access can edit this checklist.</p><a class="btn secondary small" href="#/reminders">View Equipment Checklist</a>';
     }
     var idx = editingStage ? indexOf(d, editingStage) : -1;
     if (idx < 0) idx = Math.max(0, indexOf(d, d.activeStageId));
     var s = d.stages[idx];
     editingStage = s.id;
-    var html = '<section class="section-card eq-admin" id="equipmentChecklistAdmin"><div class="eq-admin-head"><div><div class="eq-admin-eyebrow">Recruit Reminders</div><h2>Recruit Equipment Carry Checklist</h2><p class="muted small">Manage the equipment recruits carry at each training stage. Each stage adds to all earlier stages.</p></div><a class="btn secondary small" href="#/reminders">View Recruit Checklist</a></div>';
-    html += '<form class="eq-active-form" data-eq-form="active"><label class="field">Current Active Stage<select name="activeStageId" id="eqActiveStage">' +
+    var html = '<div class="eq-admin-head"><div><div class="eq-admin-eyebrow">Recruit Reminders</div><h2>Recruit Equipment Carry Checklist</h2><p class="muted small">Manage the equipment recruits carry at each training stage. Each stage adds to all earlier stages.</p></div><a class="btn secondary small" href="#/reminders">View Recruit Checklist</a></div>';
+    html += '<form class="eq-active-form" action="javascript:void(0)" data-eq-form="active"><label class="field">Current Active Stage<select name="activeStageId" id="eqActiveStage">' +
       d.stages.map(function (st, i) { return '<option value="' + esc(st.id) + '"' + (st.id === d.activeStageId ? " selected" : "") + ">" + esc(label(st, i)) + "</option>"; }).join("") +
       '</select></label><p class="muted small">Recruits open this stage by default. Changes are saved on this device; distribute them to other devices with a <a href="#/updates">Monthly Update Bundle</a>.</p></form>';
 
@@ -267,11 +267,11 @@
         btn("stage-up", "↑", st.id, "secondary", ' aria-label="Move ' + esc(label(st, i)) + ' up"' + (i === 0 ? " disabled" : "")) +
         btn("stage-down", "↓", st.id, "secondary", ' aria-label="Move ' + esc(label(st, i)) + ' down"' + (i === d.stages.length - 1 ? " disabled" : "")) +
         "</div></li>";
-    }).join("") + '</ol><form class="eq-add-stage" data-eq-form="add-stage"><label class="field">New stage name<input type="text" name="name" maxlength="100" required placeholder="e.g., Field Training Preparation"></label><button type="submit" class="btn small gold">+ Add Stage</button></form></div>';
+    }).join("") + '</ol><form class="eq-add-stage" action="javascript:void(0)" data-eq-form="add-stage"><label class="field">New stage name<input type="text" name="name" maxlength="100" required placeholder="e.g., Field Training Preparation"></label><button type="submit" class="btn small gold">+ Add Stage</button></form></div>';
 
     html += '<div class="eq-stage-editor"><div class="eq-editor-top"><h3>Edit ' + esc(label(s, idx)) + "</h3>" +
       (s.id === d.activeStageId ? '<span class="chip ok">Current active stage</span>' : btn("set-active", "Set as Active Stage", s.id)) + "</div>" +
-      '<form class="eq-rename" data-eq-form="rename-stage" data-eq-id="' + esc(s.id) + '"><label class="field">Stage name<input type="text" name="name" maxlength="100" required value="' + esc(s.name) + '"></label><button type="submit" class="btn small secondary">Rename Stage</button>' +
+      '<form class="eq-rename" action="javascript:void(0)" data-eq-form="rename-stage" data-eq-id="' + esc(s.id) + '"><label class="field">Stage name<input type="text" name="name" maxlength="100" required value="' + esc(s.name) + '"></label><button type="submit" class="btn small secondary">Rename Stage</button>' +
       btn("stage-delete", "Delete Stage", s.id, "danger", d.stages.length === 1 ? " disabled" : "") + "</form>" +
       '<ul class="eq-admin-items">' + s.items.map(function (it, i) {
         if (editingItem === it.id) return '<li class="eq-editing">' + itemForm("save-item", it) + "</li>";
@@ -282,13 +282,24 @@
       }).join("") + "</ul>" + (!s.items.length ? '<p class="eq-empty">No equipment in this stage yet. Add the first item below.</p>' : "") +
       '<div class="eq-add-item"><h3>Add equipment to Stage ' + (idx + 1) + "</h3>" + itemForm("add-item", null) + "</div></div></div>";
     html += '<div class="eq-admin-foot"><span class="muted small">Restore the five default stages and their equipment. Recruit daily checks are personal and are never included in update bundles.</span>' +
-      btn("reset-default", "Reset to Default Checklist", null, "danger") + "</div></section>";
+      btn("reset-default", "Reset to Default Checklist", null, "danger") + "</div>";
     return html;
+  }
+  function adminHtml() {
+    return '<section class="section-card' + (canEdit() ? " eq-admin" : "") + '" id="equipmentChecklistAdmin">' + adminInnerHtml() + "</section>";
   }
 
   function rerenderAdmin() {
     var el = document.getElementById("equipmentChecklistAdmin");
-    if (el) { var y = window.scrollY; el.outerHTML = adminHtml(); window.scrollTo(0, y); }
+    if (!el) return;
+    var y = window.scrollY;
+    var prevH = el.offsetHeight;
+    if (prevH > 0) el.style.minHeight = prevH + "px";
+    el.className = "section-card" + (canEdit() ? " eq-admin" : "");
+    el.innerHTML = adminInnerHtml();
+    el.style.minHeight = "";
+    window.scrollTo(0, y);
+    if (window.requestAnimationFrame) window.requestAnimationFrame(function () { window.scrollTo(0, y); });
   }
   function rerenderRecruit() {
     var el = document.getElementById("equipmentChecklist");
@@ -314,6 +325,7 @@
   function onClick(e) {
     var t = e.target.closest && e.target.closest("[data-eq]");
     if (!t || !H) return;
+    e.preventDefault();
     var action = t.getAttribute("data-eq");
     var id = t.getAttribute("data-eq-id");
     var d = data();
@@ -384,11 +396,8 @@
     }
   }
 
-  function onSubmit(e) {
-    var f = e.target;
-    if (!f || !f.getAttribute || !f.getAttribute("data-eq-form") || !H) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
+  function handleEqForm(f) {
+    if (!f || !f.getAttribute || !f.getAttribute("data-eq-form") || !H) return false;
     if (!canEdit()) { H.toast("You do not have permission to edit the equipment checklist."); return; }
     var kind = f.getAttribute("data-eq-form");
     var d = data();
@@ -429,6 +438,15 @@
         commit(d, "Equipment item added.");
       }
     }
+    return true;
+  }
+  function onSubmit(e) {
+    var f = e.target;
+    if (!f || !f.getAttribute || !f.getAttribute("data-eq-form") || !H) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    try { handleEqForm(f); } catch (err) { console.error("Equipment checklist submit failed", err); }
   }
 
   function homeHtml() {
@@ -473,6 +491,14 @@
     };
     var origAfter = UI.afterRender;
     UI.afterRender = function (r) { origAfter(r); afterRender(r); };
+    var origSubmit = UI.handleSubmit;
+    UI.handleSubmit = function (f) {
+      if (f && f.getAttribute && f.getAttribute("data-eq-form") && H) {
+        try { handleEqForm(f); } catch (err) { console.error("Equipment checklist submit failed", err); }
+        return true;
+      }
+      return origSubmit ? origSubmit(f) : false;
+    };
     document.addEventListener("click", onClick);
     document.addEventListener("submit", onSubmit, true);
     document.addEventListener("change", function (e) {
@@ -490,7 +516,8 @@
         d.activeStageId = t.value; editingStage = t.value; editingItem = null; viewed = null;
         commit(d, "Current active stage updated.");
         var sel = document.getElementById("eqActiveStage");
-        if (sel) sel.focus({ preventScroll: true });
+        var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        if (sel && !coarse) sel.focus({ preventScroll: true });
       }
     });
     window.addEventListener("storage", function (e) {

@@ -254,9 +254,11 @@
       setTimeout(openPinModal, 50);
       return;
     }
-    if (tab && CMD_TABS.some(function (t) { return t[0] === tab; })) cmdTab = tab;
+    var isCoreTab = !tab || CMD_TABS.some(function (t) { return t[0] === tab; });
+    if (tab && isCoreTab) cmdTab = tab;
     var body = "";
-    if (cmdTab === "overview") body = cmdOverview();
+    if (!isCoreTab) body = "";
+    else if (cmdTab === "overview") body = cmdOverview();
     else if (cmdTab === "recruits") body = '<div id="srMount"></div>';
     else if (cmdTab === "assessments") body = cmdAssessments();
     else if (cmdTab === "locks") body = cmdLocks();
@@ -265,8 +267,8 @@
     else if (cmdTab === "timelapse") body = cmdTimelapse();
     else body = cmdSettings();
     H.main().innerHTML = H.pageHead("Instructor / Admin Mode", "Admin Console", "Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse.") +
-      '<div class="tabs cmd-tabs" role="tablist">' + CMD_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (t[0] === cmdTab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join("") + "</div>" + body;
-    if (window.AgencyAlerts && cmdTab !== "recruits") window.AgencyAlerts.mount(commander);
+      '<div class="tabs cmd-tabs" role="tablist">' + CMD_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (isCoreTab && t[0] === cmdTab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join("") + "</div>" + body;
+    if (window.AgencyAlerts && isCoreTab && cmdTab !== "recruits") window.AgencyAlerts.mount(commander);
     else if (window.AgencyAlerts) window.AgencyAlerts.clear();
     if (cmdTab === "recruits" && window.SessionRecruits) window.SessionRecruits.mount(commander);
   }
@@ -556,12 +558,12 @@
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/recruits$/.test(location.hash) ? "#/commander/recruits" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/[a-z0-9-]+(?:[/?]|$)/i.test(location.hash) ? location.hash.split("?")[0] : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
         return true;
       }
       if (C.checkPin(A(), pin)) {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/recruits$/.test(location.hash) ? "#/commander/recruits" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/[a-z0-9-]+(?:[/?]|$)/i.test(location.hash) ? location.hash.split("?")[0] : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }
