@@ -17,6 +17,11 @@
   function bullets(items) {
     return '<ul class="howto-list">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
   }
+  function isFullAdmin() {
+    if (!isAdmin()) return false;
+    if (window.StaffAccess && typeof window.StaffAccess.canAdminTab === "function") return !!window.StaffAccess.canAdminTab("full");
+    try { return !sessionStorage.getItem("fccja-acting-as"); } catch (e) { return true; }
+  }
   function isAdmin() {
     var ui = window.AcademyUI;
     if (ui && ui.isCommander) return !!ui.isCommander();
@@ -125,7 +130,7 @@
       '<p>This guide is only visible inside the Admin Console after logging in to Admin Mode. It is available to <b>Full Admin</b> and to logged-in <b>instructors and staff</b>. Recruits never see it.</p>' +
       '<p class="muted small">Each section says who can use it: <b>Full Admin only</b>, or <b>Full Admin and staff with the matching tab access</b>. Staff without access to a tab can still read that tab, but its edit buttons are hidden.</p></div>' +
       '<nav class="howto-jump" aria-label="Admin &amp; Instructor How to Use sections">' +
-        '<a href="#ahowto-login">Login &amp; Exit</a><a href="#ahowto-roles">Roles &amp; Staff Tab Access</a><a href="#ahowto-alerts">Agency Update Alerts</a><a href="#ahowto-schedule">Scheduling &amp; Holidays</a><a href="#ahowto-exams">Exams &amp; Retakes</a><a href="#ahowto-locks">Lock / Unlock</a><a href="#ahowto-updates">Monthly Update Bundles</a><a href="#ahowto-timelapse">Session Timelapse</a><a href="#ahowto-directory">Directory &amp; Reminders</a><a href="#ahowto-print">Print Schedule Sheets</a><a href="#ahowto-content">Content, Tele-Course &amp; Sheets</a><a href="#ahowto-it">IT &amp; Source Code</a>' +
+        '<a href="#ahowto-login">Login &amp; Exit</a><a href="#ahowto-roles">Roles &amp; Staff Tab Access</a><a href="#ahowto-alerts">Agency Update Alerts</a><a href="#ahowto-schedule">Scheduling &amp; Holidays</a><a href="#ahowto-exams">Exams &amp; Retakes</a><a href="#ahowto-locks">Lock / Unlock</a><a href="#ahowto-updates">Monthly Update Bundles</a><a href="#ahowto-timelapse">Session Timelapse</a><a href="#ahowto-directory">Directory &amp; Reminders</a><a href="#ahowto-print">Print Schedule Sheets</a><a href="#ahowto-content">Content, Tele-Course &amp; Sheets</a>' + (isFullAdmin() ? '<a href="#ahowto-it">IT &amp; Source Code</a>' : '') +
       '</nav>' +
 
       section("ahowto-login", "Everyone in Admin Mode", "Logging in &amp; exiting Admin Mode",
@@ -234,10 +239,10 @@
           "Share these changes with other devices through a Monthly Offline Update Bundle."
         ])) +
 
-      section("ahowto-it", "For agency IT", "IT &amp; Source Code",
+      (isFullAdmin() ? section("ahowto-it", "Full Admin only · For agency IT", "IT &amp; Source Code",
         '<p>Source code and release files: <a href="' + REPO + '" target="_blank" rel="noopener">github.com/ClayFolks/fairfax-cja-academy-prep</a></p>' +
         '<p>The app is a static offline web app. It can be hosted on any web server or moved to an agency domain without code changes.</p>' +
-        '<p class="credit"><b>Built by ClayFolks</b></p>') +
+        '<p class="credit"><b>Built by ClayFolks</b></p>') : '') +
       '</div>';
   }
 
@@ -268,10 +273,17 @@
     });
     link.classList.add("active");
     link.setAttribute("aria-selected", "true");
-    if (!main.querySelector("#adminHowTo")) {
+    var guide = main.querySelector("#adminHowTo");
+    if (guide && (guide.getAttribute("data-full-admin") === "1") !== isFullAdmin()) {
+      guide.remove();
+      guide = null;
+    }
+    if (!guide) {
       var node = tabs.nextSibling;
       while (node) { var nx = node.nextSibling; node.remove(); node = nx; }
       tabs.insertAdjacentHTML("afterend", adminGuideHtml());
+      var inserted = main.querySelector("#adminHowTo");
+      if (inserted) inserted.setAttribute("data-full-admin", isFullAdmin() ? "1" : "0");
       bindJump(main);
     }
     main.querySelectorAll(".staff-access-notice[data-access-key]").forEach(function (n) {

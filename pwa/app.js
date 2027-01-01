@@ -288,6 +288,88 @@
     return '<a class="card feature" href="' + href + '"><h3>' + title + "</h3><p>" + desc + '</p><span class="go">Open →</span></a>';
   }
 
+  /* DUI / SFST Illustrated Handbook card: first thing on Study Materials and Reference & Handbook. */
+  var DUI_PDF = "handbook/Field_Sobriety_Testing_Illustrated_Handbook.pdf";
+  function duiHandbookCard(place) {
+    return '<section class="dui-feature" id="duiHandbookSection-' + place + '" aria-labelledby="duiHandbookTitle-' + place + '">' +
+      '<div class="card dui-feature-card" id="duiHandbookCard-' + place + '">' +
+      '<div class="dui-feature-copy"><div class="unit-meta"><span class="chip gold">PDF</span><span class="chip">42 pages</span><span class="chip">7.2 MB</span><span class="chip">Illustrated Handbook</span></div>' +
+      '<h2 class="dui-feature-title" id="duiHandbookTitle-' + place + '">DUI / SFST Illustrated Handbook (PDF)</h2>' +
+      '<p class="muted dui-feature-desc">Illustrated 42-page guide to the NHTSA standardized field sobriety tests (SFSTs): Horizontal Gaze Nystagmus (HGN), Walk-and-Turn, and One-Leg Stand, plus DUI clues, scoring, report writing, and testimony.</p></div>' +
+      '<div class="btn-row dui-feature-actions"><a class="btn gold" data-dui-open href="' + DUI_PDF + '" target="_blank" rel="noopener" aria-label="Open DUI / SFST Illustrated Handbook PDF">Open PDF</a>' +
+      '<a class="btn secondary" data-dui-download href="' + DUI_PDF + '" download="Field_Sobriety_Testing_Illustrated_Handbook.pdf" aria-label="Download DUI / SFST Illustrated Handbook PDF">Download PDF</a></div>' +
+      '</div></section>';
+  }
+
+  /* IT & Source Code is Full Admin only. Recruits, logged-out visitors, and staff acting in Admin Mode never get it in the DOM. */
+  var SOURCE_REPO = "https://github.com/ClayFolks/fairfax-cja-academy-prep";
+  function isLoggedInCommander() {
+    try { return sessionStorage.getItem("fccja-role") === "commander"; } catch (e) { return false; }
+  }
+  function isFullAdminNow() {
+    if (!isLoggedInCommander()) return false;
+    if (window.StaffAccess && typeof window.StaffAccess.canAdminTab === "function") return !!window.StaffAccess.canAdminTab("full");
+    try { return !sessionStorage.getItem("fccja-acting-as"); } catch (e) { return true; }
+  }
+  function adminItCard(place) {
+    return '<div class="card admin-it-card" id="adminItCard-' + place + '" data-admin-it="1"><h2>IT &amp; Source Code (GitHub)</h2>' +
+      '<p class="muted">Full Admin only. Source code and release package for Fairfax County IT review.</p>' +
+      '<p><a class="btn secondary" href="' + SOURCE_REPO + '" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a></p>' +
+      '<p class="muted small">' + SOURCE_REPO + '</p><p class="credit"><b>Built by ClayFolks</b></p></div>';
+  }
+  function syncAdminOnlySource() {
+    var full = isFullAdminNow();
+    var credit = document.querySelector("footer .credit");
+    if (credit) {
+      var hasLink = !!credit.querySelector("a");
+      if (full && !hasLink) credit.innerHTML = 'Built by <a href="' + SOURCE_REPO + '" target="_blank" rel="noopener">ClayFolks</a>';
+      if (!full && hasLink) credit.textContent = "Built by ClayFolks";
+    }
+    var about = document.getElementById("aboutCredit");
+    if (about) {
+      if (!full) {
+        about.querySelectorAll('a[href*="github.com"]').forEach(function (a) {
+          var span = document.createElement("span");
+          span.textContent = a.textContent;
+          a.replaceWith(span);
+        });
+      } else if (!about.querySelector('a[href*="github.com"]')) {
+        var walker = document.createTreeWalker(about, NodeFilter.SHOW_TEXT);
+        var node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue.trim() === "ClayFolks") {
+            var link = document.createElement("a");
+            link.href = SOURCE_REPO; link.target = "_blank"; link.rel = "noopener"; link.textContent = "ClayFolks";
+            node.parentNode.replaceChild(link, node);
+            break;
+          }
+        }
+      }
+    }
+    var main = document.getElementById("main");
+    if (!main) return;
+    var h = (location.hash || "#/home").replace(/^#\/?/, "");
+    var parts = h.split("?")[0].split("/").filter(Boolean);
+    var tab = parts[1] || "overview";
+    var place = "";
+    if (parts[0] === "commander" && isLoggedInCommander()) {
+      if (tab === "settings") place = "settings";
+      else if (tab === "overview") place = "overview";
+    }
+    var existing = Array.prototype.slice.call(main.querySelectorAll("[data-admin-it]"));
+    if (!full || !place) { existing.forEach(function (el) { el.remove(); }); return; }
+    if (main.querySelector("#adminItCard-" + place)) return;
+    existing.forEach(function (el) { el.remove(); });
+    if (place === "settings") {
+      var grid = main.querySelector(".grid.grid-2");
+      if (grid) grid.insertAdjacentHTML("beforeend", adminItCard(place));
+      else main.insertAdjacentHTML("beforeend", adminItCard(place));
+    } else {
+      var tabs = main.querySelector(".cmd-tabs");
+      if (tabs) tabs.insertAdjacentHTML("afterend", adminItCard(place));
+    }
+  }
+
   var studyQuery = "";
   function unitMatches(u, q) {
     if (!q) return true;
@@ -299,7 +381,8 @@
     return q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return text.indexOf(w) >= 0; });
   }
   function viewStudy() {
-    main.innerHTML = pageHead("Study Materials Hub", "Virginia academy study units", "Thirty-five units covering constitutional law, Virginia criminal law, procedure, and professionalism. Every unit is open.") +
+    main.innerHTML = duiHandbookCard("study") +
+      pageHead("Study Materials Hub", "Virginia academy study units", "Thirty-five units covering constitutional law, Virginia criminal law, procedure, and professionalism. Every unit is open.") +
       '<div class="toolbar"><label class="field grow">Search study materials<input type="search" id="studySearch" placeholder="Search topics, rules, statutes, or cases (e.g., Edwards, § 18.2-57.2, burglary)" value="' + esc(studyQuery) + '"></label></div>' +
       '<div id="studyResults"></div>';
     var input = document.getElementById("studySearch");
@@ -310,18 +393,6 @@
     var box = document.getElementById("studyResults");
     var q = studyQuery.trim();
     var html = "";
-    var duiPdf = "handbook/Field_Sobriety_Testing_Illustrated_Handbook.pdf";
-    var duiDescription = "Illustrated 42-page guide to the NHTSA standardized field sobriety tests (SFSTs): Horizontal Gaze Nystagmus (HGN), Walk-and-Turn, and One-Leg Stand. Also covers driving and personal-contact DUI clues, medical considerations, scoring, report writing, and testimony, aligned with Virginia DCJS academy training.";
-    var duiSearch = ("DUI / SFST Illustrated Handbook (PDF) DWI driving under the influence field sobriety testing " + duiDescription).toLowerCase();
-    var duiMatch = !q || q.toLowerCase().split(/\s+/).filter(Boolean).every(function (w) { return duiSearch.indexOf(w) >= 0; });
-    var duiHtml = duiMatch ? '<section class="group" id="duiHandbookSection" aria-labelledby="duiHandbookTitle"><div class="group-head"><h2>Illustrated Handbooks</h2></div>' +
-      '<div class="card" id="duiHandbookCard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border-left:4px solid var(--gold)">' +
-      '<div style="flex:1 1 320px;min-width:0"><div class="unit-meta"><span class="chip gold">PDF</span><span class="chip">42 pages</span><span class="chip">7.2 MB</span></div>' +
-      '<h3 id="duiHandbookTitle" style="margin:10px 0 6px">DUI / SFST Illustrated Handbook (PDF)</h3>' +
-      '<p class="muted" style="margin:0">' + duiDescription + '</p></div>' +
-      '<div class="btn-row"><a class="btn gold" id="duiHandbookOpen" href="' + duiPdf + '" target="_blank" rel="noopener" aria-label="Open DUI / SFST Illustrated Handbook PDF">Open PDF</a>' +
-      '<a class="btn secondary" id="duiHandbookDownload" href="' + duiPdf + '" download="Field_Sobriety_Testing_Illustrated_Handbook.pdf" aria-label="Download DUI / SFST Illustrated Handbook PDF">Download PDF</a></div>' +
-      '</div></section>' : "";
     var total = 0;
     GROUPS.forEach(function (g) {
       var units = g.units.map(unitById).filter(Boolean).filter(function (u) { return unitMatches(u, q); });
@@ -334,9 +405,9 @@
     GROUPS.forEach(function (g) { g.units.forEach(function (id) { grouped[id] = true; }); });
     var others = DATA.units.filter(function (u) { return !grouped[u.id] && unitMatches(u, q); });
     if (others.length) { total += others.length; html += '<section class="group"><div class="group-head"><h2>Additional units</h2></div><div class="unit-list">' + others.map(unitCard).join("") + "</div></section>"; }
-    if (!total) html = duiMatch ? "" : '<div class="card empty">No study material matches “' + esc(q) + '”.</div>';
+    if (!total) html = '<div class="card empty">No study material matches “' + esc(q) + '”.</div>';
     else if (q) html = '<p class="muted small">' + total + " unit" + (total === 1 ? "" : "s") + " match “" + esc(q) + "”.</p>" + html;
-    box.innerHTML = duiHtml + html;
+    box.innerHTML = html;
   }
   function unitCard(u) {
     var m = unitMastery(u);
@@ -713,14 +784,15 @@
   /* ---------------- Reference ---------------- */
   var refQuery = "";
   function viewReference() {
-    main.innerHTML = pageHead("Reference & Handbook", "Reference & handbook", "Quick-reference guides drawn from the Virginia Law Enforcement &amp; Sheriff's Office Handbook, the full handbook PDF, and official source links.") +
+    main.innerHTML = duiHandbookCard("reference") +
+      pageHead("Reference & Handbook", "Reference & handbook", "Quick-reference guides drawn from the Virginia Law Enforcement &amp; Sheriff's Office Handbook, the full handbook PDF, and official source links.") +
       pledgeCard("reference") +
       '<div class="handbook-banner"><div class="handbook-cover"><b>Virginia Law Enforcement &amp; Sheriff\'s Office</b>Handbook<br>32 pages</div><div><h2>Virginia Law Enforcement &amp; Sheriff\'s Office Handbook</h2><p>Statutes, field procedures, radio communications, emergency resources, and detachable reminder cards. Bundled with this app and available offline once the app has loaded.</p>' +
       '<div class="btn-row"><a class="btn gold" id="handbookOpen" href="' + HANDBOOK_PDF + '" target="_blank" rel="noopener">Open handbook (PDF)</a><a class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)" href="' + HANDBOOK_PDF + '" download>Download PDF</a></div></div></div>' +
       '<div class="toolbar"><label class="field grow">Search quick reference<input type="search" id="refSearch" placeholder="Search reference guides" value="' + esc(refQuery) + '"></label></div>' +
       '<div id="refResults"></div>' +
       '<h2 style="margin-top:26px">Official Reference Library</h2><p class="muted small">External links open official sources and need an internet connection.</p><div class="grid grid-2" id="libGroups"></div>' +
-      '<h2 style="margin-top:26px">IT &amp; Source Code (GitHub)</h2><div class="card lib-group"><div class="lib-entry"><a href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a><p>Source code and release package for Fairfax County IT review: https://github.com/ClayFolks/fairfax-cja-academy-prep</p></div></div>';
+      '';
     document.getElementById("refSearch").addEventListener("input", function (e) { refQuery = e.target.value; renderRef(); });
     renderRef();
     document.getElementById("libGroups").innerHTML = DATA.library.map(function (g) {
@@ -745,9 +817,8 @@
     main.innerHTML = pageHead("Backup & Settings", "Backup & settings", "Progress, flashcard status, exam history, and the schedule are stored only on this device.") +
       '<div class="grid grid-2"><div class="card"><h2>Backup and restore</h2><p class="muted">Save a JSON backup of all progress and the current schedule, or restore one.</p><div class="btn-row"><button class="btn" data-action="backup-export">Download backup (JSON)</button><button class="btn secondary" data-action="backup-import">Restore backup (JSON)</button></div></div>' +
       '<div class="card"><h2>Install on a phone</h2><p class="muted"><b>iPhone / iPad:</b> open this app in Safari, tap Share, then <b>Add to Home Screen</b>.</p><p class="muted"><b>Android:</b> open this app in Chrome, tap the menu, then <b>Install app</b> or <b>Add to Home screen</b>.</p><p class="muted small" id="swStatus">Checking offline support…</p></div>' +
-      '<div class="card" id="aboutCredit"><h2>About</h2><p>Fairfax County Criminal Justice Academy Prep · 4th Edition.</p><p>Built by <a href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">ClayFolks</a></p></div>' +
+      '<div class="card" id="aboutCredit"><h2>About</h2><p>Fairfax County Criminal Justice Academy Prep · 4th Edition.</p><p>Built by <span>ClayFolks</span></p></div>' +
       '<div class="card"><h2>Academy &amp; Training Reference Notice</h2><p><b>Fairfax County Criminal Justice Academy Prep · 4th Edition</b></p><p>' + esc(NOTICE) + '.</p><p class="muted">The Fairfax County Criminal Justice Academy (FCCJA) is an official Virginia Department of Criminal Justice Services (DCJS)–chartered government law enforcement and corrections training academy. It serves its member agencies: the Fairfax County Police Department, Fairfax County Sheriff\'s Office, Town of Vienna Police Department, and Town of Herndon Police Department. Statutory text and agency policies are subject to legislative and administrative updates. Recruits and officers should always verify current statutory language on the Virginia Legislative Information System (law.lis.virginia.gov) and follow current Fairfax County CJA and member-agency General Orders / SOPs.</p></div>' +
-      '<div class="card"><h2>IT &amp; Source Code (GitHub)</h2><p class="muted">Source code and release package for Fairfax County IT review.</p><p><a class="btn secondary" href="https://github.com/ClayFolks/fairfax-cja-academy-prep" target="_blank" rel="noopener">IT &amp; Source Code (GitHub)</a></p><p class="muted small">https://github.com/ClayFolks/fairfax-cja-academy-prep</p></div>' +
       '<div class="card"><h2>Reset</h2><p class="muted">Clear study progress and exam history on this device. The schedule is managed separately in the Schedule tab.</p><button class="btn danger" data-action="reset-progress">Reset study progress</button></div></div>';
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.getRegistration().then(function (reg) {
@@ -1047,8 +1118,31 @@
   });
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    // When an updated service worker takes over a page controlled by an older one, reload once so the new app files are shown.
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloadingForUpdate = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (!hadController || reloadingForUpdate) return;
+      reloadingForUpdate = true;
+      try {
+        if (sessionStorage.getItem("fccja-sw-reload") === "v22") return;
+        sessionStorage.setItem("fccja-sw-reload", "v22");
+      } catch (e) { /* Reload anyway. */ }
+      window.location.reload();
+    });
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function (err) { console.warn("Service worker registration failed", err); });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        if (reg && reg.update) reg.update().catch(function () {});
+      }).catch(function (err) { console.warn("Service worker registration failed", err); });
     });
   }
+
+  // Keep Full Admin-only IT & Source Code out of every recruit / logged-out view, including after login, logout, or Acting as changes.
+  window.addEventListener("hashchange", function () { setTimeout(syncAdminOnlySource, 0); setTimeout(syncAdminOnlySource, 250); });
+  document.addEventListener("click", function () { setTimeout(syncAdminOnlySource, 60); setTimeout(syncAdminOnlySource, 350); });
+  document.addEventListener("change", function () { setTimeout(syncAdminOnlySource, 60); setTimeout(syncAdminOnlySource, 350); });
+  document.addEventListener("submit", function () { setTimeout(syncAdminOnlySource, 350); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncAdminOnlySource); else syncAdminOnlySource();
+  window.addEventListener("load", function () { syncAdminOnlySource(); setTimeout(syncAdminOnlySource, 500); });
+
 })();

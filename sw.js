@@ -1,5 +1,5 @@
 /* Fairfax County Criminal Justice Academy Prep offline service worker — 4th Edition */
-const CACHE = "fccja-academy-prep-v21";
+const CACHE = "fccja-academy-prep-v22";
 const VIDEO_CACHE = "fccja-academy-videos-v1";
 const ASSETS = [
   "./",
@@ -300,6 +300,20 @@ self.addEventListener("fetch", (event) => {
       }
       return res;
     }).catch(() => caches.match("./data/videos-manifest.json", { ignoreSearch: true })));
+    return;
+  }
+  // App-shell files: network first so phones pick up updates while online; fall back to cache offline.
+  const shell = /\.(?:html|js|css|webmanifest)$/i.test(url.pathname) || url.pathname.endsWith("/");
+  if (shell) {
+    event.respondWith(
+      fetch(req, { cache: "no-cache" }).then((res) => {
+        if (res && res.ok && res.status !== 206) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || caches.match("./index.html")))
+    );
     return;
   }
   event.respondWith(
