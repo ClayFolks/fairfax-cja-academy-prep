@@ -175,6 +175,7 @@
       id: text(r.id, 100) || uid("recruit"), name: name, platoon: platoon, group: group,
       dob: dob, ein: ein, badge: text(r.badge, 40, "Badge number"), phone: text(r.phone, 40, "Phone"),
       address: text(r.address, 400, "Address"), email: email, photo: photo,
+      shirtSize: text(r.shirtSize, 40, "Shirt Size"), pantSize: text(r.pantSize, 40, "Pant Size"),
       resume: normalizeResume(r.resume), resumeSummary: text(r.resumeSummary, 8000, "Resume summary"),
       car: { year: year, make: text(car.make, 80, "Vehicle make"), model: text(car.model, 80, "Vehicle model"), color: text(car.color, 60, "Vehicle color"), plate: text(car.plate, 30, "License plate") },
       coursesCompleted: completed, exams: exams, practicals: practicals, notes: notes,
@@ -246,7 +247,9 @@
       if (ui.view.indexOf("platoon:") === 0 && r.platoon !== ui.view.slice(8)) return false;
       if (ui.view === "groups" && ui.group && r.group !== ui.group) return false;
       if (!q) return true;
-      var fields = [r.name, r.ein, r.badge, r.phone, r.email, r.car.plate];
+      var fields = [r.name, r.ein, r.badge, r.phone, r.email, r.car.plate, r.shirtSize, r.pantSize];
+      if (r.shirtSize && ("shirt " + r.shirtSize).toLowerCase().indexOf(q) >= 0 && q.indexOf("shirt") === 0) return true;
+      if (r.pantSize && ("pant " + r.pantSize).toLowerCase().indexOf(q) >= 0 && q.indexOf("pant") === 0) return true;
       if (fields.some(function (v) { return String(v || "").toLowerCase().indexOf(q) >= 0; })) return true;
       if (/^[\d\s()+.-]+$/.test(q) && digits && r.phone.replace(/\D/g, "").indexOf(digits) >= 0) return true;
       return !!compact && r.car.plate.toLowerCase().replace(/[\s-]/g, "").indexOf(compact) >= 0;
@@ -258,6 +261,24 @@
   }
 
 
+  var SHIRT_SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL"];
+  function fittingText(r) {
+    if (!r.shirtSize && !r.pantSize) return "";
+    return "Fitting: " + [r.shirtSize ? "Shirt " + r.shirtSize : "", r.pantSize ? "Pant " + r.pantSize : ""].filter(Boolean).join(" · ");
+  }
+  function fittingHtml(r) {
+    var t = fittingText(r);
+    return t ? '<p class="sr-fitting">' + esc(t) + "</p>" : "";
+  }
+  function fittingFields(r) {
+    return '<fieldset class="sr-form-section"><legend>Uniform / Fitting Sizes</legend><div class="sr-form-grid">' +
+      input("shirtSize", "Shirt Size", r.shirtSize, "text", 'list="srShirtSizes" maxlength="40" autocomplete="off" placeholder="e.g. L or L Tall"') +
+      input("pantSize", "Pant Size", r.pantSize, "text", 'list="srPantSizes" maxlength="40" autocomplete="off" placeholder="e.g. 32x30 or M / 8"') +
+      '<datalist id="srShirtSizes">' + SHIRT_SIZES.map(function (x) { return '<option value="' + x + '">'; }).join("") + "</datalist>" +
+      '<datalist id="srPantSizes">' + SHIRT_SIZES.map(function (x) { return '<option value="' + x + '">'; }).join("") + "</datalist>" +
+      '<p class="sr-help sr-full" style="margin:0">Uniform and PT sizes (optional). Choose a standard size or type a custom fit, such as L Tall or a waist × inseam measurement.</p>' +
+      "</div></fieldset>";
+  }
   function detail(name, value) {
     return "<div><dt>" + esc(name) + "</dt><dd>" + (value ? esc(value) : '<span class="sr-muted">—</span>') + "</dd></div>";
   }
@@ -283,6 +304,7 @@
     return '<article class="sr-card" data-sr-card="' + esc(r.id) + '">' +
       '<div class="sr-card-head">' + avatar(r) + '<div class="sr-identity"><h3>' + esc(r.name) + '</h3><div class="sr-tags"><span>' + esc(label(s.platoons, r.platoon)) + "</span><span>" + esc(label(s.groups, r.group)) + "</span>" +
       (r.example ? '<span class="sr-example-tag">Fictional example</span>' : "") + (r.source === "recruit-intake" ? '<span class="sr-intake-tag">Recruit submitted</span>' : "") + "</div></div></div>" +
+      fittingHtml(r) +
       '<dl class="sr-details sr-compact">' + detail("EIN", r.ein) + detail("Badge #", r.badge) + detail("Phone", r.phone) + detail("Email", r.email) +
       detail("Vehicle", carText(r.car)) + detail("License plate", r.car.plate) + "</dl>" +
       '<div class="sr-card-progress">' + progressHtml(r) +
@@ -359,9 +381,9 @@
         }).join("") + '</div><label class="sr-group-select"><span>Breakout group</span><select id="srGroupFilter">' + '<option value="">All Groups</option>' +
         s.groups.map(function (g) { return '<option value="' + esc(g.id) + '"' + (ui.group === g.id ? " selected" : "") + ">" + esc(g.name) + "</option>"; }).join("") + "</select></label></div>";
     }
-    html += '<label class="sr-search"><span>Search recruits</span><input type="search" id="srSearch" placeholder="Search by name, EIN, badge #, phone, email, or license plate" value="' + esc(ui.q) + '" autocomplete="off"></label></div>';
+    html += '<label class="sr-search"><span>Search recruits</span><input type="search" id="srSearch" placeholder="Search by name, EIN, badge #, phone, email, license plate, or fitting size" value="' + esc(ui.q) + '" autocomplete="off"></label></div>';
     html += '<div class="sr-data-actions"><div class="sr-actions">' + btn("export-json", "Export Roster JSON") +
-      (edit ? btn("import", "Import Roster JSON") : "") + btn("export-csv", "Export CSV") + btn("print", "Print Roster Sheet") + "</div>" +
+      (edit ? btn("import", "Import Roster JSON") : "") + (edit ? btn("import-csv", "Import Roster CSV") : "") + btn("export-csv", "Export CSV") + btn("print", "Print Roster Sheet") + "</div>" +
       '<div class="sr-actions">' + (examples ? btn("clear-example", "Clear Example Data", null, "danger small", edit ? "" : " disabled") :
       (edit ? btn("load-example", "Load Example Roster", null, "gold small") : "")) + "</div></div>" + fileInputs();
     if (examples) html += '<div class="sr-example-banner"><strong>Fictional example data:</strong> Records marked “Fictional example” are sample entries for preview only. Clearing example data keeps all other recruit records.</div>';
@@ -369,7 +391,7 @@
     html += '<div id="srResults">' + resultsHtml(s) + "</div>";
     root.innerHTML = html;
   }
-  function fileInputs() { return '<input type="file" id="srImportFile" accept=".json,application/json" hidden>'; }
+  function fileInputs() { return '<input type="file" id="srImportFile" accept=".json,application/json" hidden><input type="file" id="srCsvImportFile" accept=".csv,text/csv" hidden>'; }
   function notify(t, bad) {
     message = t; messageBad = !!bad;
     var target = modal && (modal.querySelector("#srModalError"));
@@ -458,6 +480,8 @@
       '<section class="sr-section"><h3>Personal &amp; contact information</h3><dl class="sr-details">' +
       detail("Date of birth", r.dob ? fmtDate(r.dob) : "") + detail("EIN", r.ein) + detail("Badge number", r.badge) +
       detail("Phone", r.phone) + detail("Email", r.email) + detail("Address", r.address) + "</dl></section>" +
+      (r.shirtSize || r.pantSize ? '<section class="sr-section"><h3>Uniform / Fitting Sizes</h3><dl class="sr-details">' +
+        (r.shirtSize ? detail("Shirt Size", r.shirtSize) : "") + (r.pantSize ? detail("Pant Size", r.pantSize) : "") + "</dl></section>" : "") +
       '<section class="sr-section"><h3>Vehicle</h3><dl class="sr-details sr-car">' + detail("Year", r.car.year) + detail("Make", r.car.make) + detail("Model", r.car.model) + detail("Color", r.car.color) + detail("License plate", r.car.plate) + "</dl></section>" +
       '<section class="sr-section"><h3>Resume &amp; prior experience</h3>' + resumeHtml(r) + "</section>" +
       '<section class="sr-section"><h3>Courses &amp; written exams</h3>' + progressHtml(r) +
@@ -494,6 +518,7 @@
       input("email", "Email", r.email, "email", 'maxlength="200"') +
       input("address", "Address", r.address, "text", 'maxlength="400"', true) +
       "</div></fieldset>" +
+      fittingFields(r) +
       '<fieldset class="sr-form-section"><legend>Resume &amp; prior experience</legend>' +
       '<label class="sr-field"><span>Upload resume (PDF, DOC, DOCX, or TXT; up to 2 MB)</span><input type="file" id="srResume" accept=".pdf,.doc,.docx,.txt"></label>' +
       '<div id="srResumeInfo" class="sr-upload-info"></div>' +
@@ -509,7 +534,7 @@
   function blank() {
     var p = {};
     PRACTICALS.forEach(function (x) { p[x[0]] = "Not Started"; });
-    return { id: "", name: "", platoon: "", group: "", dob: "", ein: "", badge: "", phone: "", address: "", email: "", photo: "", resume: null, resumeSummary: "",
+    return { id: "", name: "", platoon: "", group: "", dob: "", shirtSize: "", pantSize: "", ein: "", badge: "", phone: "", address: "", email: "", photo: "", resume: null, resumeSummary: "",
       car: { year: "", make: "", model: "", color: "", plate: "" }, coursesCompleted: 0, exams: [], practicals: p, notes: [], example: false };
   }
   function examRows() {
@@ -556,7 +581,7 @@
   }
   function formValue(f, name) { var el = f.elements.namedItem(name); return el ? String(el.value || "").trim() : ""; }
   function collectPersonal(f, r) {
-    ["name", "platoon", "group", "dob", "ein", "badge", "phone", "address", "email", "resumeSummary"].forEach(function (k) { r[k] = formValue(f, k); });
+    ["name", "platoon", "group", "dob", "ein", "badge", "phone", "address", "email", "shirtSize", "pantSize", "resumeSummary"].forEach(function (k) { r[k] = formValue(f, k); });
     r.car = { year: formValue(f, "carYear"), make: formValue(f, "carMake"), model: formValue(f, "carModel"), color: formValue(f, "carColor"), plate: formValue(f, "carPlate") };
     return r;
   }
@@ -785,13 +810,13 @@
     var rows = [["Full Name", "Platoon", "Breakout Group", "Date of Birth", "EIN", "Badge Number", "Phone", "Address", "Email",
       "Resume File", "Resume Summary", "Car Year", "Car Make", "Car Model", "Car Color", "License Plate",
       "Courses Completed", "Course Progress %", "Written Exam Average %", "Latest Exam", "Latest Exam Score %"]
-      .concat(PRACTICALS.map(function (p) { return p[1]; }), ["Latest Activity", "Data Type"])];
+      .concat(PRACTICALS.map(function (p) { return p[1]; }), ["Latest Activity", "Data Type", "Shirt Size", "Pant Size"])];
     filtered(s).forEach(function (r) {
       var ex = sortedExams(r)[0], n = sortedNotes(r)[0], a = average(r.exams);
       rows.push([r.name, label(s.platoons, r.platoon), label(s.groups, r.group), r.dob, r.ein, r.badge, r.phone, r.address, r.email,
         r.resume ? r.resume.name : "", r.resumeSummary, r.car.year, r.car.make, r.car.model, r.car.color, r.car.plate,
         r.coursesCompleted, unitsRate(r), a == null ? "" : Math.round(a * 10) / 10, ex ? ex.title : "", ex ? ex.score : ""]
-        .concat(PRACTICALS.map(function (p) { return r.practicals[p[0]]; }), [n ? fmtTime(n.at) + " — " + n.text : "", r.example ? "Fictional example" : "Recruit record"]));
+        .concat(PRACTICALS.map(function (p) { return r.practicals[p[0]]; }), [n ? fmtTime(n.at) + " — " + n.text : "", r.example ? "Fictional example" : "Recruit record", r.shirtSize || "", r.pantSize || ""]));
     });
     download("fccja-session-recruits-" + today() + ".csv", "\uFEFF" + rows.map(function (row) { return row.map(csvCell).join(","); }).join("\r\n"), "text/csv;charset=utf-8");
   }
@@ -807,7 +832,7 @@
       '<table><thead><tr><th>Recruit</th><th>Assignment</th><th>Contact</th><th>Vehicle</th><th>Training progress</th></tr></thead><tbody>' +
       list.map(function (r) {
         return "<tr><td><strong>" + esc(r.name) + "</strong>" + (r.example ? "<br>Fictional example" : "") + "<br>EIN: " + esc(r.ein) +
-          (r.badge ? "<br>Badge: " + esc(r.badge) : "") + (r.dob ? "<br>DOB: " + esc(fmtDate(r.dob)) : "") + "</td><td>" +
+          (r.badge ? "<br>Badge: " + esc(r.badge) : "") + (fittingText(r) ? "<br>" + esc(fittingText(r)) : "") + (r.dob ? "<br>DOB: " + esc(fmtDate(r.dob)) : "") + "</td><td>" +
           esc(label(s.platoons, r.platoon)) + "<br>" + esc(label(s.groups, r.group)) + "</td><td>" +
           esc(r.phone) + "<br>" + esc(r.email) + "<br>" + esc(r.address) + "</td><td>" + esc(carText(r.car)) +
           (r.car.plate ? "<br>Plate: " + esc(r.car.plate) : "") + "</td><td>" + r.coursesCompleted + " / 35 courses (" + unitsRate(r) + "%)<br>Exam avg.: " +
@@ -888,6 +913,135 @@
     messageBad = false; render();
   }
 
+  function parseRosterCsv(raw) {
+    var rows = [], row = [], cell = "", quoted = false, closed = false;
+    raw = String(raw || "").replace(/^\uFEFF/, "");
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw.charAt(i);
+      if (quoted) {
+        if (c === '"') {
+          if (raw.charAt(i + 1) === '"') { cell += '"'; i++; }
+          else { quoted = false; closed = true; }
+        } else cell += c;
+      } else if (c === ",") {
+        row.push(cell); cell = ""; closed = false;
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && raw.charAt(i + 1) === "\n") i++;
+        row.push(cell); rows.push(row); row = []; cell = ""; closed = false;
+      } else if (c === '"' && !cell && !closed) {
+        quoted = true;
+      } else {
+        if (closed) throw new Error("The CSV file has unexpected text after a quoted value.");
+        cell += c;
+      }
+    }
+    if (quoted) throw new Error("The CSV file contains an unclosed quoted value.");
+    if (cell || row.length || closed) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (v) { return String(v).trim() !== ""; }); });
+  }
+  var CSV_FIELDS = [
+    ["name", ["fullname", "name"]], ["platoon", ["platoon"]], ["group", ["breakoutgroup", "group"]],
+    ["dob", ["dateofbirth", "dob"]], ["ein", ["ein"]], ["badge", ["badgenumber", "badge"]],
+    ["phone", ["phone"]], ["address", ["address"]], ["email", ["email"]],
+    ["resumeSummary", ["resumesummary"]], ["carYear", ["caryear"]], ["carMake", ["carmake"]],
+    ["carModel", ["carmodel"]], ["carColor", ["carcolor"]], ["carPlate", ["licenseplate"]],
+    ["shirtSize", ["shirtsize", "shirt"]], ["pantSize", ["pantsize", "pantssize", "pants"]],
+    ["coursesCompleted", ["coursescompleted"]]
+  ];
+  function csvKey(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  async function importCsvFile(file) {
+    requireManage();
+    var gen = generation;
+    if (file.size > 30 * 1024 * 1024) throw new Error("CSV file is too large to import.");
+    var raw = await readText(file);
+    if (gen !== generation || !canManage()) return;
+    var rows = parseRosterCsv(raw);
+    if (rows.length < 2) throw new Error("The CSV file has no recruit rows.");
+    if (rows.length > 2001) throw new Error("A roster supports up to 2000 recruits.");
+    var head = rows[0].map(csvKey), columns = Object.create(null);
+    CSV_FIELDS.forEach(function (field) {
+      var found = head.map(function (h, i) { return field[1].indexOf(h) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+      if (found.length > 1) throw new Error("The CSV file has duplicate columns for " + field[0] + ".");
+      if (found.length) columns[field[0]] = found[0];
+    });
+    PRACTICALS.forEach(function (pr) {
+      var i = head.indexOf(csvKey(pr[1]));
+      if (i >= 0) columns["practical_" + pr[0]] = i;
+    });
+    var typeIndex = head.indexOf("datatype");
+    if (columns.name === undefined || columns.ein === undefined) throw new Error("The CSV file needs Full Name and EIN columns.");
+    var seen = Object.create(null);
+    var records = rows.slice(1).map(function (row, index) {
+      if (row.length !== head.length) throw new Error("CSV recruit row " + (index + 1) + " does not match the number of column headers. Nothing was imported.");
+      var values = Object.create(null);
+      Object.keys(columns).forEach(function (k) {
+        var v = String(row[columns[k]] || "");
+        if (/^'[\s]*[=+\-@\t\r\n]/.test(v)) v = v.slice(1);
+        values[k] = v.trim();
+      });
+      try {
+        if (!values.name || !/^\d{6}$/.test(values.ein)) throw new Error("Full Name and a 6-digit EIN are required.");
+        if (seen[values.ein]) throw new Error("Duplicate EIN " + values.ein + ".");
+        seen[values.ein] = true;
+        var example = typeIndex >= 0 && row[typeIndex].trim() === "Fictional example";
+        csvRecord(read(), values, example);
+      } catch (e) { throw new Error("CSV recruit row " + (index + 1) + ": " + e.message + " Nothing was imported."); }
+      return { values: values, example: typeIndex >= 0 && row[typeIndex].trim() === "Fictional example" };
+    });
+    clearModal();
+    pendingImport = { kind: "csv", data: records };
+    openModal("Import Roster CSV", "<p>The CSV file contains <strong>" + records.length + "</strong> recruits.</p>" +
+      "<p>Add New Recruits Only keeps existing records when an EIN matches. Add New and Update Existing also replaces personal, fitting, and vehicle details for matching EINs, keeping their photos, attached resumes, exams, and activity. Columns missing from the CSV leave existing values unchanged.</p>" +
+      '<div class="sr-dialog-actions">' + btn("close", "Cancel", null, "secondary") +
+      btn("csv-add", "Add New Recruits Only", null, "secondary") + btn("csv-update", "Add New and Update Existing", null, "") + "</div>");
+  }
+  function csvRecord(s, values, example) {
+    var old = s.recruits.filter(function (r) { return r.ein === values.ein; })[0];
+    var r = old ? clone(old) : blank();
+    function has(k) { return Object.prototype.hasOwnProperty.call(values, k); }
+    ["name", "dob", "ein", "badge", "phone", "address", "email", "resumeSummary", "shirtSize", "pantSize"].forEach(function (k) {
+      if (has(k)) r[k] = values[k];
+    });
+    [["carYear", "year"], ["carMake", "make"], ["carModel", "model"], ["carColor", "color"], ["carPlate", "plate"]].forEach(function (k) {
+      if (has(k[0])) r.car[k[1]] = values[k[0]];
+    });
+    if (has("platoon") && values.platoon) r.platoon = mapNamed(s.platoons, values.platoon, "platoon");
+    else if (!old) r.platoon = s.platoons[0].id;
+    if (has("group") && values.group) r.group = mapNamed(s.groups, values.group, "group");
+    else if (!old) r.group = s.groups[0].id;
+    if (!old) {
+      if (has("coursesCompleted") && values.coursesCompleted) r.coursesCompleted = Number(values.coursesCompleted);
+      PRACTICALS.forEach(function (pr) {
+        var v = values["practical_" + pr[0]];
+        if (v) r.practicals[pr[0]] = v;
+      });
+      r.example = !!example;
+      note(r, "Recruit imported from CSV.");
+    }
+    r.updatedAt = new Date().toISOString();
+    return normalizeRecruit(r, s);
+  }
+  function applyCsv(updateExisting) {
+    requireManage();
+    if (!pendingImport || pendingImport.kind !== "csv") return;
+    var s = read(), added = 0, updated = 0, skipped = 0;
+    pendingImport.data.forEach(function (item) {
+      var old = s.recruits.filter(function (r) { return r.ein === item.values.ein; })[0];
+      if (old && !updateExisting) { skipped++; return; }
+      if (old) {
+        var updatedRecord = csvRecord(s, item.values, item.example);
+        note(updatedRecord, "Recruit details updated from CSV.");
+        s.recruits = s.recruits.map(function (r) { return r.id === old.id ? updatedRecord : r; });
+        updated++;
+      } else {
+        s.recruits.push(csvRecord(s, item.values, item.example)); added++;
+      }
+    });
+    save(s); clearModal();
+    message = "CSV imported: " + added + " added, " + updated + " updated, " + skipped + " existing records kept.";
+    messageBad = false; render();
+  }
+
   /* Recruit self-submission */
   var DEVICE_KEY = "fccja-recruit-intake-device-v1";
   var intakeRoot = null, intakeReceipt = null;
@@ -910,7 +1064,7 @@
   }
   function personalOnly(r) {
     var n = blank();
-    ["id", "name", "platoon", "group", "dob", "ein", "badge", "phone", "address", "email", "photo", "resume", "resumeSummary", "car"].forEach(function (k) {
+    ["id", "name", "platoon", "group", "dob", "ein", "badge", "phone", "address", "email", "shirtSize", "pantSize", "photo", "resume", "resumeSummary", "car"].forEach(function (k) {
       if (r[k] !== undefined) n[k] = clone(r[k]);
     });
     return n;
@@ -1140,7 +1294,8 @@
     r = normalizeRecruit(r, temp);
     var pn = text(p.platoonName, 60, "Platoon"), gn = text(p.groupName, 60, "Breakout group");
     if (!pn || !gn) throw new Error("A submission is missing its platoon or breakout group.");
-    return { recruit: r, platoonName: pn, groupName: gn };
+    var missingFitting = ["shirtSize", "pantSize"].filter(function (k) { return p.recruit[k] === undefined || p.recruit[k] === null; });
+    return { recruit: r, platoonName: pn, groupName: gn, missingFitting: missingFitting };
   }
   function mergeSubmissions(items, updateExisting) {
     var s = read(), added = 0, updated = 0, skipped = 0;
@@ -1154,6 +1309,9 @@
         if (!updateExisting) { skipped++; return; }
         var keep = clone(existing);
         ["name", "platoon", "group", "dob", "ein", "badge", "phone", "address", "email", "resumeSummary"].forEach(function (k) { keep[k] = r[k]; });
+        ["shirtSize", "pantSize"].forEach(function (k) {
+          if ((item.missingFitting || []).indexOf(k) < 0) keep[k] = r[k];
+        });
         if (r.photo) keep.photo = r.photo;
         if (r.resume) keep.resume = r.resume;
         keep.car = r.car;
@@ -1281,7 +1439,7 @@
       if (!modal && !root.querySelector("#srMessage")) window.alert(t);
     }
   }
-  var writeActions = ["add", "edit", "delete", "import", "load-example", "clear-example", "groups", "group-add", "group-up", "group-down", "group-remove", "group-restore", "group-count",
+  var writeActions = ["import-csv", "csv-add", "csv-update", "add", "edit", "delete", "import", "load-example", "clear-example", "groups", "group-add", "group-up", "group-down", "group-remove", "group-restore", "group-count",
     "import-merge", "import-replace", "intake-toggle", "intake-reset", "intake-share", "allow-resubmit", "remote-resubmit", "import-submissions", "submissions-skip", "submissions-update", "copy-link", "download-setup"];
 
   async function action(el) {
@@ -1318,6 +1476,9 @@
         break;
       case "export-json": backup(); break;
       case "export-csv": exportCsv(); break;
+      case "import-csv": root.querySelector("#srCsvImportFile").click(); break;
+      case "csv-add": applyCsv(false); break;
+      case "csv-update": applyCsv(true); break;
       case "print": printRoster(); break;
       case "import": root.querySelector("#srImportFile").click(); break;
       case "import-submissions": root.querySelector("#srSubmissionFiles").click(); break;
@@ -1513,6 +1674,13 @@
       }
       if (!loggedIn()) return;
       if (el.id === "srGroupFilter") { ui.group = el.value; render(); return; }
+      if (el.id === "srCsvImportFile") {
+        requireManage();
+        var csvFile = el.files && el.files[0];
+        el.value = "";
+        if (csvFile) await importCsvFile(csvFile);
+        return;
+      }
       if (el.id === "srImportFile" || el.id === "srSubmissionFiles") {
         requireManage();
         var files = Array.prototype.slice.call(el.files || []);

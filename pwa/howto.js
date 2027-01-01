@@ -244,11 +244,11 @@
       section("ahowto-recruits", "All Admin Mode staff can view · Recruits access to edit", "Session Recruits",
         bullets([
           '<b><a href="#/commander/recruits">Session Recruits</a></b>: browse the whole session, each platoon, or breakout groups, and search by name, EIN, badge, phone, email, or license plate. Recruit information is <b>stored locally on this device only</b>.',
-          '<b>Full Admin and staff with Session Recruits access</b> can add, edit, and delete recruits, including photos, contact details, resumes, and vehicles; track courses, written exams, and practical skills; and add timestamped notes.',
+          '<b>Full Admin and staff with Session Recruits access</b> can add, edit, and delete recruits, including photos, contact details, uniform / PT fitting sizes (Shirt Size and Pant Size), resumes, and vehicles; track courses, written exams, and practical skills; and add timestamped notes.',
           '<b>Edit Tabs / Groups</b> lets you add, rename, reorder, or remove platoons and any number of breakout groups. Removing a group lets you move its recruits to another group.',
-          '<b>Recruit Intake Window</b> is closed by default. Open it to let a recruit submit their own information. After submission, the recruit is locked out until an admin uses <b>Reset / Re-allow Device Submission</b> or <b>Allow Re-submission</b> in the recruit’s profile.',
+          '<b>Recruit Intake Window</b> is closed by default. Open it to let a recruit submit their own information. Recruits can enter their own Shirt Size and Pant Size under <b>Uniform / Fitting Sizes</b>. After submission, the recruit is locked out until an admin uses <b>Reset / Re-allow Device Submission</b> or <b>Allow Re-submission</b> in the recruit’s profile.',
           'Use <b>Share Intake with Other Devices</b> for recruits on their own phones. They download a submission packet and send it to you privately; use <b>Import Recruit Submission(s)</b> to add one or more packets to the roster.',
-          'Export JSON backups (including photos, resumes, and groups), import a backup, export CSV, or print the current view. <b>Load Example Roster</b> previews fictional records; <b>Clear Example Data</b> removes only those examples. Full Admin assigns Recruits access through <b>Staff Tab Access</b>.'
+          'Export JSON backups (including photos, resumes, and groups), import a backup, export or import CSV (including Shirt Size and Pant Size), or print the current view. <b>Load Example Roster</b> previews fictional records; <b>Clear Example Data</b> removes only those examples. Full Admin assigns Recruits access through <b>Staff Tab Access</b>.'
         ])) +
 
       section("ahowto-directory", "Directory &amp; Staff Access", "Directory, birthdays &amp; reminders",

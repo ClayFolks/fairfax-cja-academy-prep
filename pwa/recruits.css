@@ -204,3 +204,5 @@ body:has(#srIntake) #installTip { display: none !important; }
 @media (max-width: 700px) {
   .sr-compact > div:nth-child(4) { grid-column: 1 / -1; }
 }
+
+.sr-fitting { margin: 10px 0 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(22, 48, 78, .05); color: var(--navy); font-size: .88rem; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
