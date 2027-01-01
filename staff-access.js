@@ -340,5 +340,24 @@
   if (mainEl) new MutationObserver(scheduleRefresh).observe(mainEl, { childList: true, subtree: true });
   scheduleRefresh();
 
-  window.StaffAccess = { canAdminTab: canAdminTab, actingName: actingName, setActing: setActing, refresh: refresh, directory: directory, routeKey: routeKey };
+  function actingStaffId() { return actingId(); }
+  /* Weekly schedule verification is reserved for Ms. Couch and Full Admin.
+     Other logged-in staff may see the status, but cannot verify or revoke. */
+  function isMsCouch() {
+    var s = actingStaff();
+    if (!s) return false;
+    if (s.id === "dir-staff-couch") return true;
+    return C.staffKeyOf(s) === "couch";
+  }
+  function canVerifyWeeklySchedule() {
+    if (!unlocked()) return false;
+    if (isFullActing()) return true;
+    return isMsCouch();
+  }
+  function weeklyVerifierLabel() {
+    if (isMsCouch() && !isFullActing()) return "Ms. Couch";
+    return "Full Admin";
+  }
+
+  window.StaffAccess = { canAdminTab: canAdminTab, actingName: actingName, actingStaffId: actingStaffId, setActing: setActing, refresh: refresh, directory: directory, routeKey: routeKey, canVerifyWeeklySchedule: canVerifyWeeklySchedule, isMsCouch: isMsCouch, weeklyVerifierLabel: weeklyVerifierLabel };
 })();

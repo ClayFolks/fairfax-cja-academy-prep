@@ -635,3 +635,25 @@ details.guide ol { padding-left: 20px; }
 .howto-role { display: inline-block; font-size: 0.74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; background: #eef2f8; color: #0f1f3d; border: 1px solid #cbd5e1; vertical-align: middle; margin: 0 4px 2px 0; }
 .howto-role.full { background: #0f1f3d; color: #f5d77a; border-color: #0f1f3d; }
 .cmd-tabs a.howto-admin-tab { font-weight: 700; }
+
+/* Weekly schedule verification */
+.week-verify { margin-bottom: 16px; }
+.week-verify-list { display: grid; gap: 10px; margin-top: 12px; }
+.week-verify-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.week-verify-row.is-focus { border-color: #1d4e89; background: #f4f8fc; box-shadow: inset 4px 0 0 #1d4e89; }
+.week-verify-title { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-bottom: 6px; }
+.week-verify-tag { display: inline-block; background: #1d4e89; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+.week-verify-badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 0.82rem; font-weight: 700; }
+.week-verify-badge.verified { background: #166534; color: #fff; }
+.week-verify-badge.pending { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.week-verify-more { margin-top: 12px; }
+.week-verify-more summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.week-verify-actions { flex: 0 0 auto; }
+.recruit-week-gate { border-left: 5px solid #a16207; }
+.recruit-week-gate h2 { margin-top: 0; }
+.recruit-verified-banner { display: grid; gap: 8px; margin: 0 0 14px; }
+.recruit-verified-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; }
+@media (max-width: 640px) {
+  .week-verify-row { flex-direction: column; align-items: stretch; }
+  .week-verify-actions .btn { width: 100%; }
+}

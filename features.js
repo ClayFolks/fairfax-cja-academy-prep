@@ -457,6 +457,181 @@
       '<form id="catAddForm" class="form-grid" style="margin-top:16px"><label class="field">New custom category<input type="text" name="label" maxlength="40" placeholder="e.g., EVOC, Inspections, Graduation"></label><label class="field">Color<input type="color" name="color" value="#1d4e89"></label><div class="field" style="justify-content:flex-end"><button class="btn" type="submit">Add category</button></div></form></div>';
   }
 
+
+  /* ---------------- Weekly schedule verification (Ms. Couch + Full Admin) ---------------- */
+  function verificationStore() {
+    var v = V();
+    if (!v.weeklyScheduleVerification || typeof v.weeklyScheduleVerification !== "object" || Array.isArray(v.weeklyScheduleVerification)) {
+      v.weeklyScheduleVerification = {};
+    }
+    return v.weeklyScheduleVerification;
+  }
+  function weekVerification(week) {
+    var rec = verificationStore()[String(week)];
+    if (!rec || typeof rec !== "object" || rec.verified !== true) return null;
+    return rec;
+  }
+  function canVerifyWeeklySchedule() {
+    if (!commander()) return false;
+    var SA = window.StaffAccess;
+    if (SA && typeof SA.canVerifyWeeklySchedule === "function") return !!SA.canVerifyWeeklySchedule();
+    try { return !sessionStorage.getItem("fccja-acting-as"); } catch (e) { return true; }
+  }
+  function weeklyVerifierLabel() {
+    var SA = window.StaffAccess;
+    if (SA && typeof SA.weeklyVerifierLabel === "function") return SA.weeklyVerifierLabel();
+    return "Full Admin";
+  }
+  function academyWeekList() {
+    var seen = {};
+    var weeks = [];
+    function add(w) {
+      var n = Number(w);
+      if (!Number.isFinite(n) || n < 1 || seen[n]) return;
+      seen[n] = true;
+      weeks.push(n);
+    }
+    (H.schedule().items || []).forEach(function (it) { if (it) add(it.week); });
+    (A().assessments || []).forEach(function (a) { if (a) add(a.week); });
+    var items = H.schedule().items || [];
+    var session = A().session;
+    return weeks.map(function (w) {
+      var range = C.scheduleWeekRange(w, items, session);
+      var monday = C.mondayOf(range.start);
+      return { week: w, start: range.start, end: range.end, monday: monday, sunday: C.addDays(monday, 6), short: range.short, full: range.full };
+    }).sort(function (a, b) {
+      if (a.monday < b.monday) return -1;
+      if (a.monday > b.monday) return 1;
+      return a.week - b.week;
+    });
+  }
+  /* Current week = the academy week whose Monday-Sunday contains today.
+     If the session has not started yet, the first academy week is the active session week,
+     and the following academy week is the upcoming week.
+     If today falls in a gap between academy weeks, there is no current week and the next
+     academy week is the upcoming week. After the last academy week, both are empty. */
+  function currentAndUpcomingWeeks(today) {
+    today = today || C.todayISO();
+    var weeks = academyWeekList();
+    var mon = C.mondayOf(today);
+    var current = null, upcoming = null, reason = "";
+    var idx = -1;
+    for (var i = 0; i < weeks.length; i++) if (weeks[i].monday === mon) { idx = i; break; }
+    if (idx >= 0) {
+      current = weeks[idx];
+      upcoming = weeks[idx + 1] || null;
+      reason = "today";
+    } else if (weeks.length && today < weeks[0].monday) {
+      current = weeks[0];
+      upcoming = weeks[1] || null;
+      reason = "before-session";
+    } else {
+      for (var j = 0; j < weeks.length; j++) {
+        if (weeks[j].monday > mon) { upcoming = weeks[j]; break; }
+      }
+      reason = upcoming ? "gap" : "after-session";
+    }
+    return { today: today, current: current, upcoming: upcoming, reason: reason, weeks: weeks };
+  }
+  function recruitEligibleWeeks(today) {
+    var cu = currentAndUpcomingWeeks(today);
+    var out = [];
+    if (cu.current) out.push(cu.current);
+    if (cu.upcoming && (!cu.current || Number(cu.upcoming.week) !== Number(cu.current.week))) out.push(cu.upcoming);
+    return out;
+  }
+  function recruitPrintableWeeks(today) {
+    return recruitEligibleWeeks(today).filter(function (w) { return !!weekVerification(w.week); });
+  }
+  function verifiedDateLabel(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return C.fmtDate(String(iso).slice(0, 10));
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function verificationBadgeHtml(week) {
+    var rec = weekVerification(week);
+    if (!rec) return '<span class="week-verify-badge pending">Not verified</span>';
+    var by = rec.verifiedBy || "Ms. Couch";
+    var when = verifiedDateLabel(rec.verifiedAt);
+    return '<span class="week-verify-badge verified">Verified by ' + esc(by) + (when ? " · " + esc(when) : "") + "</span>";
+  }
+  function weekVerifyRow(info, tag) {
+    var rec = weekVerification(info.week);
+    var can = canVerifyWeeklySchedule();
+    var actions = "";
+    if (can) {
+      actions = rec
+        ? '<button type="button" class="btn secondary small" data-action="week-unverify" data-id="' + esc(info.week) + '">Revoke Verification</button>'
+        : '<button type="button" class="btn small" data-action="week-verify" data-id="' + esc(info.week) + '">Verify Week for Recruit Printing</button>';
+    } else {
+      actions = '<span class="muted small">Read-only</span>';
+    }
+    return '<div class="week-verify-row' + (tag ? " is-focus" : "") + '" data-week="' + esc(info.week) + '">' +
+      '<div class="week-verify-copy"><div class="week-verify-title">' + (tag ? '<span class="week-verify-tag">' + esc(tag) + "</span> " : "") +
+      "<b>Week " + esc(info.week) + '</b> <span class="muted">' + esc(info.full || info.short || "") + "</span></div>" +
+      verificationBadgeHtml(info.week) + "</div>" +
+      '<div class="week-verify-actions">' + actions + "</div></div>";
+  }
+  function weeklyVerificationPanelHtml() {
+    if (!commander()) return "";
+    var cu = currentAndUpcomingWeeks();
+    var focus = [];
+    if (cu.current) focus.push({ info: cu.current, tag: cu.reason === "before-session" ? "This Week · Active session week" : "This Week" });
+    if (cu.upcoming && (!cu.current || Number(cu.upcoming.week) !== Number(cu.current.week))) focus.push({ info: cu.upcoming, tag: "Upcoming Week" });
+    var focusIds = {};
+    focus.forEach(function (f) { focusIds[String(f.info.week)] = true; });
+    var rest = cu.weeks.filter(function (w) { return !focusIds[String(w.week)]; });
+    var can = canVerifyWeeklySchedule();
+    var note = can
+      ? "Verify this week or the upcoming week so recruits can view and print that weekly schedule sheet. You can also verify any other academy week ahead of time; recruits still only see this week and the upcoming week."
+      : "Read-only status. Only Ms. Couch and Full Admin can verify or revoke a weekly schedule for recruit printing.";
+    var html = '<section class="section-card week-verify" id="weeklyScheduleVerification" aria-labelledby="weeklyScheduleVerificationTitle">' +
+      '<div class="section-head"><div><h2 id="weeklyScheduleVerificationTitle">Weekly Schedule Verification</h2>' +
+      '<p class="muted small" style="margin:4px 0 0">' + note + "</p></div>" +
+      '<a class="btn secondary small" href="#/print-schedule">Print Schedule Sheet</a></div>';
+    if (focus.length) {
+      html += '<div class="week-verify-list">' + focus.map(function (f) { return weekVerifyRow(f.info, f.tag); }).join("") + "</div>";
+    } else {
+      html += '<div class="muted-box">No current or upcoming academy week is on the schedule for today.</div>';
+    }
+    if (rest.length) {
+      html += '<details class="week-verify-more"><summary>Other academy weeks</summary><div class="week-verify-list">' +
+        rest.map(function (w) { return weekVerifyRow(w, ""); }).join("") + "</div></details>";
+    }
+    html += "</section>";
+    return html;
+  }
+  function setWeekVerification(week, verified) {
+    if (!canVerifyWeeklySchedule()) {
+      toast("Only Ms. Couch and Full Admin can verify weekly schedules.");
+      return;
+    }
+    var n = Number(week);
+    if (!Number.isFinite(n) || n < 1) return;
+    var store = verificationStore();
+    if (verified) {
+      store[String(n)] = { verified: true, verifiedBy: weeklyVerifierLabel(), verifiedAt: new Date().toISOString() };
+      toast("Week " + n + " verified for recruit printing.");
+    } else {
+      delete store[String(n)];
+      toast("Verification revoked for Week " + n + ".");
+    }
+    save();
+    var y = window.scrollY;
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    window.scrollTo(0, y);
+  }
+  function recruitGateNoticeHtml() {
+    return '<div class="card recruit-week-gate" id="recruitWeekGate" role="status"><h2>Weekly schedule sheets are not available yet</h2>' +
+      "<p>Weekly schedule sheets are hidden until Ms. Couch verifies this week's or the upcoming week's schedule.</p></div>";
+  }
+  function recruitVerifiedBannerHtml(weeks) {
+    return '<div class="recruit-verified-banner" id="recruitVerifiedBanner">' + weeks.map(function (w) {
+      return '<div class="recruit-verified-item"><b>Week ' + esc(w.week) + '</b> <span class="muted">' + esc(w.full || w.short || "") + "</span> " + verificationBadgeHtml(w.week) + "</div>";
+    }).join("") + "</div>";
+  }
+
   /* ---------------- Printable schedule sheets (3 formats) ---------------- */
   var printFilter = { status: "all", week: "all", format: "wall", ink: "color" };
   var PRINT_FORMATS = [
@@ -647,17 +822,45 @@
     rows.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
     H.schedule().items.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
     weeks.sort(function (a, b) { return a - b; });
-    if (printFilter.week === "all" && printFilter.format === "wall") printFilter.week = weeks.indexOf(17) >= 0 ? "17" : String(weeks[0] || "all");
+    var admin = commander();
     var main = H.main();
-    main.innerHTML = H.pageHead("Printable Schedule Sheets", "Print schedule sheets", "Choose a printable format: the Academy Wall Board Grid (FCCJA calendar style), the Compact Weekly Table, or the Daily Briefing Sheet. Pick a week or all weeks, choose color or ink-saver black &amp; white, preview, then print or save as PDF.",
-      '<button class="btn gold" data-action="print-now">Print / Save PDF</button><a class="btn secondary" href="#/schedule">Back to schedule</a>').replace('class="page-head"', 'class="page-head print-controls"') +
-      '<div class="card print-controls" style="margin-bottom:16px"><div class="print-format-grid" role="radiogroup" aria-label="Print format">' + PRINT_FORMATS.map(function (f) {
-        return '<label class="print-format' + (printFilter.format === f[0] ? " on" : "") + '"><input type="radio" name="prFormat" value="' + f[0] + '"' + (printFilter.format === f[0] ? " checked" : "") + "><b>" + f[1] + "</b><small>" + f[2] + "</small></label>";
-      }).join("") + '</div><div class="toolbar" style="margin:12px 0 0"><label class="field">Weeks<select id="prWeek"><option value="all"' + (printFilter.week === "all" ? " selected" : "") + '>All weeks</option>' + weeks.map(function (w) { return '<option value="' + w + '"' + (String(printFilter.week) === String(w) ? " selected" : "") + ">Week " + w + " (" + esc(C.scheduleWeekRange(w, H.schedule().items, A().session).short) + ")</option>"; }).join("") + '</select></label>' +
-      '<label class="field">Color<select id="prInk"><option value="color">Color</option><option value="bw"' + (printFilter.ink === "bw" ? " selected" : "") + '>Ink-saver black &amp; white</option></select></label>' +
-      '<label class="field">Include<select id="prStatus"><option value="all">All items</option><option value="upcoming"' + (printFilter.status === "upcoming" ? " selected" : "") + '>Upcoming only</option><option value="done"' + (printFilter.status === "done" ? " selected" : "") + '>Completed only</option></select></label>' +
-      '<div class="field" style="justify-content:flex-end"><button class="btn" data-action="print-now">Print / Save PDF</button></div></div></div>' +
-      '<div class="print-preview-label print-controls muted small">Live preview</div><div id="printSheetWrap"></div>';
+    if (!admin) {
+      var allowed = recruitPrintableWeeks();
+      if (!allowed.length) {
+        printFilter.week = "";
+        main.innerHTML = H.pageHead("Printable Schedule Sheets", "Print schedule sheets", "Weekly schedule sheets for recruits are released only after Ms. Couch verifies this week or the upcoming week.",
+          '<a class="btn secondary" href="#/schedule">Back to schedule</a>').replace('class="page-head"', 'class="page-head print-controls"') +
+          recruitGateNoticeHtml();
+        return;
+      }
+      var allowedIds = allowed.map(function (w) { return String(w.week); });
+      if (allowedIds.indexOf(String(printFilter.week)) < 0) printFilter.week = allowedIds.length > 1 ? "allowed" : allowedIds[0];
+      var weekOptions = (allowed.length > 1 ? '<option value="allowed"' + (printFilter.week === "allowed" ? " selected" : "") + ">Verified this week and upcoming week</option>" : "") +
+        allowed.map(function (w) { return '<option value="' + w.week + '"' + (String(printFilter.week) === String(w.week) ? " selected" : "") + ">Week " + w.week + " (" + esc(w.short) + ")</option>"; }).join("");
+      main.innerHTML = H.pageHead("Printable Schedule Sheets", "Print schedule sheets", "You can view and print the verified schedule for this week or the upcoming week.",
+        '<button class="btn gold" data-action="print-now">Print Weekly Sheet</button><a class="btn secondary" href="#/schedule">Back to schedule</a>').replace('class="page-head"', 'class="page-head print-controls"') +
+        recruitVerifiedBannerHtml(allowed) +
+        '<div class="card print-controls" style="margin-bottom:16px"><div class="print-format-grid" role="radiogroup" aria-label="Print format">' + PRINT_FORMATS.map(function (f) {
+          return '<label class="print-format' + (printFilter.format === f[0] ? " on" : "") + '"><input type="radio" name="prFormat" value="' + f[0] + '"' + (printFilter.format === f[0] ? " checked" : "") + "><b>" + f[1] + "</b><small>" + f[2] + "</small></label>";
+        }).join("") + '</div><div class="toolbar" style="margin:12px 0 0"><label class="field">Weeks<select id="prWeek">' + weekOptions + '</select></label>' +
+        '<label class="field">Color<select id="prInk"><option value="color">Color</option><option value="bw"' + (printFilter.ink === "bw" ? " selected" : "") + '>Ink-saver black &amp; white</option></select></label>' +
+        '<label class="field">Include<select id="prStatus"><option value="all">All items</option><option value="upcoming"' + (printFilter.status === "upcoming" ? " selected" : "") + '>Upcoming only</option><option value="done"' + (printFilter.status === "done" ? " selected" : "") + '>Completed only</option></select></label>' +
+        '<div class="field" style="justify-content:flex-end"><button class="btn" data-action="print-now">Print Weekly Sheet</button></div></div></div>' +
+        '<div class="print-preview-label print-controls muted small">Live preview</div><div id="printSheetWrap"></div>';
+    } else {
+      if (printFilter.week === "all" && printFilter.format === "wall") printFilter.week = weeks.indexOf(17) >= 0 ? "17" : String(weeks[0] || "all");
+      if (printFilter.week === "allowed" || printFilter.week === "") printFilter.week = weeks.indexOf(17) >= 0 ? "17" : String(weeks[0] || "all");
+      main.innerHTML = weeklyVerificationPanelHtml() +
+        H.pageHead("Printable Schedule Sheets", "Print schedule sheets", "Choose a printable format: the Academy Wall Board Grid (FCCJA calendar style), the Compact Weekly Table, or the Daily Briefing Sheet. Pick a week or all weeks, choose color or ink-saver black &amp; white, preview, then print or save as PDF. Admin Mode can preview and print any week while verifying it.",
+        '<button class="btn gold" data-action="print-now">Print / Save PDF</button><a class="btn secondary" href="#/schedule">Back to schedule</a>').replace('class="page-head"', 'class="page-head print-controls"') +
+        '<div class="card print-controls" style="margin-bottom:16px"><div class="print-format-grid" role="radiogroup" aria-label="Print format">' + PRINT_FORMATS.map(function (f) {
+          return '<label class="print-format' + (printFilter.format === f[0] ? " on" : "") + '"><input type="radio" name="prFormat" value="' + f[0] + '"' + (printFilter.format === f[0] ? " checked" : "") + "><b>" + f[1] + "</b><small>" + f[2] + "</small></label>";
+        }).join("") + '</div><div class="toolbar" style="margin:12px 0 0"><label class="field">Weeks<select id="prWeek"><option value="all"' + (printFilter.week === "all" ? " selected" : "") + '>All weeks</option>' + weeks.map(function (w) { return '<option value="' + w + '"' + (String(printFilter.week) === String(w) ? " selected" : "") + ">Week " + w + " (" + esc(C.scheduleWeekRange(w, H.schedule().items, A().session).short) + ")</option>"; }).join("") + '</select></label>' +
+        '<label class="field">Color<select id="prInk"><option value="color">Color</option><option value="bw"' + (printFilter.ink === "bw" ? " selected" : "") + '>Ink-saver black &amp; white</option></select></label>' +
+        '<label class="field">Include<select id="prStatus"><option value="all">All items</option><option value="upcoming"' + (printFilter.status === "upcoming" ? " selected" : "") + '>Upcoming only</option><option value="done"' + (printFilter.status === "done" ? " selected" : "") + '>Completed only</option></select></label>' +
+        '<div class="field" style="justify-content:flex-end"><button class="btn" data-action="print-now">Print / Save PDF</button></div></div></div>' +
+        '<div class="print-preview-label print-controls muted small">Live preview</div><div id="printSheetWrap"></div>';
+    }
     Array.prototype.forEach.call(main.querySelectorAll('input[name="prFormat"]'), function (el) {
       el.addEventListener("change", function (e) {
         printFilter.format = e.target.value;
@@ -665,23 +868,40 @@
         renderPrintSheet();
       });
     });
-    document.getElementById("prStatus").addEventListener("change", function (e) { printFilter.status = e.target.value; renderPrintSheet(); });
-    document.getElementById("prWeek").addEventListener("change", function (e) { printFilter.week = e.target.value; renderPrintSheet(); });
-    document.getElementById("prInk").addEventListener("change", function (e) { printFilter.ink = e.target.value; renderPrintSheet(); });
+    var st = document.getElementById("prStatus");
+    if (st) st.addEventListener("change", function (e) { printFilter.status = e.target.value; renderPrintSheet(); });
+    var wk = document.getElementById("prWeek");
+    if (wk) wk.addEventListener("change", function (e) { printFilter.week = e.target.value; renderPrintSheet(); });
+    var ink = document.getElementById("prInk");
+    if (ink) ink.addEventListener("change", function (e) { printFilter.ink = e.target.value; renderPrintSheet(); });
     renderPrintSheet();
   }
   function renderPrintSheet() {
     var wrap = document.getElementById("printSheetWrap");
     if (!wrap) return;
+    var recruitAllowed = null;
+    if (!commander()) {
+      recruitAllowed = recruitPrintableWeeks().map(function (w) { return String(w.week); });
+      if (!recruitAllowed.length) { wrap.innerHTML = ""; return; }
+      if (printFilter.week !== "allowed" && recruitAllowed.indexOf(String(printFilter.week)) < 0) {
+        printFilter.week = recruitAllowed.length > 1 ? "allowed" : recruitAllowed[0];
+      }
+    }
     var rows = allRows(true).filter(function (r) {
       if (printFilter.status === "upcoming" && r.done) return false;
       if (printFilter.status === "done" && !r.done) return false;
+      if (recruitAllowed) {
+        if (recruitAllowed.indexOf(String(r.week)) < 0) return false;
+        if (printFilter.week !== "allowed" && String(r.week) !== String(printFilter.week)) return false;
+        return true;
+      }
       if (printFilter.week !== "all" && String(r.week) !== String(printFilter.week)) return false;
       return true;
     });
     var weeks = [];
     rows.forEach(function (r) { if (weeks.indexOf(r.week) < 0) weeks.push(r.week); });
-    if (printFilter.week !== "all" && weeks.indexOf(Number(printFilter.week)) < 0 && weeks.indexOf(printFilter.week) < 0) weeks.push(Number(printFilter.week) || printFilter.week);
+    if (!recruitAllowed && printFilter.week !== "all" && weeks.indexOf(Number(printFilter.week)) < 0 && weeks.indexOf(printFilter.week) < 0) weeks.push(Number(printFilter.week) || printFilter.week);
+    if (recruitAllowed && printFilter.week !== "allowed" && weeks.indexOf(Number(printFilter.week)) < 0 && weeks.indexOf(printFilter.week) < 0 && recruitAllowed.indexOf(String(printFilter.week)) >= 0) weeks.push(Number(printFilter.week) || printFilter.week);
     weeks.sort(function (a, b) { return a - b; });
     var html;
     if (printFilter.format === "wall") {
@@ -1228,12 +1448,19 @@
           while (node) { var nx = node.nextSibling; node.remove(); node = nx; }
           var body = tab === "schedule" ? cmdScheduleEditor() : tab === "colors" ? cmdColors() : tab === "birthdays" ? cmdBirthdays() : tab === "teams" ? cmdTeams() : tab === "directory" ? cmdDirectory() : tab === "reminders" ? cmdReminders() : cmdCustomSheets();
           tabs.insertAdjacentHTML("afterend", body);
-          if (tab === "schedule") renderEditorList();
+          if (tab === "schedule") {
+            renderEditorList();
+            var edTabs = main.querySelector(".cmd-tabs");
+            if (edTabs && !document.getElementById("weeklyScheduleVerification")) edTabs.insertAdjacentHTML("afterend", weeklyVerificationPanelHtml());
+          }
         }
       }
       if (!r.a || r.a === "overview") {
         var ov = main.querySelector(".cmd-tabs");
-        if (ov) ov.insertAdjacentHTML("afterend", '<div class="section-card"><div class="section-head"><h2>4th Edition admin tools</h2></div><div class="btn-row">' + EXTRA_TABS.map(function (t) { return '<a class="btn secondary small" href="#/commander/' + t[0] + '">' + t[1] + "</a>"; }).join("") + '<a class="btn secondary small" href="#/print-schedule">Print Schedule Sheet</a></div></div>' + birthdayCard(true));
+        if (ov) {
+          ov.insertAdjacentHTML("afterend", '<div class="section-card"><div class="section-head"><h2>4th Edition admin tools</h2></div><div class="btn-row">' + EXTRA_TABS.map(function (t) { return '<a class="btn secondary small" href="#/commander/' + t[0] + '">' + t[1] + "</a>"; }).join("") + '<a class="btn secondary small" href="#/print-schedule">Print Schedule Sheet</a></div></div>' + birthdayCard(true));
+          if (!document.getElementById("weeklyScheduleVerification")) ov.insertAdjacentHTML("afterend", weeklyVerificationPanelHtml());
+        }
       }
     }
   }
@@ -1290,7 +1517,16 @@
     if (action === "print-open") { location.hash = "#/print-schedule"; return true; }
     if (action.indexOf("rt-") === 0) { if (routineAction(action, t, id)) return true; }
     if (viewingOriginal() && ["sched-edit", "sched-delete", "sched-add", "sched-rename", "sched-import", "sched-reset", "sched-clear"].indexOf(action) >= 0) { toast("The Original Standard Routine is read-only. Switch to Admin Schedule to make changes."); return true; }
-    if (action === "print-now") { document.body.classList.add("print-mode"); window.print(); return true; }
+    if (action === "week-verify") { setWeekVerification(id, true); return true; }
+    if (action === "week-unverify") { setWeekVerification(id, false); return true; }
+    if (action === "print-now") {
+      var onPrintSchedule = (location.hash || "").indexOf("print-schedule") >= 0;
+      if (onPrintSchedule && !commander() && !recruitPrintableWeeks().length) {
+        toast("Weekly schedule sheets are hidden until Ms. Couch verifies this week's or the upcoming week's schedule.");
+        return true;
+      }
+      document.body.classList.add("print-mode"); window.print(); return true;
+    }
     if (action === "legal-tab") { legalTab = id; viewLegal(); return true; }
     if (action === "pt-tab") { ptTab = id; viewPT(); return true; }
     if (action === "tm-filter") { teamsFilter = id; var box = document.getElementById("tmList"); if (box) box.innerHTML = materialsListHtml(commander() && routeInfo().name === "commander"); return true; }
@@ -1722,5 +1958,12 @@
     document.addEventListener("input", function (e) { if (H && e.target && e.target.id === "rtQ") routineChange(e); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMore(); });
   }
+  window.AcademyWeekVerification = {
+    currentAndUpcomingWeeks: currentAndUpcomingWeeks,
+    recruitEligibleWeeks: recruitEligibleWeeks,
+    recruitPrintableWeeks: recruitPrintableWeeks,
+    weekVerification: weekVerification,
+    canVerifyWeeklySchedule: canVerifyWeeklySchedule
+  };
   install();
 })();

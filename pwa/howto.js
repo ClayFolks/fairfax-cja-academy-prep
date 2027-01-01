@@ -88,7 +88,7 @@
         bullets([
           '<b><a href="#/schedule">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks. Holiday days are marked, for example <b>New Year\'s Day — Holiday (Off)</b>.',
           '<b>Two schedule tabs:</b> if your schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b> — switch between them anytime. The Original Standard Routine is always kept unchanged.',
-          '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b>, <b>Compact Weekly Table</b>, or <b>Daily Briefing Sheet</b>. Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>.',
+          '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b>, <b>Compact Weekly Table</b>, or <b>Daily Briefing Sheet</b>. Recruits can view and print only the sheet for this week or the upcoming week, and only after Ms. Couch or Full Admin has verified that week. Choose a printable format, Color or Ink-saver black &amp; white, preview, then <b>Print Weekly Sheet</b>.',
           '<b>Pledge of Allegiance:</b> the Pledge appears on <a href="#/home">Home</a> and on <a href="#/reference">Reference &amp; Handbook</a>. In uniform, face the Flag and render the military salute; in civilian attire, stand at attention facing the Flag with your right hand over your heart.'
         ])) +
 
@@ -227,7 +227,8 @@
           'Open <a href="#/print-schedule">Print Schedule Sheet</a> from the Academy Pages bar, the Overview <b>4th Edition admin tools</b>, or <b>Schedule → Print Schedule Sheet</b>.',
           "Choose a format: <b>Academy Wall Board Grid</b> (FCCJA calendar style with mini monthly calendars, a Monday–Friday hourly grid, color-coded blocks with instructor names, notes rows, and holiday days), <b>Compact Weekly Table</b>, or <b>Daily Briefing Sheet</b>.",
           "Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>.",
-          "Staff with Schedule &amp; Holidays can use <b>Edit Schedule</b> to fix blocks before printing."
+          "Staff with Schedule &amp; Holidays can use <b>Edit Schedule</b> to fix blocks before printing.",
+          "<b>Weekly Schedule Verification:</b> Ms. Couch and Full Admin verify this week or the upcoming week before recruits can view or print that weekly sheet. Open <b>Admin Console → Overview</b>, <b>Schedule Editor</b>, or <b>Print Schedule Sheet</b> and use <b>Weekly Schedule Verification</b>. Choose <b>Verify Week for Recruit Printing</b>, or <b>Revoke Verification</b> to hide it again. Other instructors and staff can see the status but cannot change it. Recruits only see a verified sheet for this week or the upcoming week."
         ])) +
 
       section("ahowto-content", "Matching tab access", "Control Tactics, Tele-Course, Field Sheets &amp; Athletic Trainer",
