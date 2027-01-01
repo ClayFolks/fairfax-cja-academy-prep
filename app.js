@@ -831,6 +831,7 @@
   /* ---------------- Router ---------------- */
   function route() {
     var r = parseRoute();
+    if (window.SessionRecruits) window.SessionRecruits.leave();
     if (window.AgencyAlerts && r.name !== "commander") window.AgencyAlerts.clear();
     if (window.AcademyVideos) window.AcademyVideos.stop();
     var active = r.name;
@@ -851,6 +852,7 @@
       default: main.innerHTML = '<div class="card empty">Page not found. <a href="#/home">Go home</a></div>';
     }
     if (UI) UI.afterRender(r);
+    if (window.SessionRecruits) window.SessionRecruits.afterRender(r);
     if (r.name === "home" || r.name === "reference") {
       var homePledge = main.querySelector(".pledge-card");
       if (homePledge && main.firstElementChild !== homePledge) main.insertBefore(homePledge, main.firstElementChild);

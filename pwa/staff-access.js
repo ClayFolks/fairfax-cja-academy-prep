@@ -68,6 +68,7 @@
       if (a === "updates" || a === "settings") return "updates";
       if (["holidays", "timelapse", "order", "schedule", "colors"].indexOf(a) >= 0) return "schedule";
       if (a === "directory") return "directory";
+      if (a === "recruits") return "recruits";
       if (a === "sheets") return "sheets";
       if (!a || a === "overview") return "overview";
       if (a === "how-to") return "overview"; /* Admin & Instructor How to Use: open to every logged-in admin, instructor, and staff member */
@@ -94,6 +95,7 @@
   map("full", ["bd-add", "bd-delete", "bd-edit", "bd-export", "bd-import-file", "bd-import-paste", "tm-add", "tm-delete", "tm-edit", "tm-import-file", "tm-import-paste", "tm-required", "rm-delete", "rm-edit", "gym-delete", "gym-edit", "gym-upload", "tl-delete", "tl-edit"]);
 
   var FORM_TAB = {
+    srRecruitForm: "recruits", srGroupsForm: "recruits", srNoteForm: "recruits",
     schedForm: "schedule", renameForm: "schedule", edForm: "schedule", rtForm: "schedule", closureForm: "schedule", catAddForm: "schedule", sessionForm: "schedule",
     assessForm: "exams", attemptsForm: "exams", rulesForm: "exams",
     ctRuleForm: "controlTactics", ctDocForm: "controlTactics", ctFormEdit: "controlTactics",
@@ -138,7 +140,7 @@
     if (!unlocked() || isFullActing()) return;
     var r = routeInfo();
     var key = routeKey(r);
-    var denied = key && key !== "overview" && !canAdminTab(key);
+    var denied = key && key !== "overview" && key !== "recruits" && !canAdminTab(key);
     var scope = [main, document.getElementById("modalRoot")];
     scope.forEach(function (root) {
       if (!root) return;
@@ -230,7 +232,7 @@
     if (!main || main.querySelector("#staffAccessCard")) return;
     if (r.a && r.a !== "overview") return;
     var card = '<div class="card staff-access-card" id="staffAccessCard"><h3>Staff Tab Access</h3>' +
-      '<p class="muted small">Assign which tabs each staff member can manage (Schedule &amp; Holidays, Exams &amp; Attempts, Course Locks, Control Tactics, Field Sheets &amp; MSR, Tele-Course, Athletic Trainer, Directory, Monthly Updates). Use <b>Acting as</b> to operate or test as a staff member.</p>' +
+      '<p class="muted small">Assign which tabs each staff member can manage (Session Recruits, Schedule &amp; Holidays, Exams &amp; Attempts, Course Locks, Control Tactics, Field Sheets &amp; MSR, Tele-Course, Athletic Trainer, Directory, Monthly Updates). Use <b>Acting as</b> to operate or test as a staff member.</p>' +
       actingSelectHtml("actingAsPanel") +
       '<div class="btn-row" style="margin-top:10px"><a class="btn small" href="#/directory">Manage Staff Tab Access →</a></div></div>';
     var grid = main.querySelector(".grid.grid-2");
@@ -262,6 +264,7 @@
   function refresh() {
     try {
       if (window.AgencyAlerts) window.AgencyAlerts.syncAccess();
+      if (window.SessionRecruits) window.SessionRecruits.syncAccess();
       decorateDirectory(); decorateAdminPanel(); enforce();
     } catch (e) { if (window.console) console.warn("staff access", e); }
   }

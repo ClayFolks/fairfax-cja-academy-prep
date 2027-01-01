@@ -130,7 +130,7 @@
       '<p>This guide is only visible inside the Admin Console after logging in to Admin Mode. It is available to <b>Full Admin</b> and to logged-in <b>instructors and staff</b>. Recruits never see it.</p>' +
       '<p class="muted small">Each section says who can use it: <b>Full Admin only</b>, or <b>Full Admin and staff with the matching tab access</b>. Staff without access to a tab can still read that tab, but its edit buttons are hidden.</p></div>' +
       '<nav class="howto-jump" aria-label="Admin &amp; Instructor How to Use sections">' +
-        '<a href="#ahowto-login">Login &amp; Exit</a><a href="#ahowto-roles">Roles &amp; Staff Tab Access</a><a href="#ahowto-alerts">Agency Update Alerts</a><a href="#ahowto-schedule">Scheduling &amp; Holidays</a><a href="#ahowto-exams">Exams &amp; Retakes</a><a href="#ahowto-locks">Lock / Unlock</a><a href="#ahowto-updates">Monthly Update Bundles</a><a href="#ahowto-timelapse">Session Timelapse</a><a href="#ahowto-directory">Directory &amp; Reminders</a><a href="#ahowto-print">Print Schedule Sheets</a><a href="#ahowto-content">Content, Tele-Course &amp; Sheets</a>' + (isFullAdmin() ? '<a href="#ahowto-it">IT &amp; Source Code</a>' : '') +
+        '<a href="#ahowto-login">Login &amp; Exit</a><a href="#ahowto-roles">Roles &amp; Staff Tab Access</a><a href="#ahowto-alerts">Agency Update Alerts</a><a href="#ahowto-schedule">Scheduling &amp; Holidays</a><a href="#ahowto-exams">Exams &amp; Retakes</a><a href="#ahowto-locks">Lock / Unlock</a><a href="#ahowto-updates">Monthly Update Bundles</a><a href="#ahowto-timelapse">Session Timelapse</a><a href="#ahowto-recruits">Session Recruits</a><a href="#ahowto-directory">Directory &amp; Reminders</a><a href="#ahowto-print">Print Schedule Sheets</a><a href="#ahowto-content">Content, Tele-Course &amp; Sheets</a>' + (isFullAdmin() ? '<a href="#ahowto-it">IT &amp; Source Code</a>' : '') +
       '</nav>' +
 
       section("ahowto-login", "Everyone in Admin Mode", "Logging in &amp; exiting Admin Mode",
@@ -213,6 +213,16 @@
           'Open <a href="#/commander/timelapse">Session Timelapse</a>. Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School).',
           "Under <b>Session configuration</b>, set the session start and end dates and available training days, then tap <b>Save session timelapse</b>.",
           "The <b>Timelapse calculation</b> shows whether the curriculum fits. A <b>Timelapse Overflow Warning</b> means content runs past the session end; move or combine blocks, or adjust closures."
+        ])) +
+
+      section("ahowto-recruits", "All Admin Mode staff can view · Recruits access to edit", "Session Recruits",
+        bullets([
+          '<b><a href="#/commander/recruits">Session Recruits</a></b>: browse the whole session, each platoon, or breakout groups, and search by name, EIN, badge, phone, email, or license plate. Recruit information is <b>stored locally on this device only</b>.',
+          '<b>Full Admin and staff with Session Recruits access</b> can add, edit, and delete recruits, including photos, contact details, resumes, and vehicles; track courses, written exams, and practical skills; and add timestamped notes.',
+          '<b>Edit Tabs / Groups</b> lets you add, rename, reorder, or remove platoons and any number of breakout groups. Removing a group lets you move its recruits to another group.',
+          '<b>Recruit Intake Window</b> is closed by default. Open it to let a recruit submit their own information. After submission, the recruit is locked out until an admin uses <b>Reset / Re-allow Device Submission</b> or <b>Allow Re-submission</b> in the recruit’s profile.',
+          'Use <b>Share Intake with Other Devices</b> for recruits on their own phones. They download a submission packet and send it to you privately; use <b>Import Recruit Submission(s)</b> to add one or more packets to the roster.',
+          'Export JSON backups (including photos, resumes, and groups), import a backup, export CSV, or print the current view. <b>Load Example Roster</b> previews fictional records; <b>Clear Example Data</b> removes only those examples. Full Admin assigns Recruits access through <b>Staff Tab Access</b>.'
         ])) +
 
       section("ahowto-directory", "Directory &amp; Staff Access", "Directory, birthdays &amp; reminders",

@@ -177,7 +177,9 @@
     var entry = { id: str(x.id) || uid("dir"), name: name, rank: str(x.rank || x.title, 120), division: str(x.division || x.subject, 120), phone: str(x.phone, 40), email: str(x.email, 120), office: str(x.office || x.room, 80), custom: custom, example: !!x.example };
     if (x.notes) entry.notes = str(x.notes, 1000);
     var ta = C.normalizeTabAccess(x.tabAccess);
-    entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : ta;
+    if (ta && x.tabAccessVersion !== 2 && C.TAB_ACCESS_KEYS.filter(function (k) { return k !== "recruits"; }).every(function (k) { return ta.indexOf(k) >= 0; })) ta.push("recruits");
+    entry.tabAccess = ta === null ? C.defaultTabAccessFor(entry) : C.normalizeTabAccess(ta);
+    entry.tabAccessVersion = 2;
     return entry;
   }
   function normGym(g) {

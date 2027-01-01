@@ -11,7 +11,7 @@
   function A() { return H.state().academy; }
   function esc(s) { return H.esc(s); }
   function commander() { return role === "commander"; }
-  function setRole(r) { role = r; try { sessionStorage.setItem("fccja-role", r); } catch (e) {} if (r !== "commander" && window.AgencyAlerts) window.AgencyAlerts.clear(); updateHeader(); }
+  function setRole(r) { role = r; try { sessionStorage.setItem("fccja-role", r); } catch (e) {} if (r !== "commander" && window.AgencyAlerts) window.AgencyAlerts.clear(); if (r !== "commander" && window.SessionRecruits) window.SessionRecruits.clear(); updateHeader(); }
 
   function updateHeader() {
     var b = document.getElementById("roleBtn");
@@ -236,7 +236,7 @@
   }
 
   /* ---------------- Commander console ---------------- */
-  var CMD_TABS = [["overview", "Overview"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Admin Settings"]];
+  var CMD_TABS = [["overview", "Overview"], ["recruits", "Recruits"], ["assessments", "Exams & Retakes"], ["locks", "Lock / Unlock"], ["updates", "Monthly Updates"], ["holidays", "Holidays & Conflicts"], ["timelapse", "Session Timelapse"], ["settings", "Admin Settings"]];
 
   function openPinModal() {
     if (!C.pinIsSet(A())) {
@@ -248,6 +248,7 @@
   }
 
   function viewCommander(tab) {
+    if (window.SessionRecruits) window.SessionRecruits.leave();
     if (!commander()) {
       H.main().innerHTML = H.pageHead("Instructor / Admin", "Admin Console", "Admin Mode is locked.") + '<div class="card locked-card"><div class="lock-ico">🔒</div><h2>Admin Mode requires the Admin PIN</h2><div class="btn-row" style="justify-content:center"><button class="btn" data-action="cmd-open">Enter Admin PIN</button></div></div>';
       setTimeout(openPinModal, 50);
@@ -256,6 +257,7 @@
     if (tab && CMD_TABS.some(function (t) { return t[0] === tab; })) cmdTab = tab;
     var body = "";
     if (cmdTab === "overview") body = cmdOverview();
+    else if (cmdTab === "recruits") body = '<div id="srMount"></div>';
     else if (cmdTab === "assessments") body = cmdAssessments();
     else if (cmdTab === "locks") body = cmdLocks();
     else if (cmdTab === "updates") body = cmdUpdates();
@@ -264,7 +266,9 @@
     else body = cmdSettings();
     H.main().innerHTML = H.pageHead("Instructor / Admin Mode", "Admin Console", "Schedule written exams and practicals, manage 2nd and 3rd attempts, lock or unlock course data, issue monthly offline updates, and fit the curriculum to the session timelapse.") +
       '<div class="tabs cmd-tabs" role="tablist">' + CMD_TABS.map(function (t) { return '<a role="tab" href="#/commander/' + t[0] + '"' + (t[0] === cmdTab ? ' class="active" aria-selected="true"' : ' aria-selected="false"') + ">" + t[1] + "</a>"; }).join("") + "</div>" + body;
-    if (window.AgencyAlerts) window.AgencyAlerts.mount(commander);
+    if (window.AgencyAlerts && cmdTab !== "recruits") window.AgencyAlerts.mount(commander);
+    else if (window.AgencyAlerts) window.AgencyAlerts.clear();
+    if (cmdTab === "recruits" && window.SessionRecruits) window.SessionRecruits.mount(commander);
   }
 
   function cmdOverview() {
@@ -552,12 +556,12 @@
         if (!/^\d{4,12}$/.test(pin)) { if (er) er.textContent = "PIN must be 4–12 digits."; return true; }
         if (pin !== pin2) { if (er) er.textContent = "PINs do not match."; return true; }
         C.setPin(A(), pin); H.save();
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/recruits$/.test(location.hash) ? "#/commander/recruits" : "#/commander"; rerender(); H.toast("Admin PIN saved. Admin Mode is open.");
         return true;
       }
       if (C.checkPin(A(), pin)) {
         if (String(A().pin).indexOf("sha256:") !== 0) { C.setPin(A(), pin); H.save(); }
-        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
+        setRole("commander"); try { sessionStorage.removeItem("fccja-acting-as"); } catch (e) {} H.closeModal(); location.hash = /^#\/?tele-course(?:[/?]|$)/.test(location.hash) ? "#/tele-course" : /^#\/?commander\/recruits$/.test(location.hash) ? "#/commander/recruits" : "#/commander"; rerender(); H.toast("Admin Mode unlocked.");
       } else if (er) er.textContent = "Incorrect PIN.";
       return true;
     }
@@ -631,6 +635,7 @@
   function guard(route) {
     if (gateActive() && route.name !== "updates") { renderGate(); return true; }
     switch (route.name) {
+      case "recruit-intake": if (window.SessionRecruits) { window.SessionRecruits.renderIntake(); return true; } return false;
       case "commander": viewCommander(route.a); return true;
       case "practicals": viewPracticals(route.a); return true;
       case "assessments": viewAssessments(); return true;

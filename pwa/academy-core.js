@@ -294,6 +294,7 @@
 
   /* ---------------- Staff Tab Access Permissions ---------------- */
   var TAB_ACCESS_AREAS = [
+    { key: "recruits", label: "Session Recruits", desc: "View the session roster; manage recruits, photos, resumes, groups, intake, and training progress" },
     { key: "schedule", label: "Schedule & Holidays", desc: "Edit schedule blocks, holidays, curriculum order, and print sheets" },
     { key: "exams", label: "Exams & Attempts", desc: "Schedule written and practical exams and 2nd & 3rd attempts" },
     { key: "locks", label: "Course Locks & Content", desc: "Lock or unlock units, modules, exams, and study materials" },
@@ -335,7 +336,9 @@
     v.directory.forEach(function (d) {
       if (!d || typeof d !== "object") return;
       var norm = normalizeTabAccess(d.tabAccess);
-      d.tabAccess = norm === null ? defaultTabAccessFor(d) : norm;
+      if (norm && d.tabAccessVersion !== 2 && TAB_ACCESS_KEYS.filter(function (k) { return k !== "recruits"; }).every(function (k) { return norm.indexOf(k) >= 0; })) norm.push("recruits");
+      d.tabAccess = norm === null ? defaultTabAccessFor(d) : normalizeTabAccess(norm);
+      d.tabAccessVersion = 2;
     });
     return v;
   }
@@ -354,7 +357,7 @@
   }
   function defaultDirectory() {
     return DIRECTORY_STAFF.map(function (s) {
-      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
+      return { id: "dir-staff-" + s[0], name: s[1], rank: s[2], division: s[3], phone: "703-449-7200", email: "", office: s[0] === "august" ? "Injury Care Clinic, 14601 Lee Road, Chantilly, VA 20151" : "", custom: {}, example: false, tabAccessVersion: 2, tabAccess: tabAccessPreset(STAFF_DEFAULT_PRESET[s[0]] || "instructor") };
     });
   }
   function directoryTokens(name) {
