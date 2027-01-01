@@ -288,7 +288,7 @@
     return '<a class="card feature" href="' + href + '"><h3>' + title + "</h3><p>" + desc + '</p><span class="go">Open →</span></a>';
   }
 
-  /* DUI / SFST Illustrated Handbook card: first thing on Study Materials and Reference & Handbook. */
+  /* DUI / SFST Illustrated Handbook card: first on Study Materials; directly below the Pledge on Reference & Handbook. */
   var DUI_PDF = "handbook/Field_Sobriety_Testing_Illustrated_Handbook.pdf";
   function duiHandbookCard(place) {
     return '<section class="dui-feature" id="duiHandbookSection-' + place + '" aria-labelledby="duiHandbookTitle-' + place + '">' +
@@ -784,9 +784,9 @@
   /* ---------------- Reference ---------------- */
   var refQuery = "";
   function viewReference() {
-    main.innerHTML = duiHandbookCard("reference") +
+    main.innerHTML = pledgeCard("reference") +
+      duiHandbookCard("reference") +
       pageHead("Reference & Handbook", "Reference & handbook", "Quick-reference guides drawn from the Virginia Law Enforcement &amp; Sheriff's Office Handbook, the full handbook PDF, and official source links.") +
-      pledgeCard("reference") +
       '<div class="handbook-banner"><div class="handbook-cover"><b>Virginia Law Enforcement &amp; Sheriff\'s Office</b>Handbook<br>32 pages</div><div><h2>Virginia Law Enforcement &amp; Sheriff\'s Office Handbook</h2><p>Statutes, field procedures, radio communications, emergency resources, and detachable reminder cards. Bundled with this app and available offline once the app has loaded.</p>' +
       '<div class="btn-row"><a class="btn gold" id="handbookOpen" href="' + HANDBOOK_PDF + '" target="_blank" rel="noopener">Open handbook (PDF)</a><a class="btn secondary" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.45)" href="' + HANDBOOK_PDF + '" download>Download PDF</a></div></div></div>' +
       '<div class="toolbar"><label class="field grow">Search quick reference<input type="search" id="refSearch" placeholder="Search reference guides" value="' + esc(refQuery) + '"></label></div>' +
@@ -851,9 +851,13 @@
       default: main.innerHTML = '<div class="card empty">Page not found. <a href="#/home">Go home</a></div>';
     }
     if (UI) UI.afterRender(r);
-    if (r.name === "home") {
+    if (r.name === "home" || r.name === "reference") {
       var homePledge = main.querySelector(".pledge-card");
       if (homePledge && main.firstElementChild !== homePledge) main.insertBefore(homePledge, main.firstElementChild);
+      if (r.name === "reference" && homePledge) {
+        var refDui = document.getElementById("duiHandbookSection-reference");
+        if (refDui && homePledge.nextElementSibling !== refDui) homePledge.insertAdjacentElement("afterend", refDui);
+      }
     }
     window.scrollTo(0, 0);
   }
