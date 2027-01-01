@@ -675,4 +675,60 @@ details.guide ol { padding-left: 20px; }
 .forgot-role { border: 1px solid #d6dbe3; border-radius: 10px; padding: 8px 12px; margin: 8px 0 12px; }
 .forgot-option { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
 @media (max-width: 760px) { .staff-credentials .cred-row { grid-template-columns: 1fr; } .staff-credentials .cred-toolbar .btn, .staff-credentials .cred-actions .btn { flex: 1 1 auto; } }
-@media print { body * { visibility: hidden; } #staffCredentialsPanel, #staffCredentialsPanel * { visibility: visible; } #staffCredentialsPanel { position: absolute; left: 0; top: 0; width: 100%; } }
+/* Credentials-only print isolation: scoped so other printable pages (schedule sheets, field sheets) are not hidden. */
+@media print { body:has(#staffCredentialsPanel) * { visibility: hidden; } body:has(#staffCredentialsPanel) #staffCredentialsPanel, body:has(#staffCredentialsPanel) #staffCredentialsPanel * { visibility: visible; } body:has(#staffCredentialsPanel) #staffCredentialsPanel { position: absolute; left: 0; top: 0; width: 100%; } }
+
+
+/* Stage 22: Birthdays roster management jump target */
+#birthdayRosterSection { scroll-margin-top: calc(160px + env(safe-area-inset-top, 0px)); outline: none; transition: box-shadow .25s ease, background-color .25s ease; }
+#birthdayRosterSection.roster-highlight { box-shadow: 0 0 0 3px var(--gold, #c9a227), 0 0 0 8px rgba(201, 162, 39, .25); background-color: #fffbeb; }
+
+/* Stage 22: Compact Weekly Schedule on phone screens — stacked, readable rows with no horizontal overflow.
+   Screen-only, so @media print and desktop keep the full multi-column table. */
+@media screen and (max-width: 720px) {
+  body.print-mode main { overflow-x: hidden; }
+  #printSheetWrap { max-width: 100%; min-width: 0; }
+  .print-sheet { max-width: 100%; min-width: 0; padding: 16px 12px; box-sizing: border-box; overflow-wrap: anywhere; }
+  .print-sheet .print-head { gap: 12px; align-items: flex-start; }
+  .print-sheet .print-head img { width: 48px; height: 48px; flex: 0 0 auto; }
+  .print-sheet .print-head > div { min-width: 0; }
+  .print-sheet .print-head h1 { font-size: 1.3rem; line-height: 1.2; }
+  .print-sheet .print-head .sub { font-size: 0.74rem; }
+  .print-week h2 { flex-wrap: wrap; gap: 2px 10px; }
+  .cw-day { overflow-wrap: anywhere; }
+  .cw-table, .cw-table tbody { display: block; width: 100%; max-width: 100%; }
+  .cw-table thead { display: none; }
+  .cw-table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "chk time cat"
+      "title title title"
+      "inst inst inst"
+      "notes notes notes";
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+    border: 1px solid var(--line, #d9dee8);
+    border-left: 4px solid var(--navy, #0f172a);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 0 0 8px;
+    background: #fff;
+  }
+  .cw-table tbody td { display: block; width: auto; min-width: 0; max-width: 100%; padding: 0; border-bottom: 0; white-space: normal; overflow-wrap: anywhere; }
+  .cw-table td.cw-chk { grid-area: chk; }
+  .cw-table td.print-date { grid-area: time; font-weight: 600; white-space: nowrap; font-size: 0.86rem; }
+  .cw-table td.cat-cell { grid-area: cat; justify-self: start; border-left: 0; background: color-mix(in srgb, var(--c, #64748b) 14%, #fff); border: 1px solid var(--c, #64748b); border-left: 5px solid var(--c, #64748b); border-radius: 999px; padding: 1px 9px 1px 7px; font-size: 0.78rem; font-weight: 700; }
+  .cw-table td.cw-title { grid-area: title; font-size: 1rem; line-height: 1.35; margin-top: 2px; }
+  .cw-table td.cw-inst { grid-area: inst; font-size: 0.88rem; color: #334155; }
+  .cw-table td.cw-notes { grid-area: notes; font-size: 0.88rem; color: #334155; }
+  .cw-table td.cw-inst:empty, .cw-table td.cw-notes:empty { display: none; }
+  .cw-table td.cw-inst::before, .cw-table td.cw-notes::before { content: attr(data-label) ": "; font-weight: 700; color: var(--slate, #475569); }
+  .cw-table tr.is-done td.cw-title b { text-decoration: line-through; }
+  .print-controls .page-actions, .print-controls .toolbar { flex-wrap: wrap; max-width: 100%; }
+  .print-controls .toolbar .field { flex: 1 1 140px; min-width: 0; }
+  .print-controls .toolbar select { max-width: 100%; }
+  .print-controls .page-actions .btn, .print-controls .toolbar .btn { max-width: 100%; white-space: normal; }
+  .print-format-grid { grid-template-columns: 1fr; }
+}

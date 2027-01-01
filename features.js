@@ -259,11 +259,28 @@
     var list = V().birthdays.map(function (b) { var n = nextBirthday(b, t); return { b: b, next: n, inDays: C.diffDays(t, n) }; }).sort(function (x, y) { return x.inDays - y.inDays || x.b.name.localeCompare(y.b.name); });
     return { all: list, today: list.filter(function (x) { return x.inDays === 0; }), upcoming: list.filter(function (x) { return x.inDays > 0 && x.inDays <= 14; }) };
   }
+  function onBirthdaysTab() {
+    var h = (location.hash || "").replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean);
+    return h[0] === "commander" && h[1] === "birthdays";
+  }
+  var pendingRosterJump = false;
+  function jumpToBirthdayRoster() {
+    var sec = document.getElementById("birthdayRosterSection");
+    if (!sec) return false;
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    sec.classList.remove("roster-highlight");
+    void sec.offsetWidth;
+    sec.classList.add("roster-highlight");
+    setTimeout(function () { sec.classList.remove("roster-highlight"); }, 2200);
+    var target = sec.querySelector('[data-action="bd-add"]') || sec.querySelector('[data-action="bd-edit"]');
+    if (target) { try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); } }
+    return true;
+  }
   function birthdayCard(compact) {
     var bk = birthdayBuckets();
     var total = V().birthdays.length;
     var html = '<div class="card bday-card"><div class="section-head"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Recruit birthdays</div><h2 style="margin-top:2px">Birthday reminders</h2></div>' +
-      (commander() ? '<a class="btn small secondary" href="#/commander/birthdays">Manage roster</a>' : "") + "</div>";
+      (commander() ? (onBirthdaysTab() ? '<button type="button" class="btn small secondary" data-action="bd-manage-roster" aria-controls="birthdayRosterSection">Manage roster ↓</button>' : '<a class="btn small secondary" href="#/commander/birthdays" data-action="bd-manage-roster">Manage roster</a>') : "") + "</div>";
     if (!total) {
       html += '<div class="muted-box">No recruit birthdays entered yet. ' + (commander() ? 'Add recruits or bulk-import the roster from a spreadsheet in <a href="#/commander/birthdays">Admin Mode → Birthdays</a>.' : "The Academy Admin adds or imports the recruit roster; upcoming birthdays will appear here.") + "</div>";
     } else {
@@ -780,7 +797,7 @@
         if (d.holiday && !d.rows.length) { html += '<div class="cw-holiday-row">' + esc(d.holiday.name) + " — Holiday (Off) · No classes, practicals, or PT scheduled.</div>"; return; }
         html += '<table class="print-table cw-table"><thead><tr><th class="cw-chk">✓</th><th>Time</th><th>Category</th><th>Title</th><th>Instructor(s)</th><th>Focus / Notes</th></tr></thead><tbody>';
         d.rows.forEach(function (r) {
-          html += '<tr class="' + (r.done ? "is-done" : "") + '"><td class="cw-chk"><span class="cw-box">' + (r.done ? "✓" : "") + '</span></td><td class="print-date">' + esc(fmt12(r.start) || "—") + (r.end ? " – " + esc(fmt12(r.end)) : "") + '</td><td class="cat-cell" style="--c:' + esc(catColor(r.cat)) + '">' + esc(typeName(r)) + "</td><td><b>" + esc(r.title) + "</b>" + (r.location ? '<div class="muted small">' + esc(r.location) + "</div>" : "") + "</td><td>" + esc(r.instructor || "") + "</td><td>" + esc(r.notes || "") + "</td></tr>";
+          html += '<tr class="' + (r.done ? "is-done" : "") + '"><td class="cw-chk"><span class="cw-box">' + (r.done ? "✓" : "") + '</span></td><td class="print-date">' + esc(fmt12(r.start) || "—") + (r.end ? " – " + esc(fmt12(r.end)) : "") + '</td><td class="cat-cell" style="--c:' + esc(catColor(r.cat)) + '">' + esc(typeName(r)) + "</td><td class='cw-title'><b>" + esc(r.title) + "</b>" + (r.location ? '<div class="muted small">' + esc(r.location) + "</div>" : "") + "</td><td class='cw-inst' data-label='Instructor(s)'>" + esc(r.instructor || "") + "</td><td class='cw-notes' data-label='Focus / Notes'>" + esc(r.notes || "") + "</td></tr>";
         });
         html += "</tbody></table>";
       });
@@ -924,7 +941,7 @@
       '<div class="card"><div class="section-head"><h2>Bulk import roster</h2></div><p class="muted small">Paste or upload a CSV or JSON roster exported from an admin spreadsheet. CSV format: <code>Name,MM-DD,Squad</code> (one recruit per line; a header row is optional). JSON: <code>[{"name":"…","birthday":"MM-DD","squad":"…"}]</code>.</p>' +
       '<label class="field">Paste roster<textarea id="bdPaste" rows="5" placeholder="Name,MM-DD,Squad"></textarea></label>' +
       '<div class="btn-row"><button class="btn" data-action="bd-import-paste">Import pasted roster</button><button class="btn secondary" data-action="bd-import-file">Upload CSV / JSON file</button><button class="btn secondary" data-action="bd-export">Export roster (JSON)</button></div></div></div>' +
-      '<div class="section-card"><div class="section-head"><h2>Recruit roster (' + list.length + ')</h2><button class="btn" data-action="bd-add">+ Add recruit</button></div>' +
+      '<div class="section-card" id="birthdayRosterSection" tabindex="-1"><div class="section-head"><div><div class="eyebrow muted small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Roster management</div><h2 style="margin:2px 0 0">Add &amp; edit recruit birthdays</h2><div class="muted small">Recruit roster (' + list.length + ')</div></div><div class="btn-row"><button class="btn" data-action="bd-add">+ Add recruit</button><a class="btn secondary" href="#/commander/recruits">Session Recruits</a></div></div>' +
       (list.length ? '<div class="table-scroll"><table class="editor-table stack"><thead><tr><th>Name</th><th>Birthday</th><th>Squad / Platoon</th><th>Notes</th><th>Actions</th></tr></thead><tbody>' + list.map(function (b) {
         return '<tr><td class="row-title">' + esc(b.name) + '</td><td data-label="Birthday">' + MONTHS[b.month - 1] + " " + b.day + '</td><td data-label="Squad">' + esc(b.squad || "—") + '</td><td data-label="Notes">' + esc(b.notes || "") + '</td><td><div class="btn-row"><button class="btn small secondary" data-action="bd-edit" data-id="' + esc(b.id) + '">Edit</button><button class="btn small danger" data-action="bd-delete" data-id="' + esc(b.id) + '">Delete</button></div></td></tr>';
       }).join("") + "</tbody></table></div>" : '<div class="muted-box">No recruits on the roster yet. Use <b>Add recruit</b> or import a roster above.</div>') + "</div>";
@@ -1404,6 +1421,10 @@
 
   function afterRender(r) {
     renderNav();
+    if (pendingRosterJump && r.name === "commander" && r.a === "birthdays") {
+      pendingRosterJump = false;
+      setTimeout(function () { jumpToBirthdayRoster(); }, 60);
+    }
     var main = H.main();
     document.body.classList.toggle("print-mode", r.name === "print-schedule" || r.name === "sheets" && !!r.a || r.name === "pt");
     if (r.name === "home") {
@@ -1555,6 +1576,14 @@
     if (action === "col-reset") { if (confirm("Reset all built-in category colors to defaults?")) { V().categories.forEach(function (c) { var b = DEFAULT_CATEGORIES.filter(function (d) { return d.id === c.id; })[0]; if (b) c.color = b.color; }); save(); H.route(); } return true; }
     if (action === "col-rename") { x = catById(id); if (x) { var nm = prompt("Category name", x.label); if (nm && nm.trim()) { x.label = nm.trim().slice(0, 40); save(); H.route(); } } return true; }
     if (action === "col-delete") { x = catById(id); if (x && !x.builtin && confirm('Delete category "' + x.label + '"? Entries using it return to their default category.')) { V().categories = V().categories.filter(function (c) { return c.id !== id; }); H.schedule().items.forEach(function (i) { if (i.category === id) delete i.category; }); A().assessments.forEach(function (a) { if (a.category === id) delete a.category; }); save(); H.route(); } return true; }
+    if (action === "bd-manage-roster") {
+      if (onBirthdaysTab() && document.getElementById("birthdayRosterSection")) { jumpToBirthdayRoster(); return true; }
+      pendingRosterJump = true;
+      if ((location.hash || "").indexOf("commander/birthdays") >= 0) H.route();
+      else location.hash = "#/commander/birthdays";
+      setTimeout(function () { if (pendingRosterJump && jumpToBirthdayRoster()) pendingRosterJump = false; }, 450);
+      return true;
+    }
     if (action === "bd-add") { birthdayForm(null); return true; }
     if (action === "bd-edit") { x = V().birthdays.filter(function (b) { return b.id === id; })[0]; if (x) birthdayForm(x); return true; }
     if (action === "bd-delete") { x = V().birthdays.filter(function (b) { return b.id === id; })[0]; if (x && confirm("Remove " + x.name + " from the birthday roster?")) { V().birthdays = V().birthdays.filter(function (b) { return b.id !== id; }); save(); H.route(); } return true; }
