@@ -1,8 +1,12 @@
 /* Fairfax County Criminal Justice Academy — Academy Prep 4th Edition
-   "How to Use" tab: open to everyone (recruits, instructors, commanders). Never locked. */
+   Two separate "How to Use" guides:
+   - Recruit "How to Use" (#/how-to): public, recruit study and install instructions only.
+   - Admin & Instructor "How to Use" (#/commander/how-to): only inside the Admin Console
+     after logging in to Admin Mode. Available to Full Admin and to instructors / staff. */
 (function () {
   "use strict";
   var REPO = "https://github.com/ClayFolks/fairfax-cja-academy-prep";
+  var ADMIN_HOWTO = "#/commander/how-to";
 
   function section(id, eyebrow, title, body) {
     return '<section class="card howto-section" id="' + id + '"><div class="eyebrow muted small howto-eyebrow">' + eyebrow + '</div><h2>' + title + '</h2>' + body + '</section>';
@@ -13,15 +17,37 @@
   function bullets(items) {
     return '<ul class="howto-list">' + items.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>";
   }
+  function isAdmin() {
+    var ui = window.AcademyUI;
+    if (ui && ui.isCommander) return !!ui.isCommander();
+    try { return sessionStorage.getItem("fccja-role") === "commander"; } catch (e) { return false; }
+  }
+  function routeParts() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    return h.split("?")[0].split("/").filter(Boolean);
+  }
+  function isHowTo() { return routeParts()[0] === "how-to"; }
+  function isAdminHowTo() { var p = routeParts(); return p[0] === "commander" && p[1] === "how-to"; }
 
+  function bindJump(root) {
+    root.querySelectorAll(".howto-jump a").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var t = document.getElementById(a.getAttribute("href").slice(1));
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
+
+  /* ---------------- Recruit guide (public) ---------------- */
   function view() {
     var main = document.getElementById("main");
     main.innerHTML =
-      '<div class="page-head"><div><div class="eyebrow">How to Use · 4th Edition · Session 93</div><h1>How to Use Academy Prep</h1>' +
-      '<p>A quick guide for recruits, instructors, and admins. Everything here is free, works offline after the first visit, and keeps your progress on this device.</p></div>' +
+      '<div class="page-head"><div><div class="eyebrow">Recruit Guide · 4th Edition · Session 93</div><h1>How to Use Academy Prep</h1>' +
+      '<p>A quick guide for recruits. Everything here works offline after the first visit, and your progress stays on this device.</p></div>' +
       '<div class="page-actions"><a class="btn secondary" href="#/home">Back to Home</a></div></div>' +
       '<nav class="howto-jump" aria-label="How to Use sections">' +
-        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">For Recruits</a><a href="#howto-ct">Control Tactics &amp; Instructors</a><a href="#howto-tele">Tele-Course &amp; Class Video</a><a href="#howto-commanders">For Admins</a><a href="#howto-it">IT &amp; Source Code</a>' +
+        '<a href="#howto-start">Quick Start &amp; Install</a><a href="#howto-recruits">Study Tools</a><a href="#howto-schedule">Schedule &amp; Pledge</a><a href="#howto-ct">Control Tactics</a><a href="#howto-tele">Tele-Course &amp; Class Video</a><a href="#howto-offline">Offline Use</a>' +
       '</nav>' +
 
       section("howto-start", "Quick Start", "Install on your phone &amp; use offline",
@@ -36,124 +62,237 @@
           "Open the app link in <b>Chrome</b>.",
           "Tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>.",
           "Confirm, then open the new icon once while online."
-        ]) + '</div></div>' +
-        '<h3>How offline use works</h3>' +
-        bullets([
-          "After the first online visit, the app saves the study units, quizzes, flashcards, schedule, handbooks, diagrams, and Control Tactics forms on your device.",
-          "Videos play inline. Open a video once while online (or use its offline option) and it stays available without a connection.",
-          "Your progress, schedule check-offs, flashcard marks, and quiz scores stay on this device. Use <a href=\"#/settings\">Backup &amp; Settings</a> to export or restore them.",
-          "When a new edition is released, reconnect to the internet and reopen the app; it updates itself automatically."
-        ])) +
+        ]) + '</div></div>') +
 
-      section("howto-recruits", "For Recruits", "Daily study",
+      section("howto-recruits", "For Recruits", "Study tools",
         bullets([
           '<b><a href="#/study">Study Materials</a>:</b> all 35 Virginia academy legal units with summaries, key rules, citations, and full-text search. Open a unit to read notes, flip its flashcards, or take its quiz.',
           '<b><a href="#/flashcards">Flashcards</a>:</b> tap a card to flip it, mark it <i>Known</i> or <i>Needs review</i>, and track mastery by unit.',
           '<b><a href="#/exams">Practice Exams</a>:</b> timed or untimed quizzes by unit or mixed. Review explanations and citations, and revisit missed questions in weak-area review.',
           '<b><a href="#/videos">Academy Videos</a>:</b> 42 compressed videos — 28 legal units, 11 class courses, and 3 exam review / practical videos. Filter by category, search by title, and mark videos watched.',
+          '<b><a href="#/assessments">Exam &amp; Practical Dates</a>:</b> see published written exams, practicals, and any scheduled make-up exam dates.',
           '<b><a href="#/practicals">Practical Checklists</a>:</b> step-by-step skills checklists, including Traffic Direction &amp; Foot Pursuit.',
-          '<b><a href="#/athletic-trainer">Athletic Trainer</a>:</b> open <b>Academy Pages → Athletic Trainer</b>, the Home screen card, or <b>More → Athletic Trainer</b> without entering Admin Mode. Find Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching routines, visual guides, injury prevention, and offline handouts, with a direct link to the <a href="#/sheets/msr">MSR</a>. Admins can edit clinic details, add, edit, reorder, delete, or reset items, and upload handouts. Changes are included in Monthly Offline Update Bundles.',
-          '<b><a href="#/directory">Directory</a>:</b> find academy instructors, supervisors, scheduling staff, and the Athletic Trainer. Admins can update contact details in Admin Mode.',
+          '<b><a href="#/athletic-trainer">Athletic Trainer</a>:</b> open <b>Academy Pages → Athletic Trainer</b>, the Home screen card, or <b>More → Athletic Trainer</b>. Find Anna M. August and the Injury Care Clinic, dynamic warm-ups, stretching routines, visual guides, injury prevention, and offline handouts, with a direct link to the <a href="#/sheets/msr">MSR</a>.',
+          '<b><a href="#/directory">Directory</a>:</b> find academy instructors, supervisors, scheduling staff, and the Athletic Trainer.',
           '<b><a href="#/reference">Reference &amp; Handbook</a>:</b> quick-reference guides and the full Virginia Law Enforcement &amp; Sheriff\'s Office Handbook PDF.',
-          '<b><a href="#/sheets">Field Sheets</a>:</b> switch between EPO, ECO, TDO, <a href="#/sheets/msr">MSR (Medical Status Report)</a>, and the other sheet tabs to preview, open, print, or download attached forms offline. In <b>MSR (Medical Status Report)</b>, review the filing guide, fill in the report (saved only on your device), and use <b>Print / Save MSR PDF</b> for a one-page copy or <b>Clear Form</b> to remove your entries. In Admin Mode, use <b>Upload Sheet (PDF / Image)</b> to attach agency EPO, ECO, TDO, MSR, or other PDF, image, and Word files, and <b>+ Add Sheet Tab</b> to create tabs for additional sheets. Admins can edit or delete custom tabs and replace or delete files. Custom tabs and attachments can be shared in Monthly Offline Update Bundles.',
-          '<b><a href=\"#/schedule\">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks.',
-        '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b> (FCCJA calendar style with the date range, two mini monthly calendars, a Monday–Friday hourly grid, color-coded exam, TO Counseling, demo/practical, class, lunch, and PT/CT blocks with instructor names, notes rows, and holiday days such as <b>New Year\'s Day — Holiday (Off)</b>), <b>Compact Weekly Table</b> (agenda by week and day with times, categories, instructors, focus, and checkboxes), or <b>Daily Briefing Sheet</b> (one page per day with instructors, tele-course / coverage status, linked study units, and notes space). Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>. Schedule blocks can list their <b>Instructor(s)</b>, and block types include TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical. The schedule includes the academy <b>Week 17 (Dec 14 – Dec 18, 2026)</b> traffic block.',
-          '<b>Original Standard Routine vs. Admin Schedule:</b> when your admin turns on <b>Offer Both to Recruits</b>, the Schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b>. Switch between them anytime; the Original Standard Routine is always kept unchanged.'
+          '<b><a href="#/sheets">Field Sheets</a>:</b> switch between EPO, ECO, TDO, <a href="#/sheets/msr">MSR (Medical Status Report)</a>, and the other sheet tabs to preview, open, print, or download attached forms offline. In <b>MSR (Medical Status Report)</b>, review the filing guide, fill in the report (saved only on your device), and use <b>Print / Save MSR PDF</b> for a one-page copy or <b>Clear Form</b> to remove your entries.',
+          '<b><a href="#/pt">PT / CT &amp; Gym</a>:</b> gym sheets, home exercises, and your personal PT log.'
         ])) +
 
-      section("howto-ct", "For Control Tactics &amp; Instructors", "Control Tactics tab &amp; Instructor Coverage",
-        '<h3><a href="#/control-tactics">Control Tactics</a> tab</h3>' +
+      section("howto-schedule", "For Recruits", "Schedule, printing &amp; the Pledge of Allegiance",
+        bullets([
+          '<b><a href="#/schedule">Schedule</a>:</b> Session 93 runs August 3, 2026 – March 4, 2027 (about 7 months: 1 month of Deputy School, then 6 months of Joint School for deputies and police officers). Check off completed blocks. Holiday days are marked, for example <b>New Year\'s Day — Holiday (Off)</b>.',
+          '<b>Two schedule tabs:</b> if your schedule shows two tabs — <b>Admin Schedule</b> and <b>Original Routine</b> — switch between them anytime. The Original Standard Routine is always kept unchanged.',
+          '<b><a href="#/print-schedule">Print Schedule Sheets</a>:</b> open <b>Schedule → Print Schedule Sheet</b> and choose one of three printable formats: <b>Academy Wall Board Grid</b>, <b>Compact Weekly Table</b>, or <b>Daily Briefing Sheet</b>. Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>.',
+          '<b>Pledge of Allegiance:</b> the Pledge appears on <a href="#/home">Home</a> and on <a href="#/reference">Reference &amp; Handbook</a>. In uniform, face the Flag and render the military salute; in civilian attire, stand at attention facing the Flag with your right hand over your heart.'
+        ])) +
+
+      section("howto-ct", "For Recruits", "Control Tactics",
+        '<p>Open the <a href="#/control-tactics">Control Tactics</a> tab from <b>Academy Pages</b>.</p>' +
         bullets([
           "Mat-room and sterile safety rules, including the triple weapons check, tap-out / STOP rule, and injury reporting.",
           "Virginia use-of-force legal standards (<i>Graham v. Connor</i>, <i>Tennessee v. Garner</i>, Va. Code §§ 19.2-83.4 and 19.2-83.5).",
           "Four training reference diagrams; tap a diagram to enlarge it.",
-          "Printable instructor forms, including the Practical Competency &amp; 1st/2nd/3rd Attempt Remediation Sheet. Open a form and use <b>Print / Save PDF</b>.",
+          "Printable practical forms. Open a form and use <b>Print / Save PDF</b>.",
           'The <b>Control Tactics Handbook PDF</b>: <a href="handbook/Fairfax_CJA_Control_Tactics_Handbook.pdf" target="_blank" rel="noopener">open or download the handbook</a>.'
-        ]) +
-        '<h3>Editing Control Tactics in Admin Mode</h3>' +
-        '<p>Admins can add, edit, reorder, delete, or reset Control Tactics rules and officer directives in <b>Admin Mode</b>. Tap <b>Admin</b> at the top right, open <a href="#/control-tactics">Control Tactics</a>, and use <b>Edit</b>, <b>Move Up</b>, <b>Move Down</b>, or <b>Delete</b> on an item. Use <b>+ Add Rule / Directive</b> to add rules such as "When feasible, the officer shall..." with an optional statute or category tag. The same controls are available for practical evaluation checklists and individual instructor form items.</p>' +
-        '<p>Changes save automatically on the device. <b>Reset to Default Rules</b> at the top of Control Tactics asks for confirmation before restoring the original rules and checklists. To share changes with every recruit, export a <b>Monthly Offline Update Bundle</b> from the monthly updates area; recruits see the updated rules after importing it. Tap <b>Exit Admin</b> at the top right to return to Recruit view.</p>' +
-        '<h3>Instructor Coverage (Tele-Course &amp; Class Video)</h3>' +
-        '<p>Open <a href="#/tele-course">Tele-Course &amp; Class Video Coverage</a> directly from <b>Academy Pages → Tele-Course</b> at the top of the app. Coverage attached to a class also appears on that class block in <a href="#/schedule">Schedule</a>.</p>') +
-
-      section("howto-tele", "For Everyone", "Tele-Course &amp; Class Video Coverage",
-        '<p>When an instructor is unavailable, open <b>Academy Pages → <a href="#/tele-course">Tele-Course</a></b> at the top of the app on your phone or computer. Everyone can view this page without entering Admin Mode. It lists both coverage attached to scheduled classes and standalone sessions. You can also open coverage from the class block itself in <a href="#/schedule">Schedule</a>.</p>' +
-        '<h3>Recruits</h3>' + steps([
-          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a>, or find the coverage on the class block in <a href="#/schedule">Schedule</a>.',
-          'For a live session, tap <b>Join Tele-Course</b> to open the meeting link.',
-          'For a class video, tap <b>Watch Class Video</b> to watch the assigned or uploaded video.',
-          'When finished, tap <b>Mark Complete</b>. Tap the same button again if you need to mark it incomplete.'
-        ]) +
-        '<h3>Instructors &amp; Admins</h3>' + steps([
-          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a> and tap <b>Enter Admin Mode</b>.',
-          'Tap <b>+ Add Live Tele-Course</b> to post a meeting link (Teams, Zoom, Webex, or a county link).',
-          'Tap <b>+ Assign / Upload Class Video</b> to assign a built-in academy video, add a hosted video link, or choose <b>Upload video file</b> and upload an .mp4, .webm, or .mov file.',
-          'To attach coverage to a specific class block, open <a href="#/schedule">Schedule</a>, choose <b>Instructor Coverage</b> on that block, select Live Tele-Course or Class Video, and save. The class is marked <b>Instructor Unavailable</b>.',
-          'Use <b>Edit</b> or <b>Delete</b> on the Tele-Course page to change or remove an entry.'
-        ]) +
-        '<p>Coverage also appears on Home and Schedule, and assigned class videos appear in Videos. Send coverage to other devices with a <a href="#/updates">Monthly Update Bundle</a>. Uploaded video files are stored on the device where they were uploaded for offline playback.</p>') +
-
-      section("howto-commanders", "For Admins", "Admin Mode",
-        steps([
-          "Tap <b>Admin</b> at the top right. The first time, set your own Admin PIN on this device; afterwards enter that PIN.",
-          "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or use Exit inside the Admin Console) to return to Recruit view.",
-          'Open the <a href="#/commander">Admin Console</a> to schedule written exams and practicals, set pass thresholds, and record 1st, 2nd, and 3rd attempt retakes.',
-          "<b>Control Tactics:</b> add, edit, reorder, delete, or reset rules, officer directives, and checklists. All changes are included in the Monthly Offline Update Bundle.",
-          "<b>Curriculum &amp; Schedule Order:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>, or edit, add, duplicate, and delete entries in the Admin Custom Schedule.",
-          "<b>Offer Both to Recruits</b> lets recruits switch between the Admin Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
-          "<b>Locks:</b> lock or unlock modules for recruits. Everything is unlocked by default.",
-          "<b>Session timelapse &amp; holidays:</b> Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School). Use <b>Auto-Reflow Around Holidays — Preserving Custom Order</b> to move items off holidays, and <b>Undo Holiday Auto-Reflow</b> to reverse it.",
-          '<b>Monthly offline updates:</b> export the 30-day update bundle from the <a href="#/updates">Monthly Update</a> center and have recruits import it; bundles are checked with a SHA-256 checksum.'
         ])) +
 
-      section("howto-staff-access", "For Admins", "Staff Tab Access",
-        '<p>Admins decide which tabs each staff member can manage. The <a href="#/directory">Directory</a> shows a <b>Tab Access</b> line on every staff card.</p>' +
+      section("howto-tele", "For Recruits", "Tele-Course &amp; Class Video Coverage",
+        '<p>When an instructor is unavailable, open <b>Academy Pages → <a href="#/tele-course">Tele-Course</a></b> at the top of the app on your phone or computer. You can also open coverage from the class block itself in <a href="#/schedule">Schedule</a>.</p>' +
         steps([
-          'Open <a href="#/directory">Directory</a> in <b>Admin Mode</b> and tap <b>Edit</b> on a staff card (or <b>+ Add Staff</b>).',
-          'Under <b>Tab Access Permissions</b>, pick a role preset: <b>Full Admin</b>, <b>Instructor</b>, <b>Scheduling &amp; Exams</b>, <b>Athletic Trainer</b>, or <b>View Only</b>.',
-          'Fine-tune the nine tab areas with the checkboxes: <b>Schedule &amp; Holidays</b>, <b>Exams &amp; Attempts</b>, <b>Course Locks &amp; Content</b>, <b>Control Tactics</b>, <b>Field Sheets &amp; MSR</b>, <b>Tele-Course &amp; Videos</b>, <b>Athletic Trainer</b>, <b>Directory &amp; Staff Access</b>, and <b>Monthly Offline Updates</b>. Then tap <b>Save Staff</b>.',
-          'To operate or test as a staff member, use the <b>Acting as</b> menu in the Admin Mode bar (or on the Admin Console <b>Staff Tab Access</b> card) and choose that person. Tabs they cannot manage show their content without edit, upload, or delete buttons, plus a note such as “View-only for … is managed by authorized staff.”',
-          'Switch <b>Acting as</b> back to <b>Full Admin (All Tabs)</b> to restore every control. Only Full Admin or staff with <b>Directory &amp; Staff Access</b> can add, edit, or delete staff or change permissions.',
-          'Defaults: Deputy Chief Tonny Kim and Sgt. Bowers are Full Admin; Ms. Couch manages Schedule, Exams, Locks, Field Sheets, and Directory; Anna M. August manages Athletic Trainer and Field Sheets &amp; MSR; sworn Academy instructors manage Schedule, Control Tactics, Field Sheets, and Tele-Course.'
-        ]) +
-        '<p>Staff tab access is saved on this device and travels with Monthly Offline Update Bundles.</p>') +
+          'Open <a href="#/tele-course">Academy Pages → Tele-Course</a>, or find the coverage on the class block in <a href="#/schedule">Schedule</a>.',
+          'For a live session, tap <b>Join Tele-Course</b> to open the meeting link.',
+          'For a class video, tap <b>Watch Class Video</b> to watch the assigned video.',
+          'When finished, tap <b>Mark Complete</b>. Tap the same button again if you need to mark it incomplete.'
+        ])) +
 
-      section("howto-it", "IT &amp; Source Code", "For agency IT",
+      section("howto-offline", "Offline Use", "How offline use works",
+        bullets([
+          "After the first online visit, the app saves the study units, quizzes, flashcards, schedule, handbooks, diagrams, and Control Tactics forms on your device.",
+          "Videos play inline. Open a video once while online (or use its offline option) and it stays available without a connection.",
+          "Your progress, schedule check-offs, flashcard marks, and quiz scores stay on this device. Use <a href=\"#/settings\">Backup &amp; Settings</a> to export or restore them.",
+          "When a new edition is released, reconnect to the internet and reopen the app; it updates itself automatically."
+        ]));
+
+    bindJump(main);
+  }
+
+  /* ---------------- Admin & Instructor guide (Admin Console only) ---------------- */
+  function adminGuideHtml() {
+    return '<div class="howto-admin" id="adminHowTo">' +
+      '<div class="card howto-section howto-admin-intro"><div class="eyebrow muted small howto-eyebrow">Admin &amp; Instructor Console</div>' +
+      '<h2>Admin &amp; Instructor How to Use</h2>' +
+      '<p>This guide is only visible inside the Admin Console after logging in to Admin Mode. It is available to <b>Full Admin</b> and to logged-in <b>instructors and staff</b>. Recruits never see it.</p>' +
+      '<p class="muted small">Each section says who can use it: <b>Full Admin only</b>, or <b>Full Admin and staff with the matching tab access</b>. Staff without access to a tab can still read that tab, but its edit buttons are hidden.</p></div>' +
+      '<nav class="howto-jump" aria-label="Admin &amp; Instructor How to Use sections">' +
+        '<a href="#ahowto-login">Login &amp; Exit</a><a href="#ahowto-roles">Roles &amp; Staff Tab Access</a><a href="#ahowto-alerts">Agency Update Alerts</a><a href="#ahowto-schedule">Scheduling &amp; Holidays</a><a href="#ahowto-exams">Exams &amp; Retakes</a><a href="#ahowto-locks">Lock / Unlock</a><a href="#ahowto-updates">Monthly Update Bundles</a><a href="#ahowto-timelapse">Session Timelapse</a><a href="#ahowto-directory">Directory &amp; Reminders</a><a href="#ahowto-print">Print Schedule Sheets</a><a href="#ahowto-content">Content, Tele-Course &amp; Sheets</a><a href="#ahowto-it">IT &amp; Source Code</a>' +
+      '</nav>' +
+
+      section("ahowto-login", "Everyone in Admin Mode", "Logging in &amp; exiting Admin Mode",
+        steps([
+          "Tap <b>Admin</b> at the top right. The first time on a device, set the Admin PIN; afterwards enter that PIN.",
+          "The <a href=\"#/commander\">Admin Console</a> opens. Use the tabs across the top to move between tools.",
+          "To check what recruits see, use <b>Preview Recruit view (stay unlocked)</b> on the Overview tab.",
+          "To leave, tap the one-tap <b>Exit Admin</b> button at the top right (or <b>Exit Admin</b> on the Overview tab) to return to Recruit view. Always exit before handing a shared device to a recruit."
+        ])) +
+
+      section("ahowto-roles", "Full Admin sets access · all staff can view", "Switching roles &amp; staff tab access",
+        '<p>The <b>Acting as</b> menu in the Admin Mode bar (and on the Overview <b>Staff Tab Access</b> card) switches the console to a staff member\'s permissions, so you can operate or test as that person.</p>' +
+        bullets([
+          "<b>Full Admin (All Tabs):</b> every console tool, plus Agency Update Alerts and staff permission changes.",
+          "<b>Instructors and staff:</b> see every console tab, including this How to Use guide, but can only edit the tab areas assigned to them. Other tabs show their content without edit, upload, or delete buttons, plus a note that the area is managed by authorized staff.",
+          "<b>View Only</b> staff can read every tab but cannot change anything."
+        ]) +
+        '<h3>Assigning tab access <span class="howto-role">Full Admin, or staff with Directory &amp; Staff Access</span></h3>' +
+        steps([
+          'Open <a href="#/directory">Directory</a> in Admin Mode and tap <b>Edit</b> on a staff card (or <b>+ Add Staff</b>).',
+          'Under <b>Tab Access Permissions</b>, pick a role preset: <b>Full Admin</b>, <b>Instructor</b>, <b>Scheduling &amp; Exams</b>, <b>Athletic Trainer</b>, or <b>View Only</b>.',
+          'Fine-tune the nine tab areas: <b>Schedule &amp; Holidays</b>, <b>Exams &amp; Attempts</b>, <b>Course Locks &amp; Content</b>, <b>Control Tactics</b>, <b>Field Sheets &amp; MSR</b>, <b>Tele-Course &amp; Videos</b>, <b>Athletic Trainer</b>, <b>Directory &amp; Staff Access</b>, and <b>Monthly Offline Updates</b>. Then tap <b>Save Staff</b>.',
+          'Switch <b>Acting as</b> back to <b>Full Admin (All Tabs)</b> to restore every control.'
+        ]) +
+        '<p>The Directory shows a <b>Tab Access</b> line on every staff card. Staff tab access is saved on this device and travels with Monthly Offline Update Bundles.</p>') +
+
+      section("ahowto-alerts", "Full Admin only", "Agency Update Alerts",
+        '<p><span class="howto-role full">Full Admin only</span> The <b>Agency Update Alerts</b> panel appears at the top of the Admin Console for Full Admin. It stays hidden for recruits, logged-out visitors, and instructors or staff acting with restricted access.</p>' +
+        bullets([
+          "The panel lists verified public updates from <b>DCJS</b>, <b>Virginia LIS</b>, <b>Fairfax CJA</b>, and <b>FCSO</b>, with an unread count badge and the last-checked time.",
+          "Use the source links to open the official agency page for each update.",
+          "<b>Mark Read</b> / <b>Mark All Read</b> clears the unread badge; <b>Dismiss</b> hides an alert (use <b>Restore Dismissed</b> to bring it back).",
+          "<b>Refresh Alerts</b> checks the agency feed again right away.",
+          "The weekly app update and the daily brief check add new verified agency updates to this panel automatically."
+        ])) +
+
+      section("ahowto-schedule", "Schedule &amp; Holidays access", "Scheduling, holidays &amp; closures",
+        '<p><span class="howto-role">Full Admin and staff with Schedule &amp; Holidays</span></p>' +
+        bullets([
+          '<b><a href="#/commander/schedule">Schedule Editor</a>:</b> add, edit, duplicate, move, or delete schedule blocks, set times, categories, and <b>Instructor(s)</b>. Block types include class, exam, TO Counseling, Lunch, PT/CT, PT Conditioning, and Demo / Practical.',
+          '<b><a href="#/commander/order">Curriculum &amp; Schedule Order</a>:</b> reorder classes, practicals, and exams with <b>Move Up</b> / <b>Move Down</b>.',
+          "<b>Offer Both to Recruits</b> lets recruits switch between the Admin Schedule and the Original Routine. <b>Reset Custom to Original</b> restores the standard order and keeps a backup of your custom order.",
+          '<b><a href="#/commander/colors">Category Colors</a>:</b> change the color of each block category used on the schedule and printed sheets.',
+          '<b><a href="#/commander/holidays">Holidays &amp; Conflicts</a>:</b> review detected holiday, weekend, and window conflicts and apply a suggestion. Use <b>Add closure day</b> / <b>Add custom county / academy closure</b> for closures, and <b>Remove</b> to delete one.',
+          "<b>Auto-Reflow Around Holidays — Preserving Custom Order</b> moves items off holidays and closures; <b>Undo Holiday Auto-Reflow</b> reverses it."
+        ])) +
+
+      section("ahowto-exams", "Exams &amp; Attempts access", "Exams &amp; retake windows",
+        '<p><span class="howto-role">Full Admin and staff with Exams &amp; Attempts</span></p>' +
+        steps([
+          'Open <a href="#/commander/assessments">Exams &amp; Retakes</a>.',
+          "Tap <b>+ Schedule written exam</b> or <b>+ Schedule practical</b>, set the date, time, and pass threshold, and save. Use <b>Publish</b> so recruits see it on Exam &amp; Practical Dates, or <b>Unpublish</b> to hide it.",
+          "Use <b>Edit / reschedule</b> to change an exam, or <b>Delete</b> to remove it.",
+          "Open <b>2nd / 3rd attempts</b> to record retakes. <b>Fill suggested retake windows from rules</b> proposes retake dates from the written exam and practical retake rules; adjust them and tap <b>Save attempts</b>.",
+          "Update the retake rules themselves with <b>Save retake rules</b> when academy policy changes."
+        ])) +
+
+      section("ahowto-locks", "Course Locks &amp; Content access", "Locking &amp; unlocking modules",
+        '<p><span class="howto-role">Full Admin and staff with Course Locks &amp; Content</span></p>' +
+        bullets([
+          'Open <a href="#/commander/locks">Lock / Unlock</a>. Everything is unlocked by default.',
+          "Lock or unlock whole <b>Modules (phases)</b>, <b>Course areas</b> (such as quizzes, flashcards, videos, or the handbook), practical checklists, or handbook sections.",
+          "Under <b>Study units (all 35)</b>, lock or unlock notes, quizzes, and flashcards for individual units, or use <b>Lock all 35 units</b> / <b>Unlock All</b>.",
+          "Use <b>Bulk lock / unlock by week or phase</b> to lock a whole week at once.",
+          "Locked items show a lock to recruits; Admin Mode always sees everything."
+        ])) +
+
+      section("ahowto-updates", "Monthly Offline Updates access", "Monthly offline update bundles",
+        '<p><span class="howto-role">Full Admin and staff with Monthly Offline Updates</span></p>' +
+        steps([
+          'Open <a href="#/commander/updates">Monthly Updates</a> (or <a href="#/updates">More → Monthly Update</a>).',
+          "In the <b>Admin bundle generator</b>, tap <b>Generate &amp; download bundle</b> to create the 30-day update bundle with schedule, content, locks, directory, and sheet changes.",
+          "Share the bundle file with recruits and staff on other devices.",
+          "To apply a bundle, use <b>Choose bundle file (.json)</b> or <b>Verify and apply pasted bundle</b>. Bundles are checked with a SHA-256 checksum before they are applied."
+        ])) +
+
+      section("ahowto-timelapse", "Schedule &amp; Holidays access", "Session timelapse",
+        '<p><span class="howto-role">Full Admin and staff with Schedule &amp; Holidays</span></p>' +
+        bullets([
+          'Open <a href="#/commander/timelapse">Session Timelapse</a>. Session 93 runs August 3, 2026 – March 4, 2027 (1-month Deputy School + 6-month Joint School).',
+          "Under <b>Session configuration</b>, set the session start and end dates and available training days, then tap <b>Save session timelapse</b>.",
+          "The <b>Timelapse calculation</b> shows whether the curriculum fits. A <b>Timelapse Overflow Warning</b> means content runs past the session end; move or combine blocks, or adjust closures."
+        ])) +
+
+      section("ahowto-directory", "Directory &amp; Staff Access", "Directory, birthdays &amp; reminders",
+        bullets([
+          '<b><a href="#/commander/directory">Directory</a></b> <span class="howto-role">Full Admin and staff with Directory &amp; Staff Access</span>: add staff with <b>+ Add Staff</b>, or <b>Edit</b> a staff card to update names, roles, contact details, and tab access.',
+          '<b><a href="#/commander/birthdays">Birthdays</a></b> <span class="howto-role">Admin Mode</span>: add recruits one at a time or use <b>Bulk import roster</b> from a spreadsheet. Upcoming birthdays appear as reminders on Home.',
+          '<b><a href="#/commander/reminders">Reminders</a></b> <span class="howto-role">Admin Mode</span>: manage the built-in reminder library and add custom recruit reminders shown on Home.'
+        ])) +
+
+      section("ahowto-print", "Everyone in Admin Mode", "Printing schedule sheets",
+        steps([
+          'Open <a href="#/print-schedule">Print Schedule Sheet</a> from the Academy Pages bar, the Overview <b>4th Edition admin tools</b>, or <b>Schedule → Print Schedule Sheet</b>.',
+          "Choose a format: <b>Academy Wall Board Grid</b> (FCCJA calendar style with mini monthly calendars, a Monday–Friday hourly grid, color-coded blocks with instructor names, notes rows, and holiday days), <b>Compact Weekly Table</b>, or <b>Daily Briefing Sheet</b>.",
+          "Choose one week or all weeks, Color or Ink-saver black &amp; white, preview, then <b>Print / Save PDF</b>.",
+          "Staff with Schedule &amp; Holidays can use <b>Edit Schedule</b> to fix blocks before printing."
+        ])) +
+
+      section("ahowto-content", "Matching tab access", "Control Tactics, Tele-Course, Field Sheets &amp; Athletic Trainer",
+        bullets([
+          '<b><a href="#/control-tactics">Control Tactics</a></b> <span class="howto-role">Full Admin and staff with Control Tactics</span>: in Admin Mode use <b>Edit</b>, <b>Move Up</b>, <b>Move Down</b>, or <b>Delete</b> on rules, officer directives, practical checklists, and instructor form items, or <b>+ Add Rule / Directive</b>. <b>Reset to Default Rules</b> restores the originals after confirmation.',
+          '<b><a href="#/tele-course">Tele-Course &amp; Class Video</a></b> <span class="howto-role">Full Admin and staff with Tele-Course &amp; Videos</span>: tap <b>+ Add Live Tele-Course</b> to post a meeting link, or <b>+ Assign / Upload Class Video</b> to assign a built-in video, add a hosted link, or upload an .mp4, .webm, or .mov file. To attach coverage to a class, open <a href="#/schedule">Schedule</a>, choose <b>Instructor Coverage</b> on that block, and save. Use <b>Edit</b> or <b>Delete</b> to change an entry.',
+          '<b><a href="#/sheets">Field Sheets</a></b> <span class="howto-role">Full Admin and staff with Field Sheets &amp; MSR</span>: use <b>Upload Sheet (PDF / Image)</b> to attach agency forms and <b>+ Add Sheet Tab</b> to create tabs. Custom tabs can be edited or deleted, and files replaced or deleted. The same tools are under <a href="#/commander/sheets">Custom Sheets</a>.',
+          '<b><a href="#/athletic-trainer">Athletic Trainer</a></b> <span class="howto-role">Full Admin and staff with Athletic Trainer</span>: edit clinic details, add, edit, reorder, delete, or reset items, and upload handouts.',
+          "Share these changes with other devices through a Monthly Offline Update Bundle."
+        ])) +
+
+      section("ahowto-it", "For agency IT", "IT &amp; Source Code",
         '<p>Source code and release files: <a href="' + REPO + '" target="_blank" rel="noopener">github.com/ClayFolks/fairfax-cja-academy-prep</a></p>' +
         '<p>The app is a static offline web app. It can be hosted on any web server or moved to an agency domain without code changes.</p>' +
-        '<p class="credit"><b>Built by ClayFolks</b></p>');
+        '<p class="credit"><b>Built by ClayFolks</b></p>') +
+      '</div>';
+  }
 
-    // In-page section links should scroll without changing the app route.
-    main.querySelectorAll(".howto-jump a").forEach(function (a) {
-      a.addEventListener("click", function (e) {
-        e.preventDefault();
-        var t = document.getElementById(a.getAttribute("href").slice(1));
-        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+  function decorateAdminConsole(r) {
+    if (!r || r.name !== "commander") return;
+    var main = document.getElementById("main");
+    if (!main) return;
+    if (!isAdmin()) {
+      // Logged out or Recruit view: never leave admin guide content or links in the page.
+      main.querySelectorAll('#adminHowTo, a[href="' + ADMIN_HOWTO + '"]').forEach(function (el) { el.remove(); });
+      return;
+    }
+    var tabs = main.querySelector(".cmd-tabs");
+    if (!tabs) return;
+    var active = r.a === "how-to";
+    var link = tabs.querySelector('a[href="' + ADMIN_HOWTO + '"]');
+    if (!link) {
+      tabs.insertAdjacentHTML("beforeend", '<a role="tab" class="howto-admin-tab" href="' + ADMIN_HOWTO + '" aria-selected="false">How to Use</a>');
+      link = tabs.querySelector('a[href="' + ADMIN_HOWTO + '"]');
+    }
+    if (!active) {
+      link.classList.remove("active");
+      link.setAttribute("aria-selected", "false");
+      return;
+    }
+    tabs.querySelectorAll("a.active").forEach(function (a) {
+      if (a !== link) { a.classList.remove("active"); a.setAttribute("aria-selected", "false"); }
+    });
+    link.classList.add("active");
+    link.setAttribute("aria-selected", "true");
+    if (!main.querySelector("#adminHowTo")) {
+      var node = tabs.nextSibling;
+      while (node) { var nx = node.nextSibling; node.remove(); node = nx; }
+      tabs.insertAdjacentHTML("afterend", adminGuideHtml());
+      bindJump(main);
+    }
+    main.querySelectorAll(".staff-access-notice[data-access-key]").forEach(function (n) {
+      if (n.getAttribute("data-access-key") === "full") n.remove();
     });
   }
 
-  function isHowTo() {
-    var h = (location.hash || "").replace(/^#\/?/, "");
-    return h.split("?")[0].split("/").filter(Boolean)[0] === "how-to";
-  }
-
+  /* ---------------- Navigation ---------------- */
   function decorateNav() {
     var active = isHowTo();
     var top = document.getElementById("topnav");
     if (top && !top.querySelector('a[href="#/how-to"]')) {
       top.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + ">How to Use</a>");
     }
-    var sub = document.querySelector(".subnav-inner");
-    if (sub && !sub.querySelector('a[href="#/how-to"]')) {
-      sub.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + ">How to Use</a>");
-    }
+    // The Academy Pages bar keeps a single How to Use entry only where the top bar is hidden (small screens handled below).
     var bottom = document.getElementById("bottomnav");
     if (bottom && !bottom.querySelector('a[href="#/how-to"]')) {
       var moreBtn = bottom.querySelector(".more-btn");
       var linkHtml = '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + '><span class="ico">?</span>How to</a>';
       if (moreBtn) moreBtn.insertAdjacentHTML("beforebegin", linkHtml);
-      else bottom.insertAdjacentHTML("beforeend", '<a href="#/how-to"' + (active ? ' aria-current="page"' : "") + '><span class="ico">?</span>How to</a>');
+      else bottom.insertAdjacentHTML("beforeend", linkHtml);
     }
     if (active) {
       document.querySelectorAll('#topnav a[aria-current="page"], #bottomnav [aria-current="page"], .subnav a[aria-current="page"]').forEach(function (el) {
@@ -162,14 +301,18 @@
     }
     var more = document.querySelector(".more-grid");
     if (more && !more.querySelector('a[href="#/how-to"]')) {
-      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Guide for recruits, instructors, and admins</small></a>");
+      more.insertAdjacentHTML("afterbegin", '<a href="#/how-to" data-action="more-link"' + (active ? ' aria-current="page"' : "") + ">How to Use<small>Recruit guide: study tools, install, and offline use</small></a>");
+    }
+    // Admin guide links exist only while Admin Mode is on.
+    if (!isAdmin()) {
+      document.querySelectorAll('a[href="' + ADMIN_HOWTO + '"]').forEach(function (el) { el.remove(); });
     }
   }
 
   function decorateHome() {
     var main = document.getElementById("main");
     if (!main || main.querySelector("#howToHome")) return;
-    var html = '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">New here?</div><h3>How to Use Academy Prep</h3><p>Install on your phone, study offline, find videos, and learn the Control Tactics and Admin tools.</p></div><span class="go">Open guide →</span></a>';
+    var html = '<a class="card howto-home" id="howToHome" href="#/how-to"><div><div class="eyebrow muted small howto-eyebrow">New here?</div><h3>How to Use Academy Prep</h3><p>Install on your phone, study with flashcards and practice exams, find videos, and use the app offline.</p></div><span class="go">Open guide →</span></a>';
     var hero = main.querySelector(".hero");
     if (hero) hero.insertAdjacentHTML("afterend", html); else main.insertAdjacentHTML("afterbegin", html);
   }
@@ -187,16 +330,15 @@
       if (origAfter) origAfter(r);
       decorateNav();
       if (r && r.name === "home") decorateHome();
+      decorateAdminConsole(r);
     };
-    // The More sheet is built on click; add the link after it opens.
     document.addEventListener("click", function (e) {
       var t = e.target.closest && e.target.closest('[data-action="more-open"]');
       if (t) setTimeout(decorateNav, 0);
     });
     decorateNav();
-    // Scripts run after the first route, so re-render when landing directly on How to Use or Home.
     var h = location.hash || "";
-    if (isHowTo() || h === "" || h === "#" || h.indexOf("#/home") === 0) window.dispatchEvent(new HashChangeEvent("hashchange"));
+    if (isHowTo() || isAdminHowTo() || h === "" || h === "#" || h.indexOf("#/home") === 0) window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();
 })();

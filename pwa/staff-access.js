@@ -70,6 +70,7 @@
       if (a === "directory") return "directory";
       if (a === "sheets") return "sheets";
       if (!a || a === "overview") return "overview";
+      if (a === "how-to") return "overview"; /* Admin & Instructor How to Use: open to every logged-in admin, instructor, and staff member */
       return "full";
     }
     if (n === "teams" || n === "pt") return "full";

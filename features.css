@@ -628,3 +628,10 @@ details.guide ol { padding-left: 20px; }
 .tab-access-option small { display: block; color: #64748b; font-size: 12px; }
 [data-access-hidden] { display: none !important; }
 @media print { .admin-acting-bar, .staff-access-notice { display: none !important; } }
+
+/* Admin & Instructor How to Use (Admin Console only) */
+.howto-admin .howto-section { margin-top: 16px; }
+.howto-admin-intro { border-left: 5px solid #c9a227; }
+.howto-role { display: inline-block; font-size: 0.74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; background: #eef2f8; color: #0f1f3d; border: 1px solid #cbd5e1; vertical-align: middle; margin: 0 4px 2px 0; }
+.howto-role.full { background: #0f1f3d; color: #f5d77a; border-color: #0f1f3d; }
+.cmd-tabs a.howto-admin-tab { font-weight: 700; }
